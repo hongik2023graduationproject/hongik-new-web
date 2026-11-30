@@ -34,12 +34,12 @@
     "@radix-ui/react-tabs": "^1.2.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@hongik/eslint-config": "workspace:*",
-    "@types/react": "^18.2.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^18.2.0",
     "@vitest/coverage-v8": "^5.1.1",
     "eslint": "^10.15.0",
@@ -47,7 +47,7 @@
     "vitest": "^5.1.1"
   },
   "peerDependencies": {
-    "react": "^18.2.0",
+    "react": "^19.3.1",
     "react-dom": "^18.2.0"
   }
 }
