@@ -1,5 +1,6 @@
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { setCode } from "./store/playgroundSlice";
+import { selectActiveCode } from "./store/selectors";
+import { setActiveCode } from "./store/tabs";
 import { TabBar } from "./TabBar";
 import {
   HONGIK_LANGUAGE_ID,
@@ -38,9 +39,9 @@ interface CursorInfo {
 
 export function EditorPanel() {
   const dispatch = useAppDispatch();
-  const code = useAppSelector((state) => state.playground.code);
-  const theme = useAppSelector((state) => state.playground.theme);
-  const errorLine = useAppSelector((state) => state.playground.errorLine);
+  const code = useAppSelector(selectActiveCode);
+  const theme = useAppSelector((state) => state.preferences.theme);
+  const errorLine = useAppSelector((state) => state.execution.errorLine);
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const decorationsRef = useRef<editor.IEditorDecorationsCollection | null>(null);
 
@@ -127,7 +128,7 @@ export function EditorPanel() {
             language={HONGIK_LANGUAGE_ID}
             theme={theme === "dark" ? "hongik-dark" : "hongik-light"}
             value={code}
-            onChange={(value) => dispatch(setCode(value ?? ""))}
+            onChange={(value) => dispatch(setActiveCode(value ?? ""))}
             onMount={handleEditorMount}
             options={{
               fontSize: 14,

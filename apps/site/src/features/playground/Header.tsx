@@ -1,238 +1,40 @@
-import { useAppDispatch, useAppSelector } from "./store/hooks";
-import {
-  setCode,
-  setIsRunning,
-  appendOutput,
-  clearOutput,
-  setExecutionTime,
-  setErrorLine,
-  toggleTheme,
-} from "./store/playgroundSlice";
-import { examples, categories } from "./data/examples";
-import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "~/lib/share-link";
-import {
-  loadInterpreter,
-  isWasmRuntimeAvailable,
-  type HongIkInterpreter,
-} from "@hongik/wasm";
+import { CodeXml, Moon, Play, Share2, Square, Sun } from "lucide-react";
+import { useCallback, useState } from "react";
+import { categories, examples } from "./data/examples";
 import { formatCode } from "./format-code";
-import { Button } from "./ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogDescription,
-} from "./ui/dialog";
-import {
-  Play,
-  Sun,
-  Moon,
-  Square,
-  Share2,
-  CodeXml,
-  CircleQuestionMark,
-  GraduationCap,
-} from "lucide-react";
+import { useCodeRunner } from "./hooks/use-code-runner";
+import { useKeyboardShortcuts } from "./hooks/use-keyboard-shortcuts";
+import { useShareLink } from "./hooks/use-share-link";
 import { OnboardingTutorial } from "./OnboardingTutorial";
-import { useCallback, useEffect, useRef, useState } from "react";
-
-function parseErrorLine(stderr: string): number | null {
-  const match =
-    stderr.match(/(?:줄|line|Line)\s*(\d+)/i) || stderr.match(/\[(\d+):\d+\]/);
-  const captured = match?.[1];
-  return captured ? parseInt(captured, 10) : null;
-}
+import { ShortcutHelpDialog } from "./ShortcutHelpDialog";
+import { clearOutput } from "./store/execution";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
+import { toggleTheme } from "./store/preferences";
+import { selectActiveCode } from "./store/selectors";
+import { setActiveCode } from "./store/tabs";
+import { Button } from "./ui/button";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "./ui/select";
 
 export function Header() {
   const dispatch = useAppDispatch();
-  const theme = useAppSelector((state) => state.playground.theme);
-  const isRunning = useAppSelector((state) => state.playground.isRunning);
-  const code = useAppSelector((state) => state.playground.code);
-  const executionTimeMs = useAppSelector(
-    (state) => state.playground.executionTimeMs
-  );
-
-  const interpreterRef = useRef<HongIkInterpreter | null>(null);
-  // API fallback이 제거되면서 AbortController도 사실상 WASM 실행 중단용으로만 사용된다.
-  // WASM 자체는 abort 시그널을 직접 받지 않으므로 dispose()로 종료.
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const isRunningRef = useRef(isRunning);
-  useEffect(() => {
-    isRunningRef.current = isRunning;
-  }, [isRunning]);
-
-  const [shareToast, setShareToast] = useState<string | null>(null);
-  const shareToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const theme = useAppSelector((state) => state.preferences.theme);
+  const code = useAppSelector(selectActiveCode);
+  const executionTimeMs = useAppSelector((state) => state.execution.executionTimeMs);
+  const { run, stop, isRunning } = useCodeRunner();
+  const { share, toast: shareToast } = useShareLink(code);
   const [helpOpen, setHelpOpen] = useState(false);
   const [onboardingRequested, setOnboardingRequested] = useState(false);
 
-  // WASM 사전 로딩: 컴포넌트 마운트 시 백그라운드에서 인터프리터 미리 로드
-  useEffect(() => {
-    if (!isWasmRuntimeAvailable()) return;
-    let cancelled = false;
-    loadInterpreter()
-      .then((interp) => {
-        if (!cancelled) interpreterRef.current = interp;
-      })
-      .catch(() => {
-        // 사전 로딩 실패는 무시 — 실행 시 재시도
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleExampleSelect = (exampleId: string) => {
-    const example = examples.find((e) => e.id === exampleId);
-    if (example) {
-      dispatch(setCode(example.code));
-      dispatch(clearOutput());
-    }
+  const selectExample = (exampleId: string) => {
+    const example = examples.find((candidate) => candidate.id === exampleId);
+    if (!example) return;
+    dispatch(setActiveCode(example.code));
+    dispatch(clearOutput());
   };
 
-  const handleStop = useCallback(() => {
-    // Abort API fetch if in progress
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    // Terminate WASM interpreter and recreate later
-    if (interpreterRef.current) {
-      interpreterRef.current.dispose();
-      interpreterRef.current = null;
-    }
-    dispatch(setIsRunning(false));
-    dispatch(appendOutput("[실행이 중단되었습니다]"));
-  }, [dispatch]);
-
-  const handleRun = useCallback(async () => {
-    if (isRunningRef.current) return;
-
-    dispatch(setIsRunning(true));
-    dispatch(clearOutput());
-
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      // WASM-only 실행. 백엔드 API fallback은 제거됨 — 사용자 코드는 사용자 브라우저에서만 실행되어
-      // 서버에 도달하지 않는다. WASM 미지원 환경(매우 드문 구형 브라우저)에서는 사용 불가.
-      if (!isWasmRuntimeAvailable()) {
-        dispatch(appendOutput("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."));
-        dispatch(appendOutput("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."));
-        return;
-      }
-
-      if (!interpreterRef.current) {
-        interpreterRef.current = await loadInterpreter();
-      }
-      const result = await interpreterRef.current.execute(code);
-      if (controller.signal.aborted) return;
-      if (result.stdout) dispatch(appendOutput(result.stdout));
-      if (result.stderr) {
-        dispatch(appendOutput(`[에러] ${result.stderr}`));
-        dispatch(setErrorLine(parseErrorLine(result.stderr)));
-      }
-      dispatch(setExecutionTime(result.executionTime));
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      const message = error instanceof Error ? error.message : String(error);
-      dispatch(appendOutput(`[시스템 에러] ${message}`));
-      dispatch(appendOutput("[도움말] 페이지를 새로고침 후 다시 시도해주세요."));
-      // WASM 인스턴스가 손상됐을 수 있으므로 다음 실행 전 재로드.
-      interpreterRef.current = null;
-    } finally {
-      abortControllerRef.current = null;
-      dispatch(setIsRunning(false));
-    }
-  }, [code, dispatch]);
-
-  const showShareToast = useCallback((message: string, durationMs = 2000) => {
-    if (shareToastTimerRef.current) clearTimeout(shareToastTimerRef.current);
-    setShareToast(message);
-    shareToastTimerRef.current = setTimeout(() => setShareToast(null), durationMs);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (shareToastTimerRef.current) clearTimeout(shareToastTimerRef.current);
-    };
-  }, []);
-
-  // 서버 없이 코드를 URL 프래그먼트(#code=)에 압축해 담는다.
-  const handleShare = useCallback(async () => {
-    const url = buildShareUrl(code, playgroundUrl(window.location.origin));
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      showShareToast("복사 실패 — 클립보드 권한을 확인해주세요.", 4000);
-      return;
-    }
-    if (url.length > MAX_SHARE_URL_LENGTH) {
-      showShareToast("복사됨! 링크가 길어 일부 환경에서 잘릴 수 있습니다.", 5000);
-    } else {
-      showShareToast("복사됨!");
-    }
-  }, [code, showShareToast]);
-
-  const handleFormat = useCallback(() => {
-    const formatted = formatCode(code);
-    dispatch(setCode(formatted));
-  }, [code, dispatch]);
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      // Ctrl+Enter: run
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        handleRun();
-      }
-      // Ctrl+S: suppress browser save dialog (persistence is automatic via middleware)
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === "s") {
-        e.preventDefault();
-      }
-      // Ctrl+Shift+F: format
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "F") {
-        e.preventDefault();
-        handleFormat();
-      }
-      // ?: show help (only when not typing in an input)
-      if (
-        e.key === "?" &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
-      ) {
-        // Don't capture ? inside the editor (monaco handles its own events)
-        const target = e.target as HTMLElement;
-        if (target.closest(".monaco-editor")) return;
-        e.preventDefault();
-        setHelpOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [handleRun, handleFormat]);
-
-  // Cleanup interpreter on unmount
-  useEffect(() => {
-    return () => {
-      interpreterRef.current?.dispose();
-    };
-  }, []);
+  const format = useCallback(() => dispatch(setActiveCode(formatCode(code))), [code, dispatch]);
+  const toggleHelp = useCallback(() => setHelpOpen((open) => !open), []);
+  useKeyboardShortcuts({ run, format, toggleHelp });
 
   return (
     <header className="flex items-center justify-between border-b px-2 sm:px-4 py-2">
@@ -244,14 +46,14 @@ export function Header() {
           </span>
         </h1>
 
-        <Select onValueChange={handleExampleSelect}>
+        <Select onValueChange={selectExample}>
           <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector">
             <SelectValue placeholder="예제 선택..." />
           </SelectTrigger>
           <SelectContent>
             {categories.map((category) => {
               const categoryExamples = examples.filter(
-                (e) => e.category === category
+                (example) => example.category === category
               );
               if (categoryExamples.length === 0) return null;
               return (
@@ -280,7 +82,7 @@ export function Header() {
 
         {isRunning ? (
           <Button
-            onClick={handleStop}
+            onClick={stop}
             variant="destructive"
             size="sm"
             className="gap-1.5"
@@ -291,7 +93,7 @@ export function Header() {
           </Button>
         ) : (
           <Button
-            onClick={handleRun}
+            onClick={run}
             size="sm"
             className="gap-1.5"
             title="실행 (Ctrl+Enter)"
@@ -306,7 +108,7 @@ export function Header() {
           variant="outline"
           size="icon"
           className="h-9 w-9 sm:hidden"
-          onClick={handleFormat}
+          onClick={format}
           title="코드 정리 (Ctrl+Shift+F)"
           aria-label="코드 정리"
         >
@@ -316,7 +118,7 @@ export function Header() {
           variant="outline"
           size="sm"
           className="gap-1.5 hidden sm:inline-flex"
-          onClick={handleFormat}
+          onClick={format}
           title="코드 정리 (Ctrl+Shift+F)"
         >
           <CodeXml className="h-3.5 w-3.5" />
@@ -328,7 +130,7 @@ export function Header() {
             variant="outline"
             size="icon"
             className="h-9 w-9 sm:hidden"
-            onClick={handleShare}
+            onClick={share}
             title="공유 링크 복사"
             aria-label="공유 링크 복사"
           >
@@ -338,7 +140,7 @@ export function Header() {
             variant="outline"
             size="sm"
             className="gap-1.5 hidden sm:inline-flex"
-            onClick={handleShare}
+            onClick={share}
             title="공유 링크 복사"
           >
             <Share2 className="h-3.5 w-3.5" />
@@ -354,54 +156,11 @@ export function Header() {
           )}
         </div>
 
-        <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-          <DialogTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9"
-              title="단축키 도움말"
-              aria-label="단축키 도움말"
-              data-onboarding="help-button"
-            >
-              <CircleQuestionMark className="h-4 w-4" />
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>키보드 단축키</DialogTitle>
-              <DialogDescription>
-                홍익 플레이그라운드에서 사용할 수 있는 단축키 목록입니다.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-3 py-4">
-              {[
-                { keys: "Ctrl + Enter", desc: "코드 실행" },
-                { keys: "Ctrl + S", desc: "코드 로컬 저장" },
-                { keys: "Ctrl + /", desc: "주석 토글" },
-                { keys: "Ctrl + Shift + F", desc: "코드 정리 (포맷)" },
-                { keys: "?", desc: "단축키 도움말 열기/닫기" },
-              ].map(({ keys, desc }) => (
-                <div key={keys} className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">{desc}</span>
-                  <kbd className="rounded border bg-muted px-2 py-1 text-xs font-mono">
-                    {keys}
-                  </kbd>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => {
-                setHelpOpen(false);
-                setOnboardingRequested(true);
-              }}
-              className="flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <GraduationCap className="h-4 w-4" />
-              튜토리얼 다시 보기
-            </button>
-          </DialogContent>
-        </Dialog>
+        <ShortcutHelpDialog
+          open={helpOpen}
+          onOpenChange={setHelpOpen}
+          onReplayTutorial={() => setOnboardingRequested(true)}
+        />
 
         {onboardingRequested && (
           <OnboardingTutorial

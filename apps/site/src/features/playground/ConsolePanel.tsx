@@ -1,5 +1,5 @@
 import { useAppSelector, useAppDispatch } from "./store/hooks";
-import { clearOutput } from "./store/playgroundSlice";
+import { clearOutput } from "./store/execution";
 import { Button } from "./ui/button";
 import {
   Trash,
@@ -27,10 +27,10 @@ const TIME_FORMATTER = new Intl.DateTimeFormat("ko-KR", {
 const formatTime = (ts: number) => TIME_FORMATTER.format(ts);
 
 export function ConsolePanel() {
-  const outputLines = useAppSelector((state) => state.playground.outputLines);
-  const isRunning = useAppSelector((state) => state.playground.isRunning);
+  const outputLines = useAppSelector((state) => state.execution.outputLines);
+  const isRunning = useAppSelector((state) => state.execution.isRunning);
   const executionTimeMs = useAppSelector(
-    (state) => state.playground.executionTimeMs
+    (state) => state.execution.executionTimeMs
   );
   const dispatch = useAppDispatch();
 
