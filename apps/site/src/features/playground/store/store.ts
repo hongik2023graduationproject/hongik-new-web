@@ -1,13 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
-import playgroundReducer from "./playgroundSlice";
+import execution from "./execution";
 import { persistMiddleware } from "./persistMiddleware";
+import preferences from "./preferences";
+import tabs from "./tabs";
 
 export const store = configureStore({
-  reducer: {
-    playground: playgroundReducer,
-  },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(persistMiddleware),
+  reducer: { tabs, execution, preferences },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(persistMiddleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

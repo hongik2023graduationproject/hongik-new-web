@@ -1,10 +1,8 @@
 import { useAppSelector, useAppDispatch } from "./store/hooks";
-import {
-  appendOutput,
-  initFromStorage,
-  loadPersistedState,
-  setCode,
-} from "./store/playgroundSlice";
+import { appendOutput } from "./store/execution";
+import { loadPersistedState } from "./store/persisted-state";
+import { setTheme } from "./store/preferences";
+import { initTabs, setActiveCode } from "./store/tabs";
 import { readSharedCode } from "~/lib/share-link";
 import { Header } from "./Header";
 import { EditorPanel } from "./EditorPanel";
@@ -30,7 +28,7 @@ function loadRatio(): number {
 
 export function Playground() {
   const dispatch = useAppDispatch();
-  const theme = useAppSelector((state) => state.playground.theme);
+  const theme = useAppSelector((state) => state.preferences.theme);
 
   // Panel resize state
   const [leftRatio, setLeftRatio] = useState(loadRatio);
@@ -92,14 +90,16 @@ export function Playground() {
   }, []);
 
   useEffect(() => {
-    dispatch(initFromStorage(loadPersistedState()));
+    const persisted = loadPersistedState();
+    dispatch(initTabs({ tabs: persisted.tabs, activeTabId: persisted.activeTabId }));
+    dispatch(setTheme(persisted.theme));
 
     // 공유 링크(#code= 또는 구형 ?code=)의 코드가 localStorage보다 우선한다.
     const loadFromLocation = () => {
       const shared = readSharedCode(window.location.search, window.location.hash);
       switch (shared.kind) {
         case "code":
-          dispatch(setCode(shared.code));
+          dispatch(setActiveCode(shared.code));
           break;
         case "invalid":
           dispatch(appendOutput("[알림] 공유 링크가 손상되어 코드를 불러오지 못했습니다. 링크 전체가 복사됐는지 확인해주세요."));

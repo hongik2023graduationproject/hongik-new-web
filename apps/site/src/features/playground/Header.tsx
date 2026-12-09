@@ -1,13 +1,8 @@
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import {
-  setCode,
-  setIsRunning,
-  appendOutput,
-  clearOutput,
-  setExecutionTime,
-  setErrorLine,
-  toggleTheme,
-} from "./store/playgroundSlice";
+import { appendOutput, clearOutput, finishRun, setErrorLine, startRun } from "./store/execution";
+import { toggleTheme } from "./store/preferences";
+import { selectActiveCode } from "./store/selectors";
+import { setActiveCode } from "./store/tabs";
 import { examples, categories } from "./data/examples";
 import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "~/lib/share-link";
 import {
@@ -56,11 +51,11 @@ function parseErrorLine(stderr: string): number | null {
 
 export function Header() {
   const dispatch = useAppDispatch();
-  const theme = useAppSelector((state) => state.playground.theme);
-  const isRunning = useAppSelector((state) => state.playground.isRunning);
-  const code = useAppSelector((state) => state.playground.code);
+  const theme = useAppSelector((state) => state.preferences.theme);
+  const isRunning = useAppSelector((state) => state.execution.isRunning);
+  const code = useAppSelector(selectActiveCode);
   const executionTimeMs = useAppSelector(
-    (state) => state.playground.executionTimeMs
+    (state) => state.execution.executionTimeMs
   );
 
   const interpreterRef = useRef<HongIkInterpreter | null>(null);
@@ -96,7 +91,7 @@ export function Header() {
   const handleExampleSelect = (exampleId: string) => {
     const example = examples.find((e) => e.id === exampleId);
     if (example) {
-      dispatch(setCode(example.code));
+      dispatch(setActiveCode(example.code));
       dispatch(clearOutput());
     }
   };
@@ -112,15 +107,15 @@ export function Header() {
       interpreterRef.current.dispose();
       interpreterRef.current = null;
     }
-    dispatch(setIsRunning(false));
+    dispatch(finishRun({ executionTimeMs: null }));
     dispatch(appendOutput("[실행이 중단되었습니다]"));
   }, [dispatch]);
 
   const handleRun = useCallback(async () => {
     if (isRunningRef.current) return;
 
-    dispatch(setIsRunning(true));
-    dispatch(clearOutput());
+    dispatch(startRun());
+    let executionTimeMs: number | null = null;
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -144,7 +139,7 @@ export function Header() {
         dispatch(appendOutput(`[에러] ${result.stderr}`));
         dispatch(setErrorLine(parseErrorLine(result.stderr)));
       }
-      dispatch(setExecutionTime(result.executionTime));
+      executionTimeMs = result.executionTime;
     } catch (error) {
       if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : String(error);
@@ -154,7 +149,7 @@ export function Header() {
       interpreterRef.current = null;
     } finally {
       abortControllerRef.current = null;
-      dispatch(setIsRunning(false));
+      dispatch(finishRun({ executionTimeMs }));
     }
   }, [code, dispatch]);
 
@@ -188,7 +183,7 @@ export function Header() {
 
   const handleFormat = useCallback(() => {
     const formatted = formatCode(code);
-    dispatch(setCode(formatted));
+    dispatch(setActiveCode(formatted));
   }, [code, dispatch]);
 
   // Keyboard shortcuts

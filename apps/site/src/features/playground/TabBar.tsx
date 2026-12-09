@@ -1,12 +1,12 @@
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { addTab, removeTab, switchTab, renameTab } from "./store/playgroundSlice";
+import { addTab, removeTab, switchTab, renameTab } from "./store/tabs";
 import { Plus, X } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 
 export function TabBar() {
   const dispatch = useAppDispatch();
-  const tabs = useAppSelector((state) => state.playground.tabs);
-  const activeTabId = useAppSelector((state) => state.playground.activeTabId);
+  const tabs = useAppSelector((state) => state.tabs.tabs);
+  const activeTabId = useAppSelector((state) => state.tabs.activeTabId);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
