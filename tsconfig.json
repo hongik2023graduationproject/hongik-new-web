@@ -25,12 +25,6 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@hongik/core": [
-        "packages/core/src"
-      ],
-      "@hongik/core/*": [
-        "packages/core/src/*"
-      ],
       "@hongik/wasm": [
         "packages/wasm/src"
       ],

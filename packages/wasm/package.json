@@ -23,9 +23,6 @@
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
-  "dependencies": {
-    "@hongik/core": "workspace:*"
-  },
   "devDependencies": {
     "@hongik/eslint-config": "workspace:*",
     "@types/node": "^24.19.2",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCode, validateSyntax } from './code-formatter';
+import { formatCode } from './format-code';
 
 describe('formatCode', () => {
     it('preserves a single line as-is', () => {
@@ -43,37 +43,5 @@ describe('formatCode', () => {
         // Top-level dedent keyword should clamp to 0, not throw or produce weird whitespace.
         const formatted = formatCode('아니면:\n리턴 1');
         expect(formatted.startsWith('아니면:')).toBe(true);
-    });
-});
-
-describe('validateSyntax', () => {
-    it('returns valid for balanced, fully-closed code', () => {
-        const result = validateSyntax('함수 f() {\n  리턴 "ok"\n}');
-        expect(result.valid).toBe(true);
-        expect(result.errors).toEqual([]);
-    });
-
-    it('flags unclosed braces', () => {
-        const result = validateSyntax('함수 f() {\n  리턴 "ok"');
-        expect(result.valid).toBe(false);
-        expect(result.errors.some((e) => e.includes('닫히지 않은'))).toBe(true);
-    });
-
-    it('flags an unmatched closing brace', () => {
-        const result = validateSyntax('}');
-        expect(result.valid).toBe(false);
-        expect(result.errors.some((e) => e.includes('여는 중괄호 없이'))).toBe(true);
-    });
-
-    it('flags an unclosed string literal with the line number', () => {
-        const result = validateSyntax('정수 x = 1\n출력("열림');
-        expect(result.valid).toBe(false);
-        expect(result.errors.some((e) => e.includes('2번째 줄'))).toBe(true);
-    });
-
-    it('ignores braces and quotes inside line comments', () => {
-        // The leading // means the line should be skipped by the unclosed-string check.
-        const result = validateSyntax('// "이건 주석 안의 문자열');
-        expect(result.valid).toBe(true);
     });
 });

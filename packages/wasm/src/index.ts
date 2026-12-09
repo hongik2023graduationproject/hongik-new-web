@@ -1,14 +1,11 @@
-/**
- * Hong-ik WASM Runtime Interface
- *
- * Web Worker 기반 WASM 인터프리터 래퍼.
- * 메인 스레드에서 Worker를 통해 비동기로 코드를 실행합니다.
- */
-
-import type { WasmExecutionResult } from '@hongik/core';
 import type { WorkerRequest, WorkerRequestPayload, WorkerResponse } from './types';
 
-// ---- 타입 ----
+export interface WasmExecutionResult {
+    stdout: string;
+    stderr: string;
+    exitCode: number;
+    executionTime: number;
+}
 
 export interface HongIkInterpreter {
     execute(code: string, options?: ExecuteOptions): Promise<WasmExecutionResult>;
@@ -58,8 +55,6 @@ interface TokensResultJson {
     errorLine?: number;
 }
 
-// ---- 런타임 검증 ----
-
 function parseExecuteResult(raw: string): ExecuteResultJson {
     let parsed: unknown;
     try {
@@ -86,11 +81,6 @@ function parseTokensResult(raw: string): TokensResultJson {
     return parsed as TokensResultJson;
 }
 
-// ---- WASM 지원 감지 ----
-
-/**
- * 현재 브라우저가 WebAssembly를 지원하는지 확인
- */
 export function isWasmSupported(): boolean {
     try {
         if (typeof WebAssembly !== 'object') return false;
@@ -102,21 +92,13 @@ export function isWasmSupported(): boolean {
     }
 }
 
-/**
- * Web Worker 지원 여부 확인
- */
 export function isWorkerSupported(): boolean {
     return typeof Worker !== 'undefined';
 }
 
-/**
- * WASM 런타임 사용 가능 여부 (WASM + Worker 모두 필요)
- */
 export function isWasmRuntimeAvailable(): boolean {
     return isWasmSupported() && isWorkerSupported();
 }
-
-// ---- Worker 통신 ----
 
 function createPendingRequest<T>(): {
     promise: Promise<T>;
@@ -132,22 +114,6 @@ function createPendingRequest<T>(): {
     return { promise, resolve, reject };
 }
 
-// ---- 메인 API ----
-
-/**
- * WASM 인터프리터를 Web Worker에서 초기화하고 래퍼 객체를 반환합니다.
- *
- * @param workerUrl - Web Worker 스크립트 경로 (기본: '/hongik-worker.js')
- * @param wasmUrl   - WASM JS 글루코드 경로 (기본: '/hongik-wasm.js')
- *
- * @example
- * ```ts
- * const interp = await loadInterpreter();
- * const result = await interp.execute('정수 x = 42\n출력(x)');
- * console.log(result.stdout); // "42"
- * interp.dispose();
- * ```
- */
 export async function loadInterpreter(
     workerUrl: string = '/hongik-worker.js',
     wasmUrl?: string,
@@ -161,8 +127,6 @@ export async function loadInterpreter(
 
     const worker = new Worker(workerUrl);
     const pending = new Map<number, { resolve: (v: unknown) => void; reject: (r: unknown) => void }>();
-    // 인스턴스별 카운터: 동일 페이지에서 loadInterpreter()를 여러 번 호출하거나 HMR로 재초기화되어도
-    // 다른 인스턴스의 pending과 ID가 충돌하지 않는다.
     let requestId = 0;
     let isDisposed = false;
     let isCrashed = false;
@@ -207,7 +171,6 @@ export async function loadInterpreter(
         return promise;
     }
 
-    // Worker 초기화
     await send<WorkerResponse & { type: 'init' }>({ type: 'init', wasmUrl });
 
     return {
@@ -277,6 +240,4 @@ export async function loadInterpreter(
     };
 }
 
-// Re-export types
-export type { WasmExecutionResult } from '@hongik/core';
 export type { WorkerRequest, WorkerResponse } from './types';

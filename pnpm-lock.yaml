@@ -133,27 +133,6 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@26.6.6)(jiti@1.21.7)(terser@5.46.1)(yaml@2.9.1))
 
-  packages/core:
-    devDependencies:
-      '@hongik/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@types/node':
-        specifier: ^24.19.2
-        version: 24.19.2
-      '@vitest/coverage-v8':
-        specifier: ^5.1.1
-        version: 5.1.1(vitest@5.1.1)
-      eslint:
-        specifier: ^10.15.0
-        version: 10.15.0(jiti@1.21.7)
-      typescript:
-        specifier: ^5.3.0
-        version: 5.9.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@1.21.7)(terser@5.46.1)(yaml@2.9.1))
-
   packages/eslint-config:
     dependencies:
       '@eslint/js':
@@ -180,10 +159,6 @@ importers:
 
 
   packages/wasm:
-    dependencies:
-      '@hongik/core':
-        specifier: workspace:*
-        version: link:../core
     devDependencies:
       '@hongik/eslint-config':
         specifier: workspace:*
