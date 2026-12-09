@@ -1,15 +1,11 @@
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { appendOutput, clearOutput, finishRun, setErrorLine, startRun } from "./store/execution";
+import { useCodeRunner } from "./hooks/use-code-runner";
+import { clearOutput } from "./store/execution";
 import { toggleTheme } from "./store/preferences";
 import { selectActiveCode } from "./store/selectors";
 import { setActiveCode } from "./store/tabs";
 import { examples, categories } from "./data/examples";
 import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "~/lib/share-link";
-import {
-  loadInterpreter,
-  isWasmRuntimeAvailable,
-  type HongIkInterpreter,
-} from "@hongik/wasm";
 import { formatCode } from "./format-code";
 import { Button } from "./ui/button";
 import {
@@ -42,51 +38,19 @@ import {
 import { OnboardingTutorial } from "./OnboardingTutorial";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-function parseErrorLine(stderr: string): number | null {
-  const match =
-    stderr.match(/(?:줄|line|Line)\s*(\d+)/i) || stderr.match(/\[(\d+):\d+\]/);
-  const captured = match?.[1];
-  return captured ? parseInt(captured, 10) : null;
-}
-
 export function Header() {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((state) => state.preferences.theme);
-  const isRunning = useAppSelector((state) => state.execution.isRunning);
   const code = useAppSelector(selectActiveCode);
   const executionTimeMs = useAppSelector(
     (state) => state.execution.executionTimeMs
   );
 
-  const interpreterRef = useRef<HongIkInterpreter | null>(null);
-  // API fallback이 제거되면서 AbortController도 사실상 WASM 실행 중단용으로만 사용된다.
-  // WASM 자체는 abort 시그널을 직접 받지 않으므로 dispose()로 종료.
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const isRunningRef = useRef(isRunning);
-  useEffect(() => {
-    isRunningRef.current = isRunning;
-  }, [isRunning]);
-
+  const { run, stop, isRunning } = useCodeRunner();
   const [shareToast, setShareToast] = useState<string | null>(null);
   const shareToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [onboardingRequested, setOnboardingRequested] = useState(false);
-
-  // WASM 사전 로딩: 컴포넌트 마운트 시 백그라운드에서 인터프리터 미리 로드
-  useEffect(() => {
-    if (!isWasmRuntimeAvailable()) return;
-    let cancelled = false;
-    loadInterpreter()
-      .then((interp) => {
-        if (!cancelled) interpreterRef.current = interp;
-      })
-      .catch(() => {
-        // 사전 로딩 실패는 무시 — 실행 시 재시도
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleExampleSelect = (exampleId: string) => {
     const example = examples.find((e) => e.id === exampleId);
@@ -95,63 +59,6 @@ export function Header() {
       dispatch(clearOutput());
     }
   };
-
-  const handleStop = useCallback(() => {
-    // Abort API fetch if in progress
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    // Terminate WASM interpreter and recreate later
-    if (interpreterRef.current) {
-      interpreterRef.current.dispose();
-      interpreterRef.current = null;
-    }
-    dispatch(finishRun({ executionTimeMs: null }));
-    dispatch(appendOutput("[실행이 중단되었습니다]"));
-  }, [dispatch]);
-
-  const handleRun = useCallback(async () => {
-    if (isRunningRef.current) return;
-
-    dispatch(startRun());
-    let executionTimeMs: number | null = null;
-
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      // WASM-only 실행. 백엔드 API fallback은 제거됨 — 사용자 코드는 사용자 브라우저에서만 실행되어
-      // 서버에 도달하지 않는다. WASM 미지원 환경(매우 드문 구형 브라우저)에서는 사용 불가.
-      if (!isWasmRuntimeAvailable()) {
-        dispatch(appendOutput("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."));
-        dispatch(appendOutput("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."));
-        return;
-      }
-
-      if (!interpreterRef.current) {
-        interpreterRef.current = await loadInterpreter();
-      }
-      const result = await interpreterRef.current.execute(code);
-      if (controller.signal.aborted) return;
-      if (result.stdout) dispatch(appendOutput(result.stdout));
-      if (result.stderr) {
-        dispatch(appendOutput(`[에러] ${result.stderr}`));
-        dispatch(setErrorLine(parseErrorLine(result.stderr)));
-      }
-      executionTimeMs = result.executionTime;
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      const message = error instanceof Error ? error.message : String(error);
-      dispatch(appendOutput(`[시스템 에러] ${message}`));
-      dispatch(appendOutput("[도움말] 페이지를 새로고침 후 다시 시도해주세요."));
-      // WASM 인스턴스가 손상됐을 수 있으므로 다음 실행 전 재로드.
-      interpreterRef.current = null;
-    } finally {
-      abortControllerRef.current = null;
-      dispatch(finishRun({ executionTimeMs }));
-    }
-  }, [code, dispatch]);
 
   const showShareToast = useCallback((message: string, durationMs = 2000) => {
     if (shareToastTimerRef.current) clearTimeout(shareToastTimerRef.current);
@@ -192,7 +99,7 @@ export function Header() {
       // Ctrl+Enter: run
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
-        handleRun();
+        run();
       }
       // Ctrl+S: suppress browser save dialog (persistence is automatic via middleware)
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === "s") {
@@ -220,14 +127,7 @@ export function Header() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handleRun, handleFormat]);
-
-  // Cleanup interpreter on unmount
-  useEffect(() => {
-    return () => {
-      interpreterRef.current?.dispose();
-    };
-  }, []);
+  }, [run, handleFormat]);
 
   return (
     <header className="flex items-center justify-between border-b px-2 sm:px-4 py-2">
@@ -275,7 +175,7 @@ export function Header() {
 
         {isRunning ? (
           <Button
-            onClick={handleStop}
+            onClick={stop}
             variant="destructive"
             size="sm"
             className="gap-1.5"
@@ -286,7 +186,7 @@ export function Header() {
           </Button>
         ) : (
           <Button
-            onClick={handleRun}
+            onClick={run}
             size="sm"
             className="gap-1.5"
             title="실행 (Ctrl+Enter)"
