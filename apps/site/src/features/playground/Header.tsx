@@ -9,7 +9,7 @@ import {
   toggleTheme,
 } from "./store/playgroundSlice";
 import { examples, categories } from "./data/examples";
-import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "./lib/share";
+import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "~/lib/share-link";
 import {
   loadInterpreter,
   isWasmRuntimeAvailable,
@@ -68,7 +68,9 @@ export function Header() {
   // WASM 자체는 abort 시그널을 직접 받지 않으므로 dispose()로 종료.
   const abortControllerRef = useRef<AbortController | null>(null);
   const isRunningRef = useRef(isRunning);
-  isRunningRef.current = isRunning;
+  useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
 
   const [shareToast, setShareToast] = useState<string | null>(null);
   const shareToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

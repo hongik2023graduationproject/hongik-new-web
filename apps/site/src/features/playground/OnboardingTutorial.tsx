@@ -51,7 +51,7 @@ export function OnboardingTutorial({
   forceShow = false,
   onClose,
 }: OnboardingTutorialProps) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(forceShow);
   const [currentStep, setCurrentStep] = useState(0);
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{
@@ -62,11 +62,7 @@ export function OnboardingTutorial({
 
   // Check if onboarding should show
   useEffect(() => {
-    if (forceShow) {
-      setCurrentStep(0);
-      setVisible(true);
-      return;
-    }
+    if (forceShow) return;
     if (typeof window === "undefined") return;
     const completed = localStorage.getItem(ONBOARDING_KEY);
     if (!completed) {
@@ -94,10 +90,11 @@ export function OnboardingTutorial({
   }, [currentStep, visible]);
 
   useEffect(() => {
-    measureTarget();
+    const firstMeasure = requestAnimationFrame(measureTarget);
     window.addEventListener("resize", measureTarget);
     window.addEventListener("scroll", measureTarget, true);
     return () => {
+      cancelAnimationFrame(firstMeasure);
       window.removeEventListener("resize", measureTarget);
       window.removeEventListener("scroll", measureTarget, true);
     };
@@ -105,10 +102,7 @@ export function OnboardingTutorial({
 
   // Compute tooltip position after targetRect updates and tooltip renders
   useEffect(() => {
-    if (!targetRect) {
-      setTooltipPos(null);
-      return;
-    }
+    if (!targetRect) return;
     // Wait for tooltip to render so we can measure it
     requestAnimationFrame(() => {
       const tooltip = tooltipRef.current;
@@ -183,6 +177,8 @@ export function OnboardingTutorial({
 
   if (!visible) return null;
 
+  const shownTooltipPos = targetRect ? tooltipPos : null;
+
   const padding = 6;
 
   return (
@@ -239,7 +235,6 @@ export function OnboardingTutorial({
       )}
 
       {/* Tooltip — onClick only stops bubbling so the backdrop button doesn't dismiss the dialog. */}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <div
         ref={tooltipRef}
         role="dialog"
@@ -247,9 +242,9 @@ export function OnboardingTutorial({
         aria-label="온보딩 튜토리얼"
         className="absolute z-[10000] w-72 sm:w-80 rounded-xl border bg-card p-4 shadow-xl transition-all duration-300 ease-in-out"
         style={{
-          top: tooltipPos?.top ?? -9999,
-          left: tooltipPos?.left ?? -9999,
-          opacity: tooltipPos ? 1 : 0,
+          top: shownTooltipPos?.top ?? -9999,
+          left: shownTooltipPos?.left ?? -9999,
+          opacity: shownTooltipPos ? 1 : 0,
           pointerEvents: "auto",
         }}
         onClick={(e) => e.stopPropagation()}

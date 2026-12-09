@@ -5,7 +5,7 @@ import tailwindcssAnimate from "tailwindcss-animate";
 // preflight는 /playground/ 페이지 CSS에만 들어가고 Starlight 문서·소개 페이지에는 섞이지 않는다.
 const config: Config = {
   darkMode: ["class"],
-  content: ["./src/components/playground/**/*.{ts,tsx}"],
+  content: ["./src/features/playground/**/*.{ts,tsx}"],
   theme: {
     container: {
       center: true,

@@ -6,7 +6,7 @@ import {
   decodeSharedCode,
   encodeSharedCode,
   readSharedCode,
-} from "./share";
+} from "./share-link";
 
 const BASE = "https://hongik.tolelom.xyz/playground/";
 

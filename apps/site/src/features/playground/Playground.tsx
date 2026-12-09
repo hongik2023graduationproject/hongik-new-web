@@ -5,7 +5,7 @@ import {
   loadPersistedState,
   setCode,
 } from "./store/playgroundSlice";
-import { readSharedCode } from "./lib/share";
+import { readSharedCode } from "~/lib/share-link";
 import { Header } from "./Header";
 import { EditorPanel } from "./EditorPanel";
 import { ConsolePanel } from "./ConsolePanel";
@@ -33,15 +33,10 @@ export function Playground() {
   const theme = useAppSelector((state) => state.playground.theme);
 
   // Panel resize state
-  const [leftRatio, setLeftRatio] = useState(DEFAULT_RATIO);
+  const [leftRatio, setLeftRatio] = useState(loadRatio);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const rafId = useRef<number>(0);
-
-  // Load saved ratio on mount
-  useEffect(() => {
-    setLeftRatio(loadRatio());
-  }, []);
 
   const cleanupDragRef = useRef<(() => void) | null>(null);
 
@@ -138,8 +133,6 @@ export function Playground() {
         <div className="overflow-hidden" style={{ width: `${leftRatio}%` }}>
           <EditorPanel />
         </div>
-        {/* WAI-ARIA pattern for a draggable splitter: focusable separator with orientation. */}
-        {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
         <div
           role="separator"
           aria-orientation="vertical"
@@ -155,7 +148,6 @@ export function Playground() {
           }}
           className="group relative flex w-1 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary/30"
         >
-          {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
           <div className="absolute z-10 h-8 w-1 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-primary" />
         </div>
         <div className="flex-1 overflow-hidden">
