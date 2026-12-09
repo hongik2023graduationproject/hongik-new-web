@@ -105,6 +105,12 @@ importers:
       '@astrojs/check':
         specifier: '*'
         version: 0.9.12(@emnapi/runtime@1.11.3)(prettier@3.10.1)(typescript@5.9.3)
+      '@emnapi/runtime':
+        specifier: ^1.11.3
+        version: 1.11.3
+      '@hongik/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -120,6 +126,9 @@ importers:
       autoprefixer:
         specifier: ^10.7.0
         version: 10.7.0(postcss@8.5.33)
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@1.21.7)
       postcss:
         specifier: ^8.5.33
         version: 8.5.33
@@ -156,7 +165,6 @@ importers:
       typescript-eslint:
         specifier: ^8.73.0
         version: 8.73.0(eslint@10.14.0(jiti@1.21.7))(typescript@5.9.3)
-
 
   packages/wasm:
     devDependencies:
