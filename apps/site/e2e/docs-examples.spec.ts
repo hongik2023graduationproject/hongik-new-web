@@ -46,6 +46,25 @@ test.describe('문서 실행 예제', () => {
         expect((await runAndReadOutput(second)).label).toBe('오류');
     });
 
+    test('오래 걸리는 예제를 돌리는 동안에도 페이지가 반응한다', async ({ page }) => {
+        // 재귀 피보나치 31은 반복 횟수 제한에 걸리지 않고 메인 스레드에서 약 3.5초 걸린다.
+        await page.goto('/docs/tutorials/advanced-exceptions/');
+        const slow = example(page, 0);
+        await replaceCode(
+            slow,
+            '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(31))',
+        );
+        await slow.getByRole('button', { name: /^실행/ }).click();
+
+        const other = example(page, 1);
+        await other.getByRole('button', { name: '편집' }).click({ timeout: 1_500 });
+        await expect(other.locator('textarea')).toBeVisible({ timeout: 1_500 });
+
+        const output = slow.locator('.playground-output');
+        await expect(output).toBeVisible({ timeout: 15_000 });
+        await expect(output.locator('.output-content')).toHaveText('1346269');
+    });
+
     test('출력이 없는 코드는 출력 없음으로 알린다', async ({ page }) => {
         await page.goto('/docs/tutorials/advanced-exceptions/');
         const box = example(page, 0);
