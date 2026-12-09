@@ -27,8 +27,8 @@ test.describe('playground smoke', () => {
     });
 
     test('실행 중에 중지하면 중단을 알리고 다시 실행할 수 있다', async ({ page }) => {
-        // 재귀 피보나치 31은 약 3.5초 걸려 그사이에 중지를 누를 수 있다.
-        const code = '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(31))';
+        // 재귀 피보나치 27은 약 0.7초 걸려 그사이에 중지를 누를 수 있고, 느린 CI에서도 5초 제한 안에 끝난다.
+        const code = '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(27))';
         await page.goto(`/playground/?code=${encodeURIComponent(code)}`);
         await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });
         await page.locator('[data-onboarding="run-button"]').click();
@@ -36,7 +36,7 @@ test.describe('playground smoke', () => {
         await expect(page.locator('pre').filter({ hasText: '[실행이 중단되었습니다]' }).first()).toBeVisible();
 
         await page.locator('[data-onboarding="run-button"]').click();
-        await expect(page.locator('pre').filter({ hasText: '1346269' }).first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.locator('pre').filter({ hasText: '196418' }).first()).toBeVisible({ timeout: 15_000 });
     });
 
     test('외부 호스트(CDN)로 요청하지 않는다', async ({ page, baseURL }) => {
