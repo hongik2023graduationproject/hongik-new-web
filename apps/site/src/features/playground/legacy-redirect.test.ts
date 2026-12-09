@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { legacyPlaygroundTarget } from "./legacy-redirect";
-import { readSharedCode } from "./lib/share";
+import { readSharedCode } from "~/lib/share-link";
 
 describe("legacyPlaygroundTarget", () => {
   it("forwards #code= with the fragment intact", () => {

@@ -5,7 +5,7 @@ import {
   loadPersistedState,
   setCode,
 } from "./store/playgroundSlice";
-import { readSharedCode } from "./lib/share";
+import { readSharedCode } from "~/lib/share-link";
 import { Header } from "./Header";
 import { EditorPanel } from "./EditorPanel";
 import { ConsolePanel } from "./ConsolePanel";

@@ -9,7 +9,7 @@ import {
   toggleTheme,
 } from "./store/playgroundSlice";
 import { examples, categories } from "./data/examples";
-import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "./lib/share";
+import { MAX_SHARE_URL_LENGTH, buildShareUrl, playgroundUrl } from "~/lib/share-link";
 import {
   loadInterpreter,
   isWasmRuntimeAvailable,

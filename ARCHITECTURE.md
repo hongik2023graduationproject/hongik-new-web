@@ -16,7 +16,7 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 | 경로 | 소스 |
 |---|---|
 | `/` | `apps/site/src/pages/index.astro` |
-| `/playground/` | `apps/site/src/components/playground/`(React 섬) |
+| `/playground/` | `apps/site/src/features/playground/`(React 섬) |
 | `/docs/` | `apps/site/src/content/docs/docs/` |
 
 ## 실행 구조
