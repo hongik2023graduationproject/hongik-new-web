@@ -55,38 +55,26 @@ test.describe('문서 실행 예제', () => {
         expect((await runAndReadOutput(second)).label).toBe('오류');
     });
 
-    test('오래 걸리는 예제를 돌리는 동안에도 페이지가 반응한다', async ({ page }) => {
-        // 재귀 피보나치 31은 반복 횟수 제한에 걸리지 않고 메인 스레드에서 약 3.5초 걸린다.
-        await page.goto('/docs/tutorials/advanced-exceptions/');
-        const slow = example(page, 0);
-        await replaceCode(
-            slow,
-            '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(31))',
-        );
-
-        const other = await hydrated(example(page, 1));
-        await slow.getByRole('button', { name: /^실행/ }).click();
-        await other.getByRole('button', { name: '편집' }).click({ timeout: 1_500 });
-        await expect(other.locator('textarea')).toBeVisible({ timeout: 1_500 });
-
-        const output = slow.locator('.playground-output');
-        await expect(output).toBeVisible({ timeout: 15_000 });
-        await expect(output.locator('.output-content')).toHaveText('1346269');
-    });
-
-    test('5초를 넘는 예제는 시간 제한으로 끝나고 다음 예제는 바로 돈다', async ({ page }) => {
-        // 인터프리터의 5초 제한은 반복문 안에서만 시간을 재서 재귀 피보나치 36은 약 42초 돈다.
+    test('5초 넘게 도는 예제도 페이지를 멈추지 않고, 시간 제한으로 끝난 뒤 다음 예제가 바로 돈다', async ({ page }) => {
+        // 재귀 피보나치 36은 40초 넘게 걸려 인터프리터의 5초 제한에 걸린다.
         await page.goto('/docs/tutorials/advanced-exceptions/');
         const slow = example(page, 0);
         await replaceCode(
             slow,
             '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(36))',
         );
-        const result = await runAndReadOutput(slow);
-        expect(result.label).toBe('오류');
-        expect(result.text).toBe('실행 시간이 5초를 넘어 중단했습니다.');
 
-        const next = example(page, 1);
+        const next = await hydrated(example(page, 1));
+        await slow.getByRole('button', { name: /^실행/ }).click();
+        await next.getByRole('button', { name: '편집' }).click({ timeout: 1_500 });
+        await expect(next.locator('textarea')).toBeVisible({ timeout: 1_500 });
+
+        const output = slow.locator('.playground-output');
+        await expect(output).toBeVisible({ timeout: 15_000 });
+        await expect(output.locator('.output-label')).toHaveText('오류');
+        await expect(output.locator('.output-content')).toHaveText('실행 시간 제한을 초과했습니다.');
+
+        await next.getByRole('button', { name: '복원' }).click();
         expect((await runAndReadOutput(next)).text).toContain('나눗셈 오류');
     });
 

@@ -82,7 +82,7 @@ describe("createExampleRunner", () => {
   });
 
   it("stops a run that outlives the time limit, discards its Worker and reports it", async () => {
-    // The interpreter's own 5 s limit is only checked inside loops, so deep recursion runs on (fib(36) took 42 s).
+    // Backstop for a run the interpreter never returns from; its own 5 s limit covers loops and calls.
     vi.useFakeTimers();
     try {
       const stuck = fakeInterpreter({ stdout: "never" });
