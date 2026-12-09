@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
+import { extractCode } from './extract-code'
 
 // 이전 버전은 백엔드 `/api/execute`에 POST 했지만, 현재는 브라우저에서 WASM 인터프리터를 직접 실행한다.
 // 백엔드를 거치지 않으므로 (1) 서버 부담 제로, (2) 사용자 코드가 서버에 도달하지 않아 샌드박싱 격차 해소.
@@ -18,18 +19,6 @@ const textareaEl = ref<HTMLTextAreaElement>()
 // JS는 단일 스레드라 동시 실행 충돌은 발생하지 않고, 각 실행 전 reset()으로 상태 초기화.
 let interpreterPromise: Promise<HongIkInterpreterInstance> | null = null
 const WASM_TIMEOUT_MS = 5000
-
-// Starlight(Expressive Code)는 코드 줄을 <div class="ec-line">로 감싸 <code>의 textContent에 줄바꿈이 없다.
-// 복사 버튼의 data-code(줄 구분자 U+007F)를 우선 쓰고, 없으면 줄 div를 이어 붙인다.
-function extractCode(root: HTMLElement): string | null {
-  const copyBtn = root.querySelector<HTMLElement>('[data-code]')
-  if (copyBtn?.dataset.code != null) return copyBtn.dataset.code.replace(/\u007f/g, '\n')
-  const codeEl = root.querySelector('pre code')
-  if (!codeEl) return null
-  const lines = codeEl.querySelectorAll('.ec-line')
-  if (lines.length) return Array.from(lines, (l) => l.textContent || '').join('\n')
-  return codeEl.textContent || ''
-}
 
 interface HongIkInterpreterInstance {
   execute(code: string): string
