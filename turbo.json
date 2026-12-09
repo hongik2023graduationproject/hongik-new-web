@@ -29,12 +29,9 @@
     },
     "e2e": {
       "dependsOn": [
-        "^build"
+        "build"
       ],
-      "outputs": [
-        "playwright-report/**",
-        "test-results/**"
-      ],
+      "cache": false,
       "env": [
         "CI",
         "PLAYWRIGHT_BASE_URL"

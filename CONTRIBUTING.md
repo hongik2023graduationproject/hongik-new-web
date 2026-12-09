@@ -37,10 +37,10 @@ pnpm turbo run build          # 빌드 자체 검증
 ### E2E
 ```bash
 pnpm --filter @hongik/site exec playwright install --with-deps chromium  # 최초 1회
-pnpm --filter @hongik/site e2e
+pnpm e2e
 ```
 
-E2E는 `pnpm build`로 만든 `dist/`를 `astro preview`로 띄워 검사하므로 빌드 뒤에 돌립니다.
+`pnpm e2e`는 사이트를 빌드한 뒤 `dist/`를 `astro preview`로 띄워 검사합니다. 받아 온 WASM 런타임이 바뀌어도 다시 돌도록 결과를 캐시하지 않습니다. CI는 PR과 `main` 푸시마다 E2E를 돌리고, 통과해야 배포합니다.
 
 ### 새 패키지/의존성
 - 워크스페이스 간 의존은 `workspace:*` 사용.
@@ -69,7 +69,7 @@ E2E는 `pnpm build`로 만든 `dist/`를 `astro preview`로 띄워 검사하므�
 
 ## 배포
 
-`main`에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 lint·테스트 → WASM 동기화 → 빌드 후 `apps/site/dist`를 nginx 이미지(`ghcr.io/hongik2023graduationproject/hongik-web`, linux/arm64, 포트 3000)로 만들어 올립니다. 태그는 `latest`, `main`, 커밋 SHA입니다. nginx 설정은 [`nginx.conf`](./nginx.conf)에 있습니다.
+`main`에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 lint·테스트와 E2E를 통과한 뒤 WASM 동기화 → 빌드 후 `apps/site/dist`를 nginx 이미지(`ghcr.io/hongik2023graduationproject/hongik-web`, linux/arm64, 포트 3000)로 만들어 올립니다. 태그는 `latest`, `main`, 커밋 SHA입니다. nginx 설정은 [`nginx.conf`](./nginx.conf)에 있습니다.
 
 첫 빌드 전에 hong-ik 저장소의 release 워크플로가 한 번 이상 돌아 `wasm-latest` 릴리스가 있어야 합니다.
 
