@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<
             문제가 해결됩니다.
           </p>
           {this.state.error && (
-            <pre className="text-xs text-muted-foreground bg-muted rounded p-3 max-w-md overflow-auto">
+            <pre className="text-xs text-muted-foreground bg-muted rounded-sm p-3 max-w-md overflow-auto">
               {this.state.error.message}
             </pre>
           )}

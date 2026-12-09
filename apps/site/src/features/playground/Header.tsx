@@ -149,7 +149,7 @@ export function Header() {
           {shareToast && (
             <span
               role="status"
-              className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-foreground px-2 py-1 text-xs text-background shadow z-50"
+              className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-foreground px-2 py-1 text-xs text-background shadow-sm z-50"
             >
               {shareToast}
             </span>

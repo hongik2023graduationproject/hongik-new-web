@@ -4,7 +4,7 @@ import tailwindcssAnimate from "tailwindcss-animate";
 // 플레이그라운드 전용. globals.css(@tailwind base 포함)는 PlaygroundApp에서만 import하므로
 // preflight는 /playground/ 페이지 CSS에만 들어가고 Starlight 문서·소개 페이지에는 섞이지 않는다.
 const config: Config = {
-  darkMode: ["class"],
+  darkMode: "class",
   content: ["./src/features/playground/**/*.{ts,tsx}"],
   theme: {
     container: {

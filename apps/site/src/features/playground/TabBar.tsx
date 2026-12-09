@@ -69,7 +69,7 @@ export function TabBar() {
                   if (e.key === "Escape") setEditingId(null);
                 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-20 bg-transparent border-b border-primary outline-none text-sm"
+                className="w-20 bg-transparent border-b border-primary outline-hidden text-sm"
               />
             ) : (
               <span className="max-w-[120px] truncate">{tab.name}</span>
@@ -80,7 +80,7 @@ export function TabBar() {
                   e.stopPropagation();
                   dispatch(removeTab(tab.id));
                 }}
-                className="ml-1 rounded p-0.5 opacity-0 group-hover:opacity-100 hover:bg-muted-foreground/20 transition-opacity"
+                className="ml-1 rounded-sm p-0.5 opacity-0 group-hover:opacity-100 hover:bg-muted-foreground/20 transition-opacity"
                 title="탭 닫기"
               >
                 <X className="h-3 w-3" />
