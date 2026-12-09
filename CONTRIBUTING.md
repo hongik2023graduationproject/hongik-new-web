@@ -48,10 +48,10 @@ E2E는 `pnpm build`로 만든 `dist/`를 `astro preview`로 띄워 검사하므�
 - 잠금 파일 무결성: CI는 `--frozen-lockfile`로 install. 로컬에서 의존 추가 후 lockfile도 같이 커밋.
 
 ### WASM 빌드 산출물
-`apps/site/public/hongik-wasm.{js,wasm}`는 `hong-ik` 저장소 릴리스(`wasm-latest`)에서 `./scripts/sync-wasm.sh`로 받는 산출물이고, `hongik-worker.js`는 `packages/wasm` 빌드 결과를 복사한 것입니다. 둘 다 커밋하지 않습니다(`apps/site/.gitignore`).
+`apps/site/public/hongik-wasm.{js,wasm}`와 코드 블록 문법 `apps/site/src/components/docs/hongik.tmLanguage.json`은 `hong-ik` 저장소 릴리스(`wasm-latest`)에서 `./scripts/sync-wasm.sh`로 받는 산출물이고, `hongik-worker.js`는 `packages/wasm` 빌드 결과를 복사한 것입니다. 모두 커밋하지 않습니다(`apps/site/.gitignore`). 플레이그라운드 키워드 표(`hongik-keywords.ts`)는 테스트가 받아 온 문법과 대조하므로, 테스트 전에도 한 번 받아 둡니다.
 
 - `hongik-worker.js`는 `dev`·`build`가 먼저 실행하는 `apps/site/scripts/copy-worker.mjs`가 복사합니다. `public/`의 사본을 직접 고치지 않습니다.
-- 특정 hong-ik 빌드로 고정하려면 `./scripts/sync-wasm.sh wasm-<커밋 SHA>`를 씁니다. hong-ik 저장소는 SHA 릴리스를 최근 10개만 남깁니다.
+- 특정 hong-ik 빌드로 고정하려면 `./scripts/sync-wasm.sh wasm-<커밋 SHA>`를 씁니다. hong-ik 저장소는 SHA 릴리스를 최근 10개만 남깁니다. 문법 파일은 hong-ik `f813851` 이후 릴리스부터 함께 올라갑니다.
 
 ## 문서 작성
 

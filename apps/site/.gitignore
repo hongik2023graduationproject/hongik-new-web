@@ -4,3 +4,5 @@ public/hongik-wasm.wasm
 public/manifest.json
 # packages/wasm 빌드 산출물을 scripts/copy-worker.mjs가 복사한다.
 public/hongik-worker.js
+# 코드 블록 문법 — hong-ik release의 hongik.tmLanguage.json을 scripts/sync-wasm.sh가 받아온다.
+src/components/docs/hongik.tmLanguage.json
