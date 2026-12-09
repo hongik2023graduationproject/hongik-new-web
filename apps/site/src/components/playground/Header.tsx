@@ -6,7 +6,6 @@ import {
   clearOutput,
   setExecutionTime,
   setErrorLine,
-  setExecutionMode,
   toggleTheme,
 } from "./store/playgroundSlice";
 import { examples, categories } from "./data/examples";
@@ -62,9 +61,6 @@ export function Header() {
   const code = useAppSelector((state) => state.playground.code);
   const executionTimeMs = useAppSelector(
     (state) => state.playground.executionTimeMs
-  );
-  const executionMode = useAppSelector(
-    (state) => state.playground.executionMode
   );
 
   const interpreterRef = useRef<HongIkInterpreter | null>(null);
@@ -147,7 +143,6 @@ export function Header() {
         dispatch(setErrorLine(parseErrorLine(result.stderr)));
       }
       dispatch(setExecutionTime(result.executionTime));
-      dispatch(setExecutionMode("wasm"));
     } catch (error) {
       if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : String(error);
@@ -275,17 +270,6 @@ export function Header() {
       <div className="flex items-center gap-2">
         {executionTimeMs !== null && (
           <span className="text-xs text-muted-foreground hidden sm:inline-flex items-center gap-1.5">
-            {executionMode && (
-              <span
-                className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
-                  executionMode === "wasm"
-                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                    : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-                }`}
-              >
-                {executionMode}
-              </span>
-            )}
             {executionTimeMs < 1
               ? `${executionTimeMs.toFixed(2)}ms`
               : `${Math.round(executionTimeMs)}ms`}
