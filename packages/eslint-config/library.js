@@ -1,5 +1,5 @@
 // @ts-check
-/** ESLint flat config for libraries (packages/core, packages/wasm, packages/ui). */
+/** ESLint flat config for libraries (packages/wasm). */
 import base from "./index.js";
 
 export default [
