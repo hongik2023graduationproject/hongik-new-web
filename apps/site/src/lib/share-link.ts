@@ -1,7 +1,4 @@
-import {
-  compressToEncodedURIComponent,
-  decompressFromEncodedURIComponent,
-} from "lz-string";
+import lzString from "lz-string";
 
 export const SHARE_HASH_KEY = "code";
 
@@ -9,7 +6,7 @@ export const PLAYGROUND_PATH = "/playground/";
 
 export const MAX_SHARE_URL_LENGTH = 8000;
 
-const EMPTY_ENCODED = compressToEncodedURIComponent("");
+const EMPTY_ENCODED = lzString.compressToEncodedURIComponent("");
 
 export type SharedCodeResult =
   | { kind: "code"; code: string }
@@ -26,7 +23,7 @@ export function buildShareUrl(code: string, base: string): string {
 }
 
 export function encodeSharedCode(code: string): string {
-  return compressToEncodedURIComponent(code);
+  return lzString.compressToEncodedURIComponent(code);
 }
 
 export function readSharedCode(search: string, hash: string): SharedCodeResult {
@@ -62,7 +59,7 @@ function readHashCode(hash: string): string | undefined {
 export function decodeSharedCode(encoded: string): string | null {
   if (encoded === "" || encoded === EMPTY_ENCODED) return "";
   try {
-    const decoded = decompressFromEncodedURIComponent(encoded);
+    const decoded = lzString.decompressFromEncodedURIComponent(encoded);
     return decoded ? decoded : null;
   } catch {
     return null;
