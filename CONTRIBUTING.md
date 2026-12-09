@@ -69,7 +69,7 @@ pnpm e2e
 
 ## 배포
 
-`main`에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 lint·테스트와 E2E를 통과한 뒤 WASM 동기화 → 빌드 후 `apps/site/dist`를 nginx 이미지(`ghcr.io/hongik2023graduationproject/hongik-web`, linux/arm64, 포트 3000)로 만들어 올립니다. 태그는 `latest`, `main`, 커밋 SHA입니다. nginx 설정은 [`nginx.conf`](./nginx.conf)에 있습니다.
+`main`에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 lint·테스트와 E2E를 통과한 뒤 WASM 동기화 → 빌드 후 `apps/site/dist`를 nginx 이미지(`ghcr.io/hongik2023graduationproject/hongik-web`, linux/arm64, 포트 3000)로 만들어 올립니다. 태그는 `latest`, `main`, 커밋 SHA입니다. hong-ik WASM만 새로 릴리스됐을 때는 Actions에서 `ci` 워크플로를 `main`으로 수동 실행하면 새 런타임을 담아 다시 배포합니다. 운영(M2)에는 server-config의 Renovate가 이미지 digest를 올려야 반영됩니다(매일 03:00). nginx 설정은 [`nginx.conf`](./nginx.conf)에 있습니다.
 
 첫 빌드 전에 hong-ik 저장소의 release 워크플로가 한 번 이상 돌아 `wasm-latest` 릴리스가 있어야 합니다.
 
