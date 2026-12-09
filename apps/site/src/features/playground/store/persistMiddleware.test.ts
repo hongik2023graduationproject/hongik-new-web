@@ -3,7 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import execution from "./execution";
 import { persistMiddleware } from "./persistMiddleware";
-import { ACTIVE_TAB_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
+import { ACTIVE_TAB_STORAGE_KEY, LEGACY_CODE_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
 import preferences, { toggleTheme } from "./preferences";
 import tabs, { addTab, setActiveCode } from "./tabs";
 
@@ -30,6 +30,13 @@ describe("persistMiddleware", () => {
     const saved = JSON.parse(localStorage.getItem(TABS_STORAGE_KEY)!);
     expect(saved[0].code).toBe("출력(1)");
     expect(localStorage.getItem(ACTIVE_TAB_STORAGE_KEY)).toBe(store.getState().tabs.activeTabId);
+  });
+
+  it("no longer writes the legacy single-code key", () => {
+    const store = createStore();
+    store.dispatch(setActiveCode("출력(1)"));
+    vi.advanceTimersByTime(300);
+    expect(localStorage.getItem(LEGACY_CODE_STORAGE_KEY)).toBeNull();
   });
 
   it("keeps a tab change when the theme changes within the same 300ms", () => {

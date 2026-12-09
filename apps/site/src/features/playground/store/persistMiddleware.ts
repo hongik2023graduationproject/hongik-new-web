@@ -1,5 +1,5 @@
 import type { Middleware } from "@reduxjs/toolkit";
-import { ACTIVE_TAB_STORAGE_KEY, LEGACY_CODE_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
+import { ACTIVE_TAB_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
 import type { Theme } from "./preferences";
 import type { TabsState } from "./tabs";
 
@@ -22,8 +22,6 @@ export const persistMiddleware: Middleware = (storeApi) => {
       if (tabsPending) {
         localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(state.tabs.tabs));
         localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, state.tabs.activeTabId);
-        const active = state.tabs.tabs.find((tab) => tab.id === state.tabs.activeTabId);
-        if (active) localStorage.setItem(LEGACY_CODE_STORAGE_KEY, active.code);
       }
       if (themePending) localStorage.setItem(THEME_STORAGE_KEY, state.preferences.theme);
     } catch {
