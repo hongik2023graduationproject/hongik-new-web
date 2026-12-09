@@ -91,10 +91,53 @@ jobs:
             apps/*/coverage/
             packages/*/coverage/
 
+  e2e:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v7
+
+      - name: pnpm 설정
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+          run_install: false
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: WASM 산출물과 문법 파일 동기화
+        run: |
+          chmod +x scripts/sync-wasm.sh
+          ./scripts/sync-wasm.sh
+
+      - name: Playwright 브라우저 설치
+        run: pnpm --filter @hongik/site exec playwright install --with-deps chromium
+
+      - name: E2E 테스트
+        run: pnpm e2e
+
+      - name: E2E 리포트 업로드
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/site/playwright-report/
+            apps/site/test-results/
+
   build-deploy:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    needs: lint-test
+    needs: [lint-test, e2e]
     permissions:
       contents: read
       packages: write
