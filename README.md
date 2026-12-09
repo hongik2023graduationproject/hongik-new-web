@@ -19,7 +19,7 @@ Node.js 24와 pnpm 9.15.9가 필요합니다.
 git clone https://github.com/hongik2023graduationproject/hongik-new-web.git
 cd hongik-new-web
 pnpm install
-./scripts/sync-wasm.sh    # WASM 런타임 받기(처음 한 번, 이후 hong-ik이 바뀔 때)
+./scripts/sync-wasm.sh    # WASM 런타임과 문법 파일 받기(처음 한 번, 이후 hong-ik이 바뀔 때)
 pnpm dev
 ```
 

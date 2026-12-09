@@ -9,7 +9,7 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 | `apps/site/` | @hongik/site | Astro 7 + Starlight 사이트. React(플레이그라운드)·Vue(문서 예제 실행 상자) 섬 |
 | `packages/wasm/` | @hongik/wasm | WASM 인터프리터 래퍼와 Web Worker(`hongik-worker.js`) |
 | `packages/eslint-config/` | @hongik/eslint-config | 공유 ESLint 설정 |
-| `scripts/sync-wasm.sh` | | hong-ik 릴리스(`wasm-latest`)에서 WASM 런타임을 `apps/site/public`으로 받기 |
+| `scripts/sync-wasm.sh` | | hong-ik 릴리스(`wasm-latest`)에서 WASM 런타임을 `apps/site/public`으로, 코드 블록 문법(`hongik.tmLanguage.json`)을 `apps/site/src/components/docs/`로 받기 |
 
 ## 페이지
 
