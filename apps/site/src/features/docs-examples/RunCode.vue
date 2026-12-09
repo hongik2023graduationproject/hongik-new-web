@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link'
 import { extractCode } from './extract-code'
 
 const wrapper = ref<HTMLElement>()
 const playgroundUrl = ref('')
 
-// 플레이그라운드는 같은 사이트의 /playground/에 있다.
-const playgroundBase = '/playground'
-
 onMounted(() => {
   if (!wrapper.value) return
   const code = extractCode(wrapper.value)
   if (code == null) return
-  const encoded = encodeURIComponent(code.trim())
-  playgroundUrl.value = `${playgroundBase}/?code=${encoded}`
+  playgroundUrl.value = buildShareUrl(code.trim(), PLAYGROUND_PATH)
 })
 </script>
 
