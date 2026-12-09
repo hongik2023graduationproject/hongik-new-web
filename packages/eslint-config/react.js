@@ -1,5 +1,5 @@
 // @ts-check
-/** ESLint flat config for React libraries (packages/ui): library rules + React / React Hooks. */
+/** ESLint flat config for React code: library rules + React / React Hooks. */
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import { createRequire } from "node:module";

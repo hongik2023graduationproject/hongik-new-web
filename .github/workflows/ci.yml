@@ -43,6 +43,9 @@ jobs:
       - name: 린트
         run: pnpm lint
 
+      - name: 타입 검사
+        run: pnpm typecheck
+
       - name: 테스트 실행 (커버리지 포함)
         # 패키지마다 <패키지>/coverage/coverage-summary.json 을 남긴다(아래 요약 단계가 읽음).
         run: pnpm turbo run test -- --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary

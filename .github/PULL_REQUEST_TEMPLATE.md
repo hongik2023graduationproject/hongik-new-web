@@ -11,8 +11,6 @@
 
 ## 영향받는 워크스페이스
 - [ ] `apps/site`
-- [ ] `packages/core`
-- [ ] `packages/ui`
 - [ ] `packages/wasm`
 - [ ] `packages/eslint-config`
 

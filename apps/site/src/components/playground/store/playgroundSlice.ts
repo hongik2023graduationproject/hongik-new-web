@@ -1,7 +1,6 @@
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
 
 export type Theme = "light" | "dark";
-export type ExecutionMode = "wasm" | "api" | null;
 
 export const STORAGE_KEY = "hongik-playground-code";
 export const THEME_STORAGE_KEY = "hongik-playground-theme";
@@ -90,7 +89,6 @@ export interface PlaygroundState {
   theme: Theme;
   executionTimeMs: number | null;
   errorLine: number | null;
-  executionMode: ExecutionMode;
 }
 
 const MAX_OUTPUT_LENGTH = 100_000;
@@ -108,7 +106,6 @@ const initialState: PlaygroundState = {
   theme: "dark",
   executionTimeMs: null,
   errorLine: null,
-  executionMode: null,
 };
 
 function syncCode(state: PlaygroundState) {
@@ -153,10 +150,6 @@ const playgroundSlice = createSlice({
       state.outputCharCount = 0;
       state.executionTimeMs = null;
       state.errorLine = null;
-      state.executionMode = null;
-    },
-    setExecutionMode(state, action: PayloadAction<ExecutionMode>) {
-      state.executionMode = action.payload;
     },
     setIsRunning(state, action: PayloadAction<boolean>) {
       state.isRunning = action.payload;
@@ -231,7 +224,6 @@ export const {
   setErrorLine,
   toggleTheme,
   setTheme,
-  setExecutionMode,
   addTab,
   removeTab,
   switchTab,
