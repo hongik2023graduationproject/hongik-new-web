@@ -7,7 +7,7 @@ const MAX_RATIO = 80;
 
 interface PanelRatio {
   leftRatio: number;
-  containerRef: RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement | null>;
   startDrag: (event: ReactMouseEvent) => void;
   resetRatio: () => void;
 }
