@@ -31,12 +31,6 @@
       "@hongik/core/*": [
         "packages/core/src/*"
       ],
-      "@hongik/ui": [
-        "packages/ui/src"
-      ],
-      "@hongik/ui/*": [
-        "packages/ui/src/*"
-      ],
       "@hongik/wasm": [
         "packages/wasm/src"
       ],
