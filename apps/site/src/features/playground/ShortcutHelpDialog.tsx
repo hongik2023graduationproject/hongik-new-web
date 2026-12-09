@@ -40,7 +40,7 @@ export function ShortcutHelpDialog({ open, onOpenChange, onReplayTutorial }: Sho
           {SHORTCUTS.map(({ keys, description }) => (
             <div key={keys} className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{description}</span>
-              <kbd className="rounded border bg-muted px-2 py-1 text-xs font-mono">{keys}</kbd>
+              <kbd className="rounded-sm border bg-muted px-2 py-1 text-xs font-mono">{keys}</kbd>
             </div>
           ))}
         </div>

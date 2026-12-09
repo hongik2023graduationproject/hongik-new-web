@@ -235,7 +235,7 @@ export function ConsolePanel() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="검색..."
-                className="h-6 w-32 rounded-md border bg-background px-2 pr-6 text-xs outline-none focus:ring-1 focus:ring-ring sm:w-40"
+                className="h-6 w-32 rounded-md border bg-background px-2 pr-6 text-xs outline-hidden focus:ring-1 focus:ring-ring sm:w-40"
               />
               {searchQuery && (
                 <button
@@ -326,7 +326,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
     parts.push(
       <mark
         key={pos}
-        className="rounded-sm bg-yellow-300/40 text-inherit"
+        className="rounded-xs bg-yellow-300/40 text-inherit"
       >
         {text.slice(pos, pos + query.length)}
       </mark>
