@@ -1,4 +1,5 @@
 import type { languages } from "monaco-editor";
+import { wordsIn } from "./hongik-keywords";
 
 export const HONGIK_LANGUAGE_ID = "hongik";
 
@@ -29,30 +30,15 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
 };
 
 export const hongikTokensProvider: languages.IMonarchLanguage = {
-  controlKeywords: [
-    "만약", "라면", "아니면", "아니라면",
-    "반복", "동안", "부터", "까지", "각각", "에서", "멈춤", "계속",
-    "리턴",
-    "비교", "경우", "기본",
-    "시도", "실패", "마침내",
-    "그리고", "또는", "아님",
-  ],
+  controlKeywords: wordsIn("controlKeywords"),
 
-  typeKeywords: [
-    "정수", "실수", "문자", "불린", "논리", "배열", "사전", "상수",
-  ],
+  typeKeywords: wordsIn("typeKeywords"),
 
-  declarationKeywords: [
-    "함수", "클래스", "생성", "생성자", "새로운", "가져오기",
-  ],
+  declarationKeywords: wordsIn("declarationKeywords"),
 
-  selfKeywords: [
-    "자기", "부모",
-  ],
+  selfKeywords: wordsIn("selfKeywords"),
 
-  constantLiterals: [
-    "참", "거짓", "없음",
-  ],
+  constantLiterals: wordsIn("constantLiterals"),
 
   builtinFunctions: [
     "출력", "입력", "오류",
@@ -77,21 +63,17 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
 
   tokenizer: {
     root: [
-      // Comments
       [/\/\/.*$/, "comment"],
       [/\/\*/, "comment", "@comment"],
 
-      // Strings
       [/"([^"\\]|\\.)*$/, "string.invalid"],
       [/"/, "string", "@string_double"],
       [/'([^'\\]|\\.)*$/, "string.invalid"],
       [/'/, "string", "@string_single"],
 
-      // Numbers
       [/\d*\.\d+([eE][-+]?\d+)?/, "number.float"],
       [/\d+/, "number"],
 
-      // Keywords and identifiers
       [/[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*/, {
         cases: {
           "@controlKeywords": "keyword.control",
@@ -104,10 +86,8 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
         },
       }],
 
-      // Whitespace
       [/[ \t\r\n]+/, "white"],
 
-      // Delimiters and operators
       [/[{}()[\]]/, "@brackets"],
       [/@symbols/, {
         cases: {
@@ -116,7 +96,6 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
         },
       }],
 
-      // Delimiter
       [/[;,.]/, "delimiter"],
     ],
 
