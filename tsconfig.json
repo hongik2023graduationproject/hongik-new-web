@@ -23,13 +23,12 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
     "paths": {
       "@hongik/wasm": [
-        "packages/wasm/src"
+        "./packages/wasm/src"
       ],
       "@hongik/wasm/*": [
-        "packages/wasm/src/*"
+        "./packages/wasm/src/*"
       ]
     }
   },
