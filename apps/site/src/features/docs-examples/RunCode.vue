@@ -1,30 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link'
+import { extractCode } from './extract-code'
 
 const wrapper = ref<HTMLElement>()
 const playgroundUrl = ref('')
-
-// 플레이그라운드는 같은 사이트의 /playground/에 있다.
-const playgroundBase = '/playground'
-
-// Starlight(Expressive Code)는 코드 줄을 <div class="ec-line">로 감싸 <code>의 textContent에 줄바꿈이 없다.
-// 복사 버튼의 data-code(줄 구분자 U+007F)를 우선 쓰고, 없으면 줄 div를 이어 붙인다.
-function extractCode(root: HTMLElement): string | null {
-  const copyBtn = root.querySelector<HTMLElement>('[data-code]')
-  if (copyBtn?.dataset.code != null) return copyBtn.dataset.code.replace(/\u007f/g, '\n')
-  const codeEl = root.querySelector('pre code')
-  if (!codeEl) return null
-  const lines = codeEl.querySelectorAll('.ec-line')
-  if (lines.length) return Array.from(lines, (l) => l.textContent || '').join('\n')
-  return codeEl.textContent || ''
-}
 
 onMounted(() => {
   if (!wrapper.value) return
   const code = extractCode(wrapper.value)
   if (code == null) return
-  const encoded = encodeURIComponent(code.trim())
-  playgroundUrl.value = `${playgroundBase}/?code=${encoded}`
+  playgroundUrl.value = buildShareUrl(code.trim(), PLAYGROUND_PATH)
 })
 </script>
 
