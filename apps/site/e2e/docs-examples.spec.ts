@@ -11,7 +11,15 @@ function example(page: Page, index: number): Locator {
     return page.locator('.inline-playground').nth(index);
 }
 
+async function hydrated(box: Locator): Promise<Locator> {
+    // client:visible 섬은 화면에 들어온 뒤 hydrate된다. 그 전의 클릭은 아무 일도 하지 않는다.
+    await box.scrollIntoViewIfNeeded();
+    await expect(box.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr', { timeout: 15_000 });
+    return box;
+}
+
 async function runAndReadOutput(box: Locator): Promise<{ label: string; text: string }> {
+    await hydrated(box);
     await box.getByRole('button', { name: /^실행/ }).click();
     const output = box.locator('.playground-output');
     await expect(output).toBeVisible({ timeout: 15_000 });
@@ -22,6 +30,7 @@ async function runAndReadOutput(box: Locator): Promise<{ label: string; text: st
 }
 
 async function replaceCode(box: Locator, code: string): Promise<void> {
+    await hydrated(box);
     await box.getByRole('button', { name: '편집' }).click();
     await box.locator('textarea').fill(code);
 }
@@ -54,9 +63,9 @@ test.describe('문서 실행 예제', () => {
             slow,
             '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(31))',
         );
-        await slow.getByRole('button', { name: /^실행/ }).click();
 
-        const other = example(page, 1);
+        const other = await hydrated(example(page, 1));
+        await slow.getByRole('button', { name: /^실행/ }).click();
         await other.getByRole('button', { name: '편집' }).click({ timeout: 1_500 });
         await expect(other.locator('textarea')).toBeVisible({ timeout: 1_500 });
 
@@ -80,7 +89,7 @@ test.describe('실행해보기 링크', () => {
         await page.goto('/docs/getting-started/first-program/');
         const link = page.getByRole('link', { name: '실행해보기' }).first();
         const href = await link.getAttribute('href');
-        expect(href).toBeTruthy();
+        expect(href).toMatch(/^\/playground\/#code=/);
         await page.goto(href!);
         await expect(page.locator('.monaco-editor .view-lines').first()).toContainText('안녕하세요, hong-ik!', { timeout: 15_000 });
     });
