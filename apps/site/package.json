@@ -34,7 +34,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1",
-    "tailwind-merge": "^2.2.0",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
     "vue": "^3.5.47"
   },
