@@ -3,6 +3,10 @@ import { loadInterpreter, type HongIkInterpreter, type WasmExecutionResult } fro
 export type ExampleOutput = { text: string; isError: boolean };
 
 const EXAMPLE_TIMEOUT_MS = 5000;
+const WATCHDOG_GRACE_MS = 1000;
+const TIME_LIMIT_EXCEEDED: ExampleOutput = { text: "실행 시간이 5초를 넘어 중단했습니다.", isError: true };
+
+class TimeLimitExceeded extends Error {}
 
 export function createExampleRunner(load: () => Promise<HongIkInterpreter>): (code: string) => Promise<ExampleOutput> {
   let interpreter: Promise<HongIkInterpreter> | null = null;
@@ -19,13 +23,22 @@ export function createExampleRunner(load: () => Promise<HongIkInterpreter>): (co
     try {
       const loaded = await current;
       await loaded.reset();
-      return outputOf(await loaded.execute(code, { timeoutMs: EXAMPLE_TIMEOUT_MS }));
+      return outputOf(await withinTimeLimit(loaded.execute(code, { timeoutMs: EXAMPLE_TIMEOUT_MS })));
     } catch (error) {
       interpreter = null;
       discard(current);
+      if (error instanceof TimeLimitExceeded) return TIME_LIMIT_EXCEEDED;
       return { text: `실행 실패: ${error instanceof Error ? error.message : String(error)}`, isError: true };
     }
   }
+}
+
+function withinTimeLimit<T>(execution: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const watchdog = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TimeLimitExceeded()), EXAMPLE_TIMEOUT_MS + WATCHDOG_GRACE_MS);
+  });
+  return Promise.race([execution, watchdog]).finally(() => clearTimeout(timer));
 }
 
 function outputOf(result: WasmExecutionResult): ExampleOutput {

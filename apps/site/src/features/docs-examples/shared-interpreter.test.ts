@@ -81,6 +81,24 @@ describe("createExampleRunner", () => {
     expect(broken.dispose).toHaveBeenCalled();
   });
 
+  it("stops a run that outlives the time limit, discards its Worker and reports it", async () => {
+    // The interpreter's own 5 s limit is only checked inside loops, so deep recursion runs on (fib(36) took 42 s).
+    vi.useFakeTimers();
+    try {
+      const stuck = fakeInterpreter({ stdout: "never" });
+      stuck.execute = () => new Promise(() => undefined);
+      const fresh = fakeInterpreter({ stdout: "ok" });
+      const runExample = createExampleRunner(vi.fn().mockResolvedValueOnce(stuck).mockResolvedValue(fresh));
+      const result = runExample("피보(36)");
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(await result).toEqual({ text: "실행 시간이 5초를 넘어 중단했습니다.", isError: true });
+      expect(stuck.dispose).toHaveBeenCalled();
+      expect(await runExample("x")).toEqual({ text: "ok", isError: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("tries to load again after a failed load", async () => {
     const interpreter = fakeInterpreter({ stdout: "ok" });
     const load = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(interpreter);

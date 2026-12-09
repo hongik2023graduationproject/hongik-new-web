@@ -74,6 +74,22 @@ test.describe('문서 실행 예제', () => {
         await expect(output.locator('.output-content')).toHaveText('1346269');
     });
 
+    test('5초를 넘는 예제는 시간 제한으로 끝나고 다음 예제는 바로 돈다', async ({ page }) => {
+        // 인터프리터의 5초 제한은 반복문 안에서만 시간을 재서 재귀 피보나치 36은 약 42초 돈다.
+        await page.goto('/docs/tutorials/advanced-exceptions/');
+        const slow = example(page, 0);
+        await replaceCode(
+            slow,
+            '함수 피보(정수 n) -> 정수:\n    만약 n < 2 라면:\n        리턴 n\n    리턴 피보(n - 1) + 피보(n - 2)\n\n출력(피보(36))',
+        );
+        const result = await runAndReadOutput(slow);
+        expect(result.label).toBe('오류');
+        expect(result.text).toBe('실행 시간이 5초를 넘어 중단했습니다.');
+
+        const next = example(page, 1);
+        expect((await runAndReadOutput(next)).text).toContain('나눗셈 오류');
+    });
+
     test('출력이 없는 코드는 출력 없음으로 알린다', async ({ page }) => {
         await page.goto('/docs/tutorials/advanced-exceptions/');
         const box = example(page, 0);

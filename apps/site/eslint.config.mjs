@@ -11,7 +11,7 @@ function forbidOtherFeatures(feature) {
         "error",
         {
           patterns: others.map((other) => ({
-            group: [`~/features/${other}`, `~/features/${other}/**`, `**/features/${other}/**`, `../${other}`, `../${other}/**`],
+            group: [`**/features/${other}`, `**/features/${other}/**`, `**/${other}`, `**/${other}/**`],
             message: "기능 폴더끼리는 서로 import하지 않습니다. 둘이 같이 쓰는 것은 src/lib/로 올립니다.",
           })),
         },
