@@ -46,7 +46,7 @@ export function Header() {
         <h1 className="sr-only">홍익 플레이그라운드</h1>
 
         <Select onValueChange={selectExample}>
-          <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector">
+          <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector" aria-label="예제 선택">
             <SelectValue placeholder="예제 선택..." />
           </SelectTrigger>
           <SelectContent>

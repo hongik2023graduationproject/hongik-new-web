@@ -227,12 +227,12 @@ async function runCode() {
 }
 
 .run-btn {
-  color: var(--sl-color-accent);
+  color: var(--ink);
   background-color: var(--sl-color-accent-low);
 }
 .run-btn:hover:not(:disabled) {
-  background-color: var(--sl-color-accent);
-  color: white;
+  background-color: var(--ink);
+  color: var(--on-ink);
 }
 .run-btn:disabled {
   opacity: 0.7;

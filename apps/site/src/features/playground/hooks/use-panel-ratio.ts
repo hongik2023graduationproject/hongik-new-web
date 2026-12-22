@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouse
 
 const PANEL_RATIO_KEY = "playground-panel-ratio";
 const DEFAULT_RATIO = 50;
-const MIN_RATIO = 20;
-const MAX_RATIO = 80;
+export const MIN_RATIO = 20;
+export const MAX_RATIO = 80;
 
 interface PanelRatio {
   leftRatio: number;
   containerRef: RefObject<HTMLDivElement | null>;
   startDrag: (event: ReactMouseEvent) => void;
   resetRatio: () => void;
+  moveBy: (percent: number) => void;
 }
 
 export function usePanelRatio(): PanelRatio {
@@ -60,7 +61,15 @@ export function usePanelRatio(): PanelRatio {
     localStorage.setItem(PANEL_RATIO_KEY, String(DEFAULT_RATIO));
   }, []);
 
-  return { leftRatio, containerRef, startDrag, resetRatio };
+  const moveBy = useCallback((percent: number) => {
+    setLeftRatio((current) => {
+      const moved = clampRatio(current + percent);
+      localStorage.setItem(PANEL_RATIO_KEY, String(moved));
+      return moved;
+    });
+  }, []);
+
+  return { leftRatio, containerRef, startDrag, resetRatio, moveBy };
 }
 
 function loadRatio(): number {
