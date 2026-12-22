@@ -56,4 +56,20 @@ describe("formatCode", () => {
     const once = formatCode("함수 가():\n\t출력([\n\t1,\n\t])\n리턴");
     expect(formatCode(once)).toBe(once);
   });
+
+  it("does not let the indentation of a comment change the blocks", () => {
+    expect(formatCode("만약 x 라면:\n    출력(1)\n// 메모\n    출력(2)\n출력(3)")).toBe(
+      "만약 x 라면:\n    출력(1)\n// 메모\n    출력(2)\n출력(3)",
+    );
+    expect(formatCode("만약 x 라면:\n// 메모\n  출력(1)\n출력(2)")).toBe("만약 x 라면:\n// 메모\n    출력(1)\n출력(2)");
+    expect(formatCode("만약 x 라면:\n    /* 가\n    나 */\n    출력(1)\n출력(2)")).toBe(
+      "만약 x 라면:\n    /* 가\n    나 */\n    출력(1)\n출력(2)",
+    );
+  });
+
+  it("keeps an unevenly indented body in one block", () => {
+    expect(formatCode("만약 x 라면:\n      출력(1)\n    출력(2)\n출력(3)")).toBe(
+      "만약 x 라면:\n    출력(1)\n    출력(2)\n출력(3)",
+    );
+  });
 });

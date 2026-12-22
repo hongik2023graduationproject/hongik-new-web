@@ -1,15 +1,13 @@
 import { setInput } from "./store/execution";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { selectActiveCode } from "./store/selectors";
-
-const READS_INPUT = /(^|[^가-힣\w])입력\s*\(/m;
+import { selectReadsInput } from "./store/selectors";
 
 /** 코드가 `입력`을 쓸 때만 보인다. 실행 도중에 물어볼 수 없어 답을 미리 받아 둔다. */
 export function ProgramInput() {
   const dispatch = useAppDispatch();
-  const code = useAppSelector(selectActiveCode);
+  const readsInput = useAppSelector(selectReadsInput);
   const input = useAppSelector((state) => state.execution.input);
-  if (!READS_INPUT.test(code)) return null;
+  if (!readsInput) return null;
 
   return (
     <div className="border-t px-4 py-3">

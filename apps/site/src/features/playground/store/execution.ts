@@ -13,6 +13,8 @@ export interface ExecutionState {
   isRunning: boolean;
   executionTimeMs: number | null;
   errorLine: number | null;
+  /** 마지막으로 실행한 탭. 오류 줄은 이 탭에만 표시한다 */
+  ranTabId: string | null;
 }
 
 const MAX_OUTPUT_LENGTH = 100_000;
@@ -25,6 +27,7 @@ const initialState: ExecutionState = {
   isRunning: false,
   executionTimeMs: null,
   errorLine: null,
+  ranTabId: null,
 };
 
 function clear(state: ExecutionState): void {
@@ -38,8 +41,9 @@ const executionSlice = createSlice({
   name: "execution",
   initialState,
   reducers: {
-    startRun(state) {
+    startRun(state, action: PayloadAction<{ tabId: string }>) {
       clear(state);
+      state.ranTabId = action.payload.tabId;
       state.isRunning = true;
     },
     finishRun(state, action: PayloadAction<{ executionTimeMs: number | null }>) {
@@ -61,6 +65,11 @@ const executionSlice = createSlice({
         state.outputCharCount += text.length + 1;
       }
     },
+    /** 오류나 안내처럼 출력이 잘린 뒤에도 보여야 하는 글 */
+    appendMessage(state, action: PayloadAction<string>) {
+      const ts = Date.now();
+      for (const text of action.payload.trimEnd().split("\n")) state.outputLines.push({ text, ts });
+    },
     clearOutput: clear,
     setInput(state, action: PayloadAction<string>) {
       state.input = action.payload;
@@ -71,6 +80,6 @@ const executionSlice = createSlice({
   },
 });
 
-export const { startRun, finishRun, appendOutput, clearOutput, setErrorLine, setInput } = executionSlice.actions;
+export const { startRun, finishRun, appendOutput, appendMessage, clearOutput, setErrorLine, setInput } = executionSlice.actions;
 
 export default executionSlice.reducer;

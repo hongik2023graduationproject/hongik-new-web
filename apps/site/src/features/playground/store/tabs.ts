@@ -1,4 +1,5 @@
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
+import { tabFileName } from "../tab-files";
 
 export interface Tab {
   id: string;
@@ -29,6 +30,21 @@ function initialState(): TabsState {
   return { tabs: [defaultTab], activeTabId: defaultTab.id };
 }
 
+/** 탭 이름은 `가져오기`가 부르는 파일 이름이라 겹치면 안 된다. 겹치면 뒤에 번호를 붙인다. */
+export function uniqueTabName(name: string, others: Pick<Tab, "name">[]): string {
+  const taken = new Set(others.map(tabFileName));
+  let candidate = name;
+  for (let number = 2; taken.has(tabFileName({ name: candidate })); number += 1) candidate = `${name} ${number}`;
+  return candidate;
+}
+
+function nextTabName(tabs: Tab[]): string {
+  const taken = new Set(tabs.map(tabFileName));
+  let number = tabs.length + 1;
+  while (taken.has(tabFileName({ name: `탭 ${number}` }))) number += 1;
+  return `탭 ${number}`;
+}
+
 const tabsSlice = createSlice({
   name: "tabs",
   initialState,
@@ -40,8 +56,22 @@ const tabsSlice = createSlice({
       const active = state.tabs.find((tab) => tab.id === state.activeTabId);
       if (active) active.code = action.payload;
     },
+    /** 공유 링크의 코드를 연다. 쓰던 코드를 덮어쓰지 않도록, 손대지 않은 탭이 아니면 새 탭에 넣는다. */
+    openSharedCode(state, action: PayloadAction<string>) {
+      const same = state.tabs.find((tab) => tab.code === action.payload);
+      const active = state.tabs.find((tab) => tab.id === state.activeTabId);
+      if (same) {
+        state.activeTabId = same.id;
+      } else if (active && (active.code === DEFAULT_CODE || active.code.trim() === "")) {
+        active.code = action.payload;
+      } else {
+        const added: Tab = { id: nanoid(), name: uniqueTabName("공유 코드", state.tabs), code: action.payload };
+        state.tabs.push(added);
+        state.activeTabId = added.id;
+      }
+    },
     addTab(state) {
-      const added: Tab = { id: nanoid(), name: `탭 ${state.tabs.length + 1}`, code: "" };
+      const added: Tab = { id: nanoid(), name: nextTabName(state.tabs), code: "" };
       state.tabs.push(added);
       state.activeTabId = added.id;
     },
@@ -59,11 +89,13 @@ const tabsSlice = createSlice({
     },
     renameTab(state, action: PayloadAction<{ id: string; name: string }>) {
       const tab = state.tabs.find((candidate) => candidate.id === action.payload.id);
-      if (tab) tab.name = action.payload.name || tab.name;
+      if (!tab || !action.payload.name) return;
+      const others = state.tabs.filter((candidate) => candidate !== tab);
+      tab.name = uniqueTabName(action.payload.name, others);
     },
   },
 });
 
-export const { initTabs, setActiveCode, addTab, removeTab, switchTab, renameTab } = tabsSlice.actions;
+export const { initTabs, setActiveCode, openSharedCode, addTab, removeTab, switchTab, renameTab } = tabsSlice.actions;
 
 export default tabsSlice.reducer;

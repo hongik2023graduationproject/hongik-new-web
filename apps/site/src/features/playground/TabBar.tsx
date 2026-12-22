@@ -12,6 +12,7 @@ export function TabBar() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const renamedTabRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (editingId && inputRef.current) {
@@ -30,7 +31,14 @@ export function TabBar() {
     }
   }, [editingId, editValue, dispatch]);
 
-  const handleDoubleClick = (id: string, name: string) => {
+  /** 키보드로 이름 바꾸기를 끝내면 초점을 그 탭으로 돌려준다. */
+  const focusRenamedTab = (button: HTMLButtonElement | null, id: string) => {
+    if (!button || renamedTabRef.current !== id) return;
+    renamedTabRef.current = null;
+    button.focus();
+  };
+
+  const startRename = (id: string, name: string) => {
     setEditingId(id);
     setEditValue(name);
   };
@@ -57,8 +65,10 @@ export function TabBar() {
                   onChange={(e) => setEditValue(e.target.value)}
                   onBlur={commitRename}
                   onKeyDown={(e) => {
+                    if (e.key !== "Enter" && e.key !== "Escape") return;
+                    renamedTabRef.current = tab.id;
                     if (e.key === "Enter") commitRename();
-                    if (e.key === "Escape") setEditingId(null);
+                    else setEditingId(null);
                   }}
                   aria-label="탭 이름"
                   className="mx-3 my-1.5 w-20 border-b border-primary bg-transparent text-sm outline-hidden"
@@ -69,9 +79,14 @@ export function TabBar() {
                   role="tab"
                   aria-selected={isActive}
                   className="max-w-[140px] truncate px-3 py-1.5"
-                  title={`두 번 눌러 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
+                  title={`두 번 누르거나 F2로 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
                   onClick={() => dispatch(switchTab(tab.id))}
-                  onDoubleClick={() => handleDoubleClick(tab.id, tab.name)}
+                  onDoubleClick={() => startRename(tab.id, tab.name)}
+                  onKeyDown={(e) => {
+                    if (e.key === "F2") startRename(tab.id, tab.name);
+                  }}
+                  ref={(button) => focusRenamedTab(button, tab.id)}
+                  aria-keyshortcuts="F2"
                 >
                   {tab.name}
                 </button>

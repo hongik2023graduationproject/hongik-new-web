@@ -49,4 +49,15 @@ describe("loadPersistedState", () => {
     localStorage.setItem(LEGACY_CODE_STORAGE_KEY, "출력(1)");
     expect(loadPersistedState().tabs[0]!.code).toBe("출력(1)");
   });
+
+  it("keeps the readable tabs when some saved tabs are malformed", () => {
+    const saved = [null, {}, { id: "a", code: "1" }, { id: "b", name: 3, code: "2" }, { id: "b", name: "겹침", code: "3" }, { id: "c", name: "C" }];
+    localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(saved));
+    expect(loadPersistedState().tabs).toEqual([
+      { id: "a", name: "탭 1", code: "1" },
+      { id: "b", name: "탭 2", code: "2" },
+    ]);
+    localStorage.setItem(TABS_STORAGE_KEY, "[null]");
+    expect(loadPersistedState().tabs[0]!.name).toBe("메인");
+  });
 });

@@ -275,11 +275,11 @@ export function ConsolePanel() {
                       : ""
                 }
               >
-                <span className="inline-block w-8 text-right mr-3 text-muted-foreground/70 select-none text-xs leading-5">
+                <span className="inline-block w-8 text-right mr-3 text-muted-foreground select-none text-xs leading-5">
                   {originalIndex + 1}
                 </span>
                 {showTimestamp && (
-                  <span className="mr-2 text-muted-foreground/50 select-none text-xs">
+                  <span className="mr-2 text-muted-foreground select-none text-xs">
                     {formatTime(ts)}
                   </span>
                 )}

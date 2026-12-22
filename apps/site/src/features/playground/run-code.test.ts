@@ -2,7 +2,7 @@ import type { HongIkInterpreter, WasmExecutionResult } from "@hongik/wasm";
 import type { UnknownAction } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { runCode } from "./run-code";
-import { appendOutput, finishRun, setErrorLine } from "./store/execution";
+import { appendMessage, appendOutput, finishRun, setErrorLine } from "./store/execution";
 
 function interpreterReturning(result: Partial<WasmExecutionResult> | Error): HongIkInterpreter {
   return {
@@ -47,7 +47,7 @@ describe("runCode", () => {
   it("prints stderr with its marker and points at the error line", async () => {
     const { actions, run } = setup(interpreterReturning({ exitCode: 1, stderr: "[줄 2] 오류" }));
     await run();
-    expect(actions).toEqual([appendOutput("[에러] [줄 2] 오류"), setErrorLine(2), finishRun({ executionTimeMs: 7 })]);
+    expect(actions).toEqual([appendMessage("[에러] [줄 2] 오류"), setErrorLine(2), finishRun({ executionTimeMs: 7 })]);
   });
 
   it("clears the previous files and writes the other tabs before running", async () => {
@@ -75,9 +75,9 @@ describe("runCode", () => {
     const { actions, run } = setup(interpreterReturning({ exitCode: 1, stdout: "1", stderr: "[줄 2] 오류", warnings }));
     await run();
     expect(actions.slice(0, 3)).toEqual([
-      appendOutput("[경고] [줄 1] 첫째"),
+      appendMessage("[경고] [줄 1] 첫째"),
       appendOutput("1"),
-      appendOutput("[에러] [줄 2] 오류"),
+      appendMessage("[에러] [줄 2] 오류"),
     ]);
   });
 
@@ -109,8 +109,8 @@ describe("runCode", () => {
     await run();
     expect(slot.discard).toHaveBeenCalled();
     expect(actions).toEqual([
-      appendOutput("[시스템 에러] boom"),
-      appendOutput("[도움말] 페이지를 새로고침 후 다시 시도해주세요."),
+      appendMessage("[시스템 에러] boom"),
+      appendMessage("[도움말] 페이지를 새로고침 후 다시 시도해주세요."),
       finishRun({ executionTimeMs: null }),
     ]);
   });
@@ -120,8 +120,8 @@ describe("runCode", () => {
     await run();
     expect(slot.acquire).not.toHaveBeenCalled();
     expect(actions).toEqual([
-      appendOutput("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."),
-      appendOutput("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."),
+      appendMessage("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."),
+      appendMessage("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."),
       finishRun({ executionTimeMs: null }),
     ]);
   });

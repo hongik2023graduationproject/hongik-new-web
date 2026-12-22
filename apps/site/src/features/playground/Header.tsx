@@ -45,7 +45,8 @@ export function Header() {
         </a>
         <h1 className="sr-only">홍익 플레이그라운드</h1>
 
-        <Select onValueChange={selectExample}>
+        {/* 고친 예제를 다시 고를 수 있도록, 코드가 예제 그대로일 때만 고른 것으로 보인다. */}
+        <Select value={examples.find((example) => example.code === code)?.id ?? ""} onValueChange={selectExample}>
           <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector" aria-label="예제 선택">
             <SelectValue placeholder="예제 선택..." />
           </SelectTrigger>
