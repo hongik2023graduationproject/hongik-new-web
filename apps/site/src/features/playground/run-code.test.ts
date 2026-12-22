@@ -2,13 +2,13 @@ import type { HongIkInterpreter, WasmExecutionResult } from "@hongik/wasm";
 import type { UnknownAction } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { runCode } from "./run-code";
-import { appendOutput, finishRun, setErrorLine } from "./store/execution";
+import { appendMessage, appendOutput, finishRun, setErrorLine } from "./store/execution";
 
 function interpreterReturning(result: Partial<WasmExecutionResult> | Error): HongIkInterpreter {
   return {
     execute: vi.fn(async () => {
       if (result instanceof Error) throw result;
-      return { stdout: "", stderr: "", exitCode: 0, executionTime: 7, ...result };
+      return { stdout: "", stderr: "", exitCode: 0, executionTime: 7, warnings: [], ...result };
     }),
     getTokens: vi.fn(),
     reset: vi.fn(),
@@ -27,6 +27,8 @@ function setup(interpreter: HongIkInterpreter, options: { runtimeAvailable?: boo
   const run = () =>
     runCode({
       code: "출력(1)",
+      files: [{ path: "수학.hik", content: "정수 x = 1" }],
+      input: "세종",
       slot,
       stopped: stopped.signal,
       runtimeAvailable: options.runtimeAvailable ?? true,
@@ -45,7 +47,38 @@ describe("runCode", () => {
   it("prints stderr with its marker and points at the error line", async () => {
     const { actions, run } = setup(interpreterReturning({ exitCode: 1, stderr: "[줄 2] 오류" }));
     await run();
-    expect(actions).toEqual([appendOutput("[에러] [줄 2] 오류"), setErrorLine(2), finishRun({ executionTimeMs: 7 })]);
+    expect(actions).toEqual([appendMessage("[에러] [줄 2] 오류"), setErrorLine(2), finishRun({ executionTimeMs: 7 })]);
+  });
+
+  it("clears the previous files and writes the other tabs before running", async () => {
+    const interpreter = interpreterReturning({ stdout: "1" });
+    const { run } = setup(interpreter);
+    await run();
+    expect(interpreter.writeFile).toHaveBeenCalledExactlyOnceWith("수학.hik", "정수 x = 1");
+    const order = [interpreter.reset, interpreter.writeFile, interpreter.execute].map(
+      (call) => vi.mocked(call).mock.invocationCallOrder[0],
+    );
+    expect(order).toEqual([...order].sort());
+  });
+
+  it("passes the prepared input to the program", async () => {
+    const interpreter = interpreterReturning({ stdout: "1" });
+    await setup(interpreter).run();
+    expect(interpreter.execute).toHaveBeenCalledWith("출력(1)", { input: "세종" });
+  });
+
+  it("prints type warnings first, except on the line that failed", async () => {
+    const warnings = [
+      { line: 1, code: "TC001", message: "첫째" },
+      { line: 2, code: "TC002", message: "둘째" },
+    ];
+    const { actions, run } = setup(interpreterReturning({ exitCode: 1, stdout: "1", stderr: "[줄 2] 오류", warnings }));
+    await run();
+    expect(actions.slice(0, 3)).toEqual([
+      appendMessage("[경고] [줄 1] 첫째"),
+      appendOutput("1"),
+      appendMessage("[에러] [줄 2] 오류"),
+    ]);
   });
 
   it("does not execute or finish a run that was stopped while the interpreter was loading", async () => {
@@ -65,7 +98,7 @@ describe("runCode", () => {
     const { actions, stopped, run } = setup(interpreter);
     vi.mocked(interpreter.execute).mockImplementation(async () => {
       stopped.abort();
-      return { stdout: "late", stderr: "", exitCode: 0, executionTime: 7 };
+      return { stdout: "late", stderr: "", exitCode: 0, executionTime: 7, warnings: [] };
     });
     await run();
     expect(actions).toEqual([]);
@@ -76,8 +109,8 @@ describe("runCode", () => {
     await run();
     expect(slot.discard).toHaveBeenCalled();
     expect(actions).toEqual([
-      appendOutput("[시스템 에러] boom"),
-      appendOutput("[도움말] 페이지를 새로고침 후 다시 시도해주세요."),
+      appendMessage("[시스템 에러] boom"),
+      appendMessage("[도움말] 페이지를 새로고침 후 다시 시도해주세요."),
       finishRun({ executionTimeMs: null }),
     ]);
   });
@@ -87,8 +120,8 @@ describe("runCode", () => {
     await run();
     expect(slot.acquire).not.toHaveBeenCalled();
     expect(actions).toEqual([
-      appendOutput("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."),
-      appendOutput("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."),
+      appendMessage("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."),
+      appendMessage("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."),
       finishRun({ executionTimeMs: null }),
     ]);
   });

@@ -41,8 +41,12 @@ export function EditorPanel() {
   const dispatch = useAppDispatch();
   const code = useAppSelector(selectActiveCode);
   const theme = useAppSelector((state) => state.preferences.theme);
-  const errorLine = useAppSelector((state) => state.execution.errorLine);
-  const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const activeTabId = useAppSelector((state) => state.tabs.activeTabId);
+  const errorLine = useAppSelector((state) =>
+    state.execution.ranTabId === state.tabs.activeTabId ? state.execution.errorLine : null,
+  );
+  // 휴대폰에서는 패널을 오갈 때마다 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
+  const [editorInstance, setEditorInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
   const decorationsRef = useRef<editor.IEditorDecorationsCollection | null>(null);
 
   const [cursor, setCursor] = useState<CursorInfo>({ line: 1, column: 1 });
@@ -54,8 +58,8 @@ export function EditorPanel() {
     setCursor({ line: e.position.lineNumber, column: e.position.column });
   }, []);
 
-  const handleEditorMount: OnMount = (editorInstance, monaco) => {
-    editorRef.current = editorInstance;
+  const handleEditorMount: OnMount = (mountedEditor, monaco) => {
+    setEditorInstance(mountedEditor);
 
     if (!monaco.languages.getLanguages().some((l: { id: string }) => l.id === HONGIK_LANGUAGE_ID)) {
       monaco.languages.register({ id: HONGIK_LANGUAGE_ID });
@@ -79,11 +83,14 @@ export function EditorPanel() {
     monaco.editor.defineTheme("hongik-light", hongikLightTheme);
     monaco.editor.setTheme(theme === "dark" ? "hongik-dark" : "hongik-light");
 
+    // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
+    void document.fonts.load("15px 'Nanum Gothic Coding'", "가a").then(() => monaco.editor.remeasureFonts());
+
     // Listen for cursor position changes
-    editorInstance.onDidChangeCursorPosition(handleCursorChange);
+    mountedEditor.onDidChangeCursorPosition(handleCursorChange);
 
     // Set initial cursor info
-    const pos = editorInstance.getPosition();
+    const pos = mountedEditor.getPosition();
     if (pos) {
       setCursor({ line: pos.lineNumber, column: pos.column });
     }
@@ -91,7 +98,6 @@ export function EditorPanel() {
 
   // Error line highlighting
   useEffect(() => {
-    const editorInstance = editorRef.current;
     if (!editorInstance) return;
 
     if (decorationsRef.current) {
@@ -116,7 +122,7 @@ export function EditorPanel() {
         },
       ]);
     }
-  }, [errorLine]);
+  }, [activeTabId, editorInstance, errorLine]);
 
   return (
     <div className="flex h-full flex-col" data-onboarding="editor">
@@ -125,14 +131,17 @@ export function EditorPanel() {
         <Suspense fallback={<EditorLoading />}>
           <MonacoEditor
             height="100%"
+            // 탭마다 모델을 따로 두어야 되돌리기가 다른 탭의 코드를 불러오지 않는다.
+            path={activeTabId}
             language={HONGIK_LANGUAGE_ID}
             theme={theme === "dark" ? "hongik-dark" : "hongik-light"}
             value={code}
             onChange={(value) => dispatch(setActiveCode(value ?? ""))}
             onMount={handleEditorMount}
             options={{
-              fontSize: 14,
-              fontFamily: "'JetBrains Mono', 'D2Coding', monospace",
+              fontSize: 15,
+              lineHeight: 1.7,
+              fontFamily: "'Nanum Gothic Coding', D2Coding, Consolas, monospace",
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
               padding: { top: 16 },

@@ -1,26 +1,51 @@
-/* 문서(/docs/) 테마 — 옛 VitePress theme/custom.css를 Starlight 변수로 옮긴 것.
-   Pretendard는 astro.config.mjs의 customCss에서 npm 패키지(pretendard)로 불러온다. */
+/* 문서(/docs/) 테마. 색과 글꼴은 tokens.css에서 가져와 Starlight 변수에 잇는다.
+   Starlight는 테마를 항상 data-theme으로 정하므로 tokens.css의 값이 그대로 맞는다. */
 
 :root {
-  --sl-font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --sl-font-mono: 'JetBrains Mono', 'D2Coding', Consolas, 'Courier New', monospace;
-
-  /* 어두운 테마(Starlight 기본) 브랜드 색 */
-  --sl-color-accent-low: #172554;
-  --sl-color-accent: #60a5fa;
-  --sl-color-accent-high: #bfdbfe;
-
-  /* InlinePlayground·RunCode 액션 바 배경 — Expressive Code 블록 배경과 맞춘다 */
-  --hik-code-bg: var(--sl-color-gray-6);
+  --sl-font: var(--font-body);
+  --sl-font-mono: var(--font-code);
+  --sl-color-text-accent: var(--ink);
+  --sl-color-bg: var(--paper);
+  --sl-color-bg-nav: var(--paper);
+  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-accent: #3d5bd0;
+  --sl-color-accent-low: #1f2947;
+  --sl-color-accent-high: #c9d4ff;
+  --hik-code-bg: var(--paper-raised);
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #dbeafe;
-  --sl-color-accent: #2563eb;
-  --sl-color-accent-high: #1e3a8a;
-  /* Expressive Code 밝은 테마 블록 배경 */
-  --hik-code-bg: #f6f7f9;
+  --sl-color-accent: #2347c5;
+  --sl-color-accent-low: #dfe6fb;
+  --sl-color-accent-high: #1a2f7d;
+}
+
+.site-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+  text-wrap: balance;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font-size: var(--sl-text-2xl);
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  font-size: var(--sl-text-xl);
+}
+
+/* 지금 보는 페이지: 원고지의 붉은 줄로 표시한다 */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+  background: none;
+  box-shadow: inset 2px 0 0 var(--grid-strong);
+  color: var(--text);
 }
 
 /* 한글 줄바꿈: 어절 단위 */

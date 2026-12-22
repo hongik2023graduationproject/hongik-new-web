@@ -32,6 +32,8 @@ export const HONGIK_KEYWORDS: readonly HongikKeyword[] = [
   { word: "경우", highlight: "controlKeywords", detail: "case 블록" },
   { word: "기본", highlight: "controlKeywords", detail: "default 블록" },
   { word: "가져오기", highlight: "controlKeywords", detail: "모듈 가져오기 (import)" },
+  { word: "그리고", highlight: "controlKeywords", detail: "둘 다 참 (&&)" },
+  { word: "또는", highlight: "controlKeywords", detail: "하나라도 참 (||)" },
   { word: "함수", highlight: "declarationKeywords", detail: "함수 선언" },
   { word: "클래스", highlight: "declarationKeywords", detail: "클래스 선언" },
   { word: "생성", highlight: "declarationKeywords", detail: "생성자 함수" },

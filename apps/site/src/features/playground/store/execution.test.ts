@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import execution, { appendOutput, clearOutput, finishRun, setErrorLine, startRun } from "./execution";
+import execution, { appendMessage, appendOutput, clearOutput, finishRun, setErrorLine, startRun } from "./execution";
 
 const initial = execution(undefined, { type: "init" });
 
 describe("execution slice", () => {
   it("starts a run by clearing the previous output", () => {
     const withOutput = execution(execution(initial, appendOutput("old")), setErrorLine(3));
-    const started = execution(withOutput, startRun());
+    const started = execution(withOutput, startRun({ tabId: "가" }));
     expect(started.isRunning).toBe(true);
     expect(started.outputLines).toEqual([]);
     expect(started.errorLine).toBeNull();
@@ -14,7 +14,7 @@ describe("execution slice", () => {
   });
 
   it("finishes a run with its execution time", () => {
-    const finished = execution(execution(initial, startRun()), finishRun({ executionTimeMs: 12 }));
+    const finished = execution(execution(initial, startRun({ tabId: "가" })), finishRun({ executionTimeMs: 12 }));
     expect(finished.isRunning).toBe(false);
     expect(finished.executionTimeMs).toBe(12);
   });
@@ -40,5 +40,11 @@ describe("execution slice", () => {
     expect(state.outputCharCount).toBe(0);
     expect(state.executionTimeMs).toBeNull();
     expect(state.errorLine).toBeNull();
+  });
+
+  it("shows an error message even after the output was cut", () => {
+    const cut = execution(execution(undefined, appendOutput("가".repeat(100_001))), appendOutput("더"));
+    const state = execution(cut, appendMessage("[에러] 0으로 나눌 수 없습니다.\n"));
+    expect(state.outputLines.at(-1)!.text).toBe("[에러] 0으로 나눌 수 없습니다.");
   });
 });

@@ -1,9 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
 
-test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
-});
-
 async function openWith(page: Page, code: string): Promise<void> {
     await page.goto(`/playground/?code=${encodeURIComponent(code)}`);
     await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });

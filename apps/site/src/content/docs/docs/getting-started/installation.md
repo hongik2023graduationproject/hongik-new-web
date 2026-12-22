@@ -87,7 +87,7 @@ cmake-build-debug/HongIkTests --gtest_filter="LexerTest.*"
 | 옵션 | 설명 |
 |------|------|
 | (없음) | 바이트코드 VM으로 실행 (기본) |
-| `--eval` | 트리워킹 인터프리터로 실행. 고차 함수(`매핑`·`걸러내기`·`줄이기`)와 `부모.메서드()`는 현재 이 모드에서만 동작합니다 |
+| `--eval` | 트리워킹 인터프리터로 실행. |
 | `--type-check=off\|warn\|strict` | 실행 전 정적 타입 검사. 기본 `warn`은 `type-warning[...]`을 출력하고 그대로 실행, `strict`는 `type-error[...]`를 출력하고 실행하지 않음, `off`는 검사 생략 |
 
 ```bash

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import tabs, { addTab, initTabs, removeTab, renameTab, setActiveCode, switchTab, type TabsState } from "./tabs";
+import tabs, { addTab, initTabs, openSharedCode, removeTab, renameTab, setActiveCode, switchTab, type TabsState } from "./tabs";
 
 const three: TabsState = {
   tabs: [
@@ -56,5 +56,28 @@ describe("tabs slice", () => {
   it("keeps the old name when renamed to an empty name", () => {
     expect(tabs(three, renameTab({ id: "a", name: "" })).tabs[0]!.name).toBe("A");
     expect(tabs(three, renameTab({ id: "a", name: "새 이름" })).tabs[0]!.name).toBe("새 이름");
+  });
+
+  it("never gives two tabs the same name", () => {
+    let state = tabs(undefined, { type: "init" });
+    state = tabs(tabs(state, addTab()), addTab());
+    state = tabs(tabs(state, removeTab(state.tabs[1]!.id)), addTab());
+    expect(state.tabs.map((tab) => tab.name)).toEqual(["메인", "탭 3", "탭 4"]);
+    state = tabs(state, renameTab({ id: state.tabs[2]!.id, name: "메인" }));
+    expect(state.tabs[2]!.name).toBe("메인 2");
+    state = tabs(state, renameTab({ id: state.tabs[2]!.id, name: "메인 2" }));
+    expect(state.tabs[2]!.name).toBe("메인 2");
+  });
+
+  it("opens shared code without overwriting work", () => {
+    const shared = tabs(three, openSharedCode("공유"));
+    expect(shared.tabs.map((tab) => tab.code)).toEqual(["1", "2", "3", "공유"]);
+    expect(shared.activeTabId).toBe(shared.tabs[3]!.id);
+    expect(tabs(tabs(shared, switchTab("a")), openSharedCode("공유"))).toEqual(shared);
+  });
+
+  it("opens shared code in the untouched default tab", () => {
+    const state = tabs(undefined, openSharedCode("공유"));
+    expect(state.tabs.map((tab) => tab.code)).toEqual(["공유"]);
   });
 });

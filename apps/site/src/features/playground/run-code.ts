@@ -1,38 +1,51 @@
 import type { UnknownAction } from "@reduxjs/toolkit";
 import type { InterpreterSlot } from "./interpreter-slot";
 import { parseErrorLine } from "./parse-error-line";
-import { appendOutput, finishRun, setErrorLine } from "./store/execution";
+import { appendMessage, appendOutput, finishRun, setErrorLine } from "./store/execution";
+import type { SourceFile } from "./tab-files";
 
 interface RunCodeInput {
   code: string;
+  /** 코드가 `가져오기`로 부를 수 있는 다른 탭 */
+  files: SourceFile[];
+  /** `입력`이 한 줄씩 읽을 글 */
+  input: string;
   slot: Pick<InterpreterSlot, "acquire" | "discard">;
   stopped: AbortSignal;
   runtimeAvailable: boolean;
   dispatch: (action: UnknownAction) => void;
 }
 
-export async function runCode({ code, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
+export async function runCode({ code, files, input, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
   let executionTimeMs: number | null = null;
   try {
     if (!runtimeAvailable) {
-      dispatch(appendOutput("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."));
-      dispatch(appendOutput("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."));
+      dispatch(appendMessage("[지원되지 않는 환경] WebAssembly를 지원하지 않는 브라우저입니다."));
+      dispatch(appendMessage("[도움말] 최신 Chrome, Firefox, Safari, Edge 브라우저로 다시 시도해주세요."));
       return;
     }
     const interpreter = await slot.acquire();
     if (stopped.aborted) return;
-    const result = await interpreter.execute(code);
+    await interpreter.reset();
+    for (const file of files) await interpreter.writeFile(file.path, file.content);
     if (stopped.aborted) return;
+    const result = await interpreter.execute(code, { input });
+    if (stopped.aborted) return;
+    const errorLine = result.stderr ? parseErrorLine(result.stderr) : null;
+    for (const warning of result.warnings) {
+      // 같은 줄에서 실제로 난 오류가 더 자세하므로 경고는 되풀이하지 않는다.
+      if (warning.line !== errorLine) dispatch(appendMessage(`[경고] [줄 ${warning.line}] ${warning.message}`));
+    }
     if (result.stdout) dispatch(appendOutput(result.stdout));
     if (result.stderr) {
-      dispatch(appendOutput(`[에러] ${result.stderr}`));
-      dispatch(setErrorLine(parseErrorLine(result.stderr)));
+      dispatch(appendMessage(`[에러] ${result.stderr}`));
+      dispatch(setErrorLine(errorLine));
     }
     executionTimeMs = result.executionTime;
   } catch (error) {
     if (stopped.aborted) return;
-    dispatch(appendOutput(`[시스템 에러] ${error instanceof Error ? error.message : String(error)}`));
-    dispatch(appendOutput("[도움말] 페이지를 새로고침 후 다시 시도해주세요."));
+    dispatch(appendMessage(`[시스템 에러] ${error instanceof Error ? error.message : String(error)}`));
+    dispatch(appendMessage("[도움말] 페이지를 새로고침 후 다시 시도해주세요."));
     slot.discard();
   } finally {
     if (!stopped.aborted) dispatch(finishRun({ executionTimeMs }));

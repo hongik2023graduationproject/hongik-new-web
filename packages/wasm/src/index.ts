@@ -5,6 +5,14 @@ export interface WasmExecutionResult {
     stderr: string;
     exitCode: number;
     executionTime: number;
+    /** 실행 전 타입 검사에서 찾은 문제. 실행을 막지는 않는다. */
+    warnings: TypeWarning[];
+}
+
+export interface TypeWarning {
+    line: number;
+    code: string;
+    message: string;
 }
 
 export interface HongIkInterpreter {
@@ -20,6 +28,8 @@ export interface HongIkInterpreter {
 
 export interface ExecuteOptions {
     timeoutMs?: number;
+    /** `입력`이 한 줄씩 읽을 글 */
+    input?: string;
 }
 
 export interface TokenInfo {
@@ -33,6 +43,7 @@ interface ExecuteResultJson {
     success: boolean;
     output: string;
     result?: string | null;
+    warnings?: TypeWarning[];
     error?: {
         type: string;
         typeCode: number;
@@ -181,6 +192,7 @@ export async function loadInterpreter(
                 type: 'execute',
                 code,
                 timeoutMs: options?.timeoutMs,
+                input: options?.input,
             });
 
             const executionTime = performance.now() - startTime;
@@ -191,6 +203,7 @@ export async function loadInterpreter(
                 stderr: parsed.error ? parsed.error.message : '',
                 exitCode: parsed.success ? 0 : 1,
                 executionTime,
+                warnings: parsed.warnings ?? [],
             };
         },
 

@@ -1,5 +1,6 @@
 import { useAppSelector, useAppDispatch } from "./store/hooks";
 import { clearOutput } from "./store/execution";
+import { ProgramInput } from "./ProgramInput";
 import { Button } from "./ui/button";
 import {
   Trash,
@@ -137,7 +138,7 @@ export function ConsolePanel() {
           <span className="text-sm font-medium">콘솔</span>
           {isRunning && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
               실행 중...
             </span>
           )}
@@ -152,7 +153,7 @@ export function ConsolePanel() {
               title="출력 복사"
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-green-500" />
+                <Check className="h-3.5 w-3.5 text-primary" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -266,17 +267,19 @@ export function ConsolePanel() {
                 key={originalIndex}
                 className={
                   isErrorLine(text)
-                    ? "text-red-400"
+                    ? "text-destructive"
+                    : text.startsWith("[경고]")
+                      ? "text-warning"
                     : text.startsWith("[도움말]")
-                      ? "text-yellow-400"
+                      ? "text-muted-foreground"
                       : ""
                 }
               >
-                <span className="inline-block w-8 text-right mr-3 text-muted-foreground/70 select-none text-xs leading-5">
+                <span className="inline-block w-8 text-right mr-3 text-muted-foreground select-none text-xs leading-5">
                   {originalIndex + 1}
                 </span>
                 {showTimestamp && (
-                  <span className="mr-2 text-muted-foreground/50 select-none text-xs">
+                  <span className="mr-2 text-muted-foreground select-none text-xs">
                     {formatTime(ts)}
                   </span>
                 )}
@@ -303,6 +306,7 @@ export function ConsolePanel() {
           </div>
         )}
       </div>
+      <ProgramInput />
     </div>
   );
 }

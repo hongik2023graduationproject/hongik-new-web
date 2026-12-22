@@ -1,34 +1,33 @@
 ---
-// 소개 페이지(/) — 옛 hongik-docs의 VitePress 홈(docs/index.md hero/features)을 옮긴 것.
-// 프레임워크 JS 없이 정적 HTML + intro.css만 쓴다.
-import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+// 소개 페이지(/). 프레임워크 없이 정적 HTML과 CSS로 그리고, 실행 상자(SampleRunner)만 작은 스크립트를 쓴다.
+import '../styles/fonts/landing.css';
+import '../styles/tokens.css';
 import '../styles/intro.css';
+import SampleRunner from '~/features/landing/SampleRunner.astro';
 
-const title = 'hong-ik — 한글 프로그래밍 언어';
-const description = '한국어로 작성하는 직관적인 프로그래밍 언어. 한글 문법, 바이트코드 VM, OOP를 지원합니다.';
+const title = '홍익 — 한글로 쓰는 프로그래밍 언어';
+const description =
+  '만약, 반복, 함수. 한글 키워드로 쓰는 프로그래밍 언어 홍익(hong-ik)입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
 const site = 'https://hongik.tolelom.xyz';
+const repository = 'https://github.com/hongik2023graduationproject/hong-ik';
 
-const actions = [
-  { theme: 'brand', text: '플레이그라운드', link: '/playground/' },
-  { theme: 'alt', text: '시작하기', link: '/docs/getting-started/introduction/' },
-  { theme: 'alt', text: '문서 보기', link: '/docs/language-reference/types/' },
+// 원고지 두 줄. 첫 줄은 원고지 쓰는 법대로 한 칸 들여 쓴다.
+const manuscript = [' 한글로 쓰는 ', '프로그래밍 언어'].map((line) => [...line]);
+
+const phrases = [
+  { hik: '만약 나이 >= 19 그리고 회원 라면:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
+  { hik: '반복 남은횟수 > 0 동안:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/while/' },
+  { hik: '반복 정수 i = 0 부터 10 까지:', python: 'for i in range(0, 10):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
+  { hik: '각각 문자 이름 명단 에서:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
+  { hik: '함수 제곱(정수 x) -> 정수:', python: 'def square(x: int) -> int:', topic: '함수', link: '/docs/language-reference/functions/' },
+  { hik: '클래스 고양이 < 동물:', python: 'class Cat(Animal):', topic: '클래스와 상속', link: '/docs/language-reference/classes/' },
+  { hik: '시도: … 실패 오류:', python: 'try: … except Exception as e:', topic: '예외 처리', link: '/docs/language-reference/exception-handling/' },
 ];
 
-const features = [
-  { icon: '🇰🇷', title: '한글 문법', details: '한국어로 작성된 직관적인 프로그래밍 언어. 자연스러운 코딩 경험을 제공합니다.' },
-  {
-    icon: '⚙️',
-    title: '바이트코드 VM',
-    details: '바이트코드 VM으로 빠르게 실행합니다. CLI에서는 트리워킹 인터프리터(--eval)로도 실행할 수 있습니다.',
-  },
-  { icon: '🏗️', title: 'OOP 지원', details: '클래스, 상속, 메서드 등 객체 지향 프로그래밍을 지원합니다.' },
-  {
-    icon: '📚',
-    title: '45개 내장 함수',
-    details: 'I/O, 타입 변환, 배열, 문자열, 수학 등 45개 내장 함수와 고차 함수 3종(--eval)을 제공합니다.',
-  },
-  { icon: '🛡️', title: '예외 처리', details: 'try/catch를 통한 안전한 예외 처리로 안정적인 프로그램을 작성할 수 있습니다.' },
-  { icon: '📦', title: '모듈 시스템', details: '파일을 나누어 관리하고 모듈 단위로 코드를 조직할 수 있습니다.' },
+const mistakes = [
+  { code: '정수 몫 = 10 / 0', message: '0으로 나눌 수 없습니다.' },
+  { code: '정수 나이 = "스물"', message: '선언에서 자료형과 값의 타입이 일치하지 않습니다.' },
+  { code: '출력(점수표)', message: "'점수표'를 찾을 수 없습니다. 먼저 선언했는지, 이름이 맞는지 확인하세요." },
 ];
 ---
 
@@ -41,65 +40,114 @@ const features = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="canonical" href={`${site}/`} />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfcfe" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151f" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${site}/og-image.svg`} />
+    <meta property="og:image" content={`${site}/og-image.png`} />
     <meta property="og:url" content={`${site}/`} />
-    <meta property="og:site_name" content="hong-ik" />
+    <meta property="og:site_name" content="홍익" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${site}/og-image.svg`} />
+    <meta name="twitter:image" content={`${site}/og-image.png`} />
     <!-- ===== LEGACY SHARE-LINK FORWARDING: 옛 공유 링크(/?code=… 등)를 /playground/로 넘기는 스크립트 자리 ===== -->
     <script is:inline>(()=>{const{search:s,hash:h}=location,p=new URLSearchParams(s);if(/^#(?:.*&)?code=/.test(h)||p.has("code")||p.has("share"))location.replace("/playground/"+s+h)})()</script>
     <!-- ===== /LEGACY SHARE-LINK FORWARDING ===== -->
   </head>
   <body>
     <header class="nav">
-      <a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28" />hong-ik</a>
-      <nav>
-        <a href="/docs/getting-started/introduction/">시작하기</a>
-        <a href="/docs/language-reference/types/">언어 레퍼런스</a>
-        <a href="/docs/builtin-functions/io/">내장 함수</a>
-        <a href="/docs/tutorials/basics-variables/">튜토리얼</a>
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="32" height="32" />홍익</a>
+      <nav aria-label="주 메뉴">
         <a href="/playground/">플레이그라운드</a>
-        <a href="https://github.com/hongik2023graduationproject/hong-ik" rel="noopener">GitHub</a>
+        <a href="/docs/tutorials/basics-variables/">튜토리얼</a>
+        <a href="/docs/">문서</a>
+        <a href={repository} rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main>
       <section class="hero">
         <div class="hero-text">
-          <h1><span class="name">hong-ik</span><span class="text">한글로 프로그래밍하세요</span></h1>
-          <p class="tagline">Korean Programming Language for Everyone</p>
+          <h1 class="manuscript" aria-label="한글로 쓰는 프로그래밍 언어">
+            {
+              manuscript.map((line) => (
+                <span class="manuscript-row" aria-hidden="true">
+                  {line.map((letter) => (
+                    <span>{letter.trim()}</span>
+                  ))}
+                </span>
+              ))
+            }
+          </h1>
+          <p class="lead">
+            홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로 실행해
+            볼 수 있습니다.
+          </p>
           <div class="actions">
-            {actions.map((a) => <a class={`button ${a.theme}`} href={a.link}>{a.text}</a>)}
+            <a class="button primary" href="/playground/">플레이그라운드 열기</a>
+            <a class="button" href="/docs/tutorials/basics-variables/">처음부터 배우기</a>
           </div>
         </div>
-        <div class="hero-image">
-          <img src="/logo.svg" alt="hong-ik" width="240" height="240" />
-        </div>
+        <SampleRunner />
       </section>
 
-      <section class="features">
-        {
-          features.map((f) => (
-            <article class="feature">
-              <div class="icon" aria-hidden="true">{f.icon}</div>
-              <h2>{f.title}</h2>
-              <p>{f.details}</p>
-            </article>
-          ))
-        }
+      <section class="phrases">
+        <h2>소리 내어 읽으면 뜻이 통하는 코드</h2>
+        <p class="section-lead">조건은 “만약 … 라면”, 반복은 “… 부터 … 까지”로 씁니다. 같은 뜻의 파이썬과 나란히 두었습니다.</p>
+        <table>
+          <thead>
+            <tr><th scope="col">홍익</th><th scope="col">파이썬</th><th scope="col">문서</th></tr>
+          </thead>
+          <tbody>
+            {
+              phrases.map((phrase) => (
+                <tr>
+                  <td class="hik"><code>{phrase.hik}</code></td>
+                  <td class="python"><code>{phrase.python}</code></td>
+                  <td class="topic"><a href={phrase.link}>{phrase.topic}</a></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="mistakes">
+        <div>
+          <h2>틀렸을 때도 한국어로 알려 줍니다</h2>
+          <p class="section-lead">
+            선언한 타입과 다른 값을 넣거나 없는 이름을 부르면 무엇이 잘못됐는지 문장으로 설명합니다.{' '}
+            <a href="/docs/getting-started/troubleshooting/">자주 발생하는 오류</a>에 고치는 방법을 모아 두었습니다.
+          </p>
+        </div>
+        <dl>
+          {
+            mistakes.map((mistake) => (
+              <div>
+                <dt><code>{mistake.code}</code></dt>
+                <dd>{mistake.message}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="start">
+        <h2>내 컴퓨터에서 쓰기</h2>
+        <p class="section-lead">C++26 컴파일러와 CMake 3.28 이상이 있으면 빌드할 수 있습니다. 파일 실행, REPL, VSCode 확장이 함께 들어 있습니다.</p>
+        <pre class="commands"><code>git clone {repository}.git
+cd hong-ik
+cmake -B build && cmake --build build
+./build/HongIk 인사.hik</code></pre>
+        <p><a href="/docs/getting-started/installation/">설치와 빌드 안내</a></p>
       </section>
     </main>
 
     <footer class="footer">
-      <p>Released under the MIT License.</p>
-      <p>Copyright © 2024-2026 hong-ik Contributors</p>
+      <p>홍익은 MIT 라이선스로 공개된 오픈소스입니다. © 2024–2026 hong-ik Contributors</p>
     </footer>
   </body>
 </html>

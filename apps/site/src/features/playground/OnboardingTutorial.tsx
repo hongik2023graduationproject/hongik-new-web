@@ -1,7 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const ONBOARDING_KEY = "onboarding-completed";
-
 interface TutorialStep {
   target: string; // data-onboarding attribute value
   title: string;
@@ -43,15 +41,10 @@ const steps: TutorialStep[] = [
 ];
 
 interface OnboardingTutorialProps {
-  forceShow?: boolean;
-  onClose?: () => void;
+  onClose: () => void;
 }
 
-export function OnboardingTutorial({
-  forceShow = false,
-  onClose,
-}: OnboardingTutorialProps) {
-  const [visible, setVisible] = useState(forceShow);
+export function OnboardingTutorial({ onClose }: OnboardingTutorialProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{
@@ -60,21 +53,8 @@ export function OnboardingTutorial({
   } | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  // Check if onboarding should show
-  useEffect(() => {
-    if (forceShow) return;
-    if (typeof window === "undefined") return;
-    const completed = localStorage.getItem(ONBOARDING_KEY);
-    if (!completed) {
-      // Delay slightly so layout is ready
-      const timer = setTimeout(() => setVisible(true), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [forceShow]);
-
   // Find and measure the target element
   const measureTarget = useCallback(() => {
-    if (!visible) return;
     const step = steps[currentStep];
     if (!step) {
       setTargetRect(null);
@@ -87,7 +67,7 @@ export function OnboardingTutorial({
     } else {
       setTargetRect(null);
     }
-  }, [currentStep, visible]);
+  }, [currentStep]);
 
   useEffect(() => {
     const firstMeasure = requestAnimationFrame(measureTarget);
@@ -144,9 +124,7 @@ export function OnboardingTutorial({
   }, [targetRect, currentStep]);
 
   const handleClose = useCallback(() => {
-    setVisible(false);
-    localStorage.setItem(ONBOARDING_KEY, "true");
-    onClose?.();
+    onClose();
   }, [onClose]);
 
   const handleNext = useCallback(() => {
@@ -165,7 +143,6 @@ export function OnboardingTutorial({
 
   // Keyboard navigation
   useEffect(() => {
-    if (!visible) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
       if (e.key === "ArrowRight" || e.key === "Enter") handleNext();
@@ -173,9 +150,7 @@ export function OnboardingTutorial({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [visible, handleClose, handleNext, handlePrev]);
-
-  if (!visible) return null;
+  }, [handleClose, handleNext, handlePrev]);
 
   const shownTooltipPos = targetRect ? tooltipPos : null;
 
@@ -305,19 +280,4 @@ export function OnboardingTutorial({
       </div>
     </div>
   );
-}
-
-/** Hook for triggering tutorial restart from outside */
-export function useOnboardingTrigger() {
-  const [showTutorial, setShowTutorial] = useState(false);
-
-  const startTutorial = useCallback(() => {
-    setShowTutorial(true);
-  }, []);
-
-  const closeTutorial = useCallback(() => {
-    setShowTutorial(false);
-  }, []);
-
-  return { showTutorial, startTutorial, closeTutorial };
 }
