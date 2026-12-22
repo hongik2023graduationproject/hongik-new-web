@@ -4,6 +4,13 @@
 
 ## [Unreleased] - 2026-05-19
 
+### 변경 (Changed): 원고지 디자인
+- **소개 페이지**: 한글 코드를 첫 화면에 두고 그 자리에서 실행한다. 인터프리터(WASM)는 실행 버튼을 누를 때 받는다. 파이썬과 나란히 둔 문법 표, 한국어 오류 메시지 예, 빌드 명령을 더했다.
+- **색과 글꼴을 한 곳에**: 소개·플레이그라운드·문서가 `apps/site/src/styles/tokens.css`를 함께 쓴다. 코드 글꼴(Nanum Gothic Coding)과 제목 글꼴(Hahmlet)은 npm 패키지로 자체 호스팅한다.
+- **플레이그라운드**: 처음 열면 시스템의 밝기 설정을 따른다. 처음 방문할 때 화면을 가리던 튜토리얼은 도움말에서 열 때만 나온다. 소개·문서로 가는 링크를 더했다.
+- **편집기**: 자동 완성과 강조에 빠져 있던 `시작확인`·`끝확인`·`채우기`·`부분문자`·`JSON_파싱`·`JSON_직렬화`를 더하고, hong-ik 문법 파일과 테스트로 대조한다.
+- **공유 이미지**: 대부분의 서비스가 읽지 못하는 SVG를 PNG로 바꿨다.
+
 ### 변경 (Changed): Astro로 사이트 통합
 - **플레이그라운드와 문서를 한 사이트로**: Next.js 플레이그라운드(`apps/playground`)와 별도 저장소의 VitePress 문서(hongik-docs)를 Astro 7 정적 사이트 `apps/site` 하나로 합쳤다. `/` 소개, `/playground/` 플레이그라운드(React 섬), `/docs/` 문서(Starlight, 46쪽, 한국어 검색).
 - **주소 변경**: 플레이그라운드가 `/`에서 `/playground/`로 옮겼다. 예전 `/#code=`, `/?code=`, `/?share=` 링크는 소개 페이지가 `/playground/`로 넘긴다. 예전 문서 주소(hongik-docs.tolelom.xyz) → `/docs/` 대응표는 `apps/site/docs-redirects.txt` (리다이렉트는 서버 설정에서).

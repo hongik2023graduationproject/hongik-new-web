@@ -15,9 +15,13 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 
 | 경로 | 소스 |
 |---|---|
-| `/` | `apps/site/src/pages/index.astro` |
+| `/` | `apps/site/src/pages/index.astro`, 실행 상자는 `apps/site/src/features/landing/` |
 | `/playground/` | `apps/site/src/features/playground/`(React 섬) |
 | `/docs/` | `apps/site/src/content/docs/docs/` |
+
+## 색과 글꼴
+
+세 화면이 `apps/site/src/styles/tokens.css`의 변수를 함께 씁니다. 원고지의 붉은 칸(`--grid`)은 구획에, 푸른 잉크(`--ink`)는 누르는 것과 키워드에 씁니다. 편집기(Monaco)와 문서 코드 블록은 CSS 변수를 읽지 못해 `src/lib/code-palette.ts`에 같은 값을 두고, 테스트가 둘을 대조합니다.
 
 ## 실행 구조
 

@@ -16,8 +16,16 @@ export function loadPersistedState(): PersistedState {
   const tabs = readSavedTabs() ?? [tabFromLegacyCode()];
   const savedActive = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
   const activeTabId = savedActive && tabs.some((tab) => tab.id === savedActive) ? savedActive : tabs[0]!.id;
-  const theme: Theme = localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
-  return { tabs, activeTabId, theme };
+  return { tabs, activeTabId, theme: readSavedTheme() ?? systemTheme() };
+}
+
+function readSavedTheme(): Theme | null {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === "light" || saved === "dark" ? saved : null;
+}
+
+function systemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function readSavedTabs(): Tab[] | null {

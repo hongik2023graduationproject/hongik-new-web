@@ -3,10 +3,6 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 // 문서 페이지의 실행 예제(InlinePlayground)와 "실행해보기" 링크(RunCode)를 실제 페이지에서 본다.
 // 실행 전 WASM 산출물이 public/에 있어야 한다(WASM_DEST=apps/site/public ./scripts/sync-wasm.sh).
 
-test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
-});
-
 function example(page: Page, index: number): Locator {
     return page.locator('.inline-playground').nth(index);
 }

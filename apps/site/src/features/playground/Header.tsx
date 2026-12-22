@@ -37,14 +37,13 @@ export function Header() {
   useKeyboardShortcuts({ run, format, toggleHelp });
 
   return (
-    <header className="flex items-center justify-between border-b px-2 sm:px-4 py-2">
+    <header className="flex items-center justify-between gap-2 border-b px-2 sm:px-4 py-2">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-        <h1 className="text-lg font-bold tracking-tight">
-          <span className="text-primary">홍익</span>
-          <span className="text-muted-foreground ml-1 text-sm font-normal hidden sm:inline">
-            Playground
-          </span>
-        </h1>
+        <a href="/" className="flex shrink-0 items-center gap-2" title="홍익 소개로 가기">
+          <img src="/logo.svg" alt="" width={28} height={28} />
+          <span className="hidden font-display text-lg font-bold sm:inline">홍익</span>
+        </a>
+        <h1 className="sr-only">홍익 플레이그라운드</h1>
 
         <Select onValueChange={selectExample}>
           <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector">
@@ -156,6 +155,13 @@ export function Header() {
           )}
         </div>
 
+        <a
+          href="/docs/"
+          className="hidden px-2 text-sm font-medium text-muted-foreground hover:text-foreground md:inline"
+        >
+          문서
+        </a>
+
         <ShortcutHelpDialog
           open={helpOpen}
           onOpenChange={setHelpOpen}
@@ -164,7 +170,6 @@ export function Header() {
 
         {onboardingRequested && (
           <OnboardingTutorial
-            forceShow
             onClose={() => setOnboardingRequested(false)}
           />
         )}

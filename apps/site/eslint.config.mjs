@@ -1,6 +1,6 @@
 import react from "@hongik/eslint-config/react";
 
-const features = ["playground", "docs-examples"];
+const features = ["playground", "docs-examples", "landing"];
 
 function forbidOtherFeatures(feature) {
   const others = features.filter((name) => name !== feature);

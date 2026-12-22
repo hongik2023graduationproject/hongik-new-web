@@ -1,0 +1,82 @@
+---
+// 첫 화면의 실행 상자. 코드와 결과를 빌드할 때 그려 두므로 스크립트 없이도 읽을 수 있고,
+// 실행 버튼을 누를 때 비로소 인터프리터(WASM)를 내려받는다.
+import { Code } from 'astro:components';
+import grammar from '~/components/docs/hongik.tmLanguage.json';
+import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link';
+import { samples } from './samples';
+
+const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Code>[0]['lang'];
+---
+
+<div class="runner" data-runner>
+  <div class="tabs" role="tablist" aria-label="예제">
+    {
+      samples.map((sample, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${sample.id}`}
+          aria-controls={`panel-${sample.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {sample.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    samples.map((sample, index) => (
+      <div role="tabpanel" id={`panel-${sample.id}`} aria-labelledby={`tab-${sample.id}`} data-code={sample.code} hidden={index !== 0}>
+        <div class="source">
+          <Code code={sample.code} lang={language} theme="css-variables" />
+        </div>
+        <div class="bar">
+          <button type="button" class="run" data-run>
+            실행
+          </button>
+          <a href={buildShareUrl(sample.code, PLAYGROUND_PATH)}>고쳐 보기</a>
+        </div>
+        <div class="result">
+          <span class="result-label">결과</span>
+          <pre data-output aria-live="polite">{sample.output}</pre>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { selectTab } from './tabs';
+
+  for (const runner of document.querySelectorAll<HTMLElement>('[data-runner]')) {
+    const tabs = [...runner.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tabs, index));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        selectTab(tabs, (index + step + tabs.length) % tabs.length).focus();
+      });
+    });
+
+    for (const panel of runner.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
+      const button = panel.querySelector<HTMLButtonElement>('[data-run]')!;
+      const output = panel.querySelector<HTMLElement>('[data-output]')!;
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        button.textContent = '실행 중';
+        output.textContent = '';
+        output.dataset.state = 'running';
+        const { runExample } = await import('~/lib/shared-interpreter');
+        const result = await runExample(panel.dataset.code ?? '');
+        output.textContent = result.text.trimEnd();
+        output.dataset.state = result.isError ? 'error' : 'done';
+        button.disabled = false;
+        button.textContent = '다시 실행';
+      });
+    }
+  }
+</script>

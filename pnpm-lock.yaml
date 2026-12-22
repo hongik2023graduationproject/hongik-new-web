@@ -38,6 +38,12 @@ importers:
       '@astrojs/vue':
         specifier: ^7.1.6
         version: 7.1.6(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.1))(jiti@2.7.0)(terser@5.46.1)(vue@3.5.47(typescript@6.0.3))(yaml@2.9.1)
+      '@fontsource-variable/hahmlet':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/nanum-gothic-coding':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@hongik/wasm':
         specifier: workspace:*
         version: link:../../packages/wasm
@@ -813,6 +819,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/hahmlet@5.3.1':
+    resolution: {integrity: sha512-vWqc0LzRybdGO/syUlLgjDUyTIlOLQVocpMJ0i1Iqi+Kk2dk3xGbrr+HebLyIX6tjHKcjUS459ew1m+XEcZ0yg==}
+
+  '@fontsource/nanum-gothic-coding@5.3.1':
+    resolution: {integrity: sha512-fkccVjU0e8bqN9dLo4Q39cTowBLrVgbzsXfZZ1JJnJhH4BKWLc0wE46KH1PeV0n2jP/IUradrS13SmtmpRs5zw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5473,6 +5485,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/hahmlet@5.3.1': {}
+
+  '@fontsource/nanum-gothic-coding@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

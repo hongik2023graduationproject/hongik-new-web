@@ -4,7 +4,6 @@ import { EditorPanel } from "./EditorPanel";
 import { Header } from "./Header";
 import { useInitialCode } from "./hooks/use-initial-code";
 import { usePanelRatio } from "./hooks/use-panel-ratio";
-import { OnboardingTutorial } from "./OnboardingTutorial";
 import { useAppSelector } from "./store/hooks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
@@ -15,12 +14,12 @@ export function Playground() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <Header />
-      <OnboardingTutorial />
       <div ref={containerRef} className="hidden flex-1 overflow-hidden md:flex">
         <div className="overflow-hidden" style={{ width: `${leftRatio}%` }}>
           <EditorPanel />

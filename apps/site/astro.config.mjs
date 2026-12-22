@@ -12,19 +12,25 @@ export default defineConfig({
   integrations: [
     // 문서(/docs/) — 옛 hongik-docs(VitePress)의 사이드바·메타를 옮긴 것.
     starlight({
-      title: 'hong-ik',
+      title: '홍익',
       description: '한국어로 작성하는 직관적인 프로그래밍 언어. 한글 문법, 바이트코드 VM, OOP를 지원합니다.',
       logo: { src: './src/assets/logo.svg' },
       favicon: '/logo.svg',
       locales: { root: { label: '한국어', lang: 'ko' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hongik2023graduationproject/hong-ik' }],
       // Pretendard는 npm 패키지에서 자체 호스팅한다(가변 폰트, 글자 묶음별로 필요할 때만 받음).
-      customCss: ['pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css', './src/styles/docs.css'],
+      customCss: [
+        'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css',
+        '@fontsource-variable/hahmlet',
+        '@fontsource/nanum-gothic-coding/400.css',
+        '@fontsource/nanum-gothic-coding/700.css',
+        './src/styles/tokens.css',
+        './src/styles/docs.css',
+      ],
       components: { Footer: './src/components/docs/Footer.astro' },
       head: [
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#2563eb' } },
-        { tag: 'meta', attrs: { property: 'og:image', content: 'https://hongik.tolelom.xyz/og-image.svg' } },
-        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://hongik.tolelom.xyz/og-image.svg' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },
       ],
       // 옛 VitePress 사이드바(섹션별 4개)를 하나로 합쳤다. 그룹·라벨·순서는 그대로.
       sidebar: [

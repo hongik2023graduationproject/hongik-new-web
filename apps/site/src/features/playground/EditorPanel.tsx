@@ -79,6 +79,9 @@ export function EditorPanel() {
     monaco.editor.defineTheme("hongik-light", hongikLightTheme);
     monaco.editor.setTheme(theme === "dark" ? "hongik-dark" : "hongik-light");
 
+    // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
+    void document.fonts.load("15px 'Nanum Gothic Coding'", "가a").then(() => monaco.editor.remeasureFonts());
+
     // Listen for cursor position changes
     editorInstance.onDidChangeCursorPosition(handleCursorChange);
 
@@ -131,8 +134,9 @@ export function EditorPanel() {
             onChange={(value) => dispatch(setActiveCode(value ?? ""))}
             onMount={handleEditorMount}
             options={{
-              fontSize: 14,
-              fontFamily: "'JetBrains Mono', 'D2Coding', monospace",
+              fontSize: 15,
+              lineHeight: 1.7,
+              fontFamily: "'Nanum Gothic Coding', D2Coding, Consolas, monospace",
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
               padding: { top: 16 },

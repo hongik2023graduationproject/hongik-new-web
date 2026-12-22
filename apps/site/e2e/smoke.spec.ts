@@ -3,10 +3,6 @@ import { test, expect } from '@playwright/test';
 // 빌드된 정적 사이트(astro preview)에서 플레이그라운드가 뜨고 WASM으로 실행되는지 본다.
 // 실행 전 WASM 산출물이 public/에 있어야 한다(WASM_DEST=apps/site/public ./scripts/sync-wasm.sh).
 
-test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
-});
-
 test.describe('playground smoke', () => {
     test('로드 시 핵심 UI가 렌더링된다', async ({ page }) => {
         await page.goto('/playground/');

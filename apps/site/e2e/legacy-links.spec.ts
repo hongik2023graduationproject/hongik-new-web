@@ -3,10 +3,6 @@ import { test, expect } from '@playwright/test';
 // 옛 공유 링크는 소개 페이지(/)로 들어온다. index.astro의 인라인 스크립트가 페이지를 그리기 전에
 // 쿼리·프래그먼트를 그대로 붙여 /playground/로 넘긴다.
 
-test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
-});
-
 test.describe('legacy share links on the intro page', () => {
     test('#code= 링크를 프래그먼트째 플레이그라운드로 넘긴다', async ({ page }) => {
         await page.goto('/#code=BYUw');

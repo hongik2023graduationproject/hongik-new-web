@@ -1,10 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import lzString from 'lz-string';
 
-test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => localStorage.setItem('onboarding-completed', 'true'));
-});
-
 async function editorPaneWidth(page: Page): Promise<string> {
     return page.locator('[role="separator"]').evaluate((separator) => (separator.previousElementSibling as HTMLElement).style.width);
 }

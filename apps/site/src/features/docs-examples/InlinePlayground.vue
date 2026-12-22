@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
 import { extractCode } from './extract-code'
-import { runExample } from './shared-interpreter'
+import { runExample } from '~/lib/shared-interpreter'
 
 const wrapper = ref<HTMLElement>()
 const originalCode = ref('')

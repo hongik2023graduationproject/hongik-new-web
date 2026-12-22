@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ACTIVE_TAB_STORAGE_KEY,
   LEGACY_CODE_STORAGE_KEY,
@@ -29,12 +29,20 @@ describe("loadPersistedState", () => {
     expect(loadPersistedState().activeTabId).toBe("a");
   });
 
-  it("starts with one default tab and the dark theme when saved tabs are corrupted", () => {
+  it("starts with one default tab when saved tabs are corrupted", () => {
     localStorage.setItem(TABS_STORAGE_KEY, "{not json");
     const state = loadPersistedState();
     expect(state.tabs).toHaveLength(1);
     expect(state.tabs[0]!.name).toBe("메인");
-    expect(state.theme).toBe("dark");
+  });
+
+  it("follows the system theme until the user picks one", () => {
+    const matchMedia = vi.spyOn(window, "matchMedia");
+    matchMedia.mockReturnValue({ matches: true } as MediaQueryList);
+    expect(loadPersistedState().theme).toBe("dark");
+    matchMedia.mockReturnValue({ matches: false } as MediaQueryList);
+    expect(loadPersistedState().theme).toBe("light");
+    matchMedia.mockRestore();
   });
 
   it("moves code saved under the legacy single-code key into the default tab", () => {

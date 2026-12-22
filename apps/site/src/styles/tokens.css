@@ -1,0 +1,61 @@
+/* 세 화면(소개·플레이그라운드·문서)이 함께 쓰는 색과 글꼴.
+   원고지의 붉은 칸(--grid)과 푸른 잉크(--ink)가 기준이다. 붉은색은 칸과 구획에만, 푸른색은 누르는 것과 키워드에만 쓴다. */
+:root {
+  --paper: #fbfcfe;
+  --paper-raised: #ffffff;
+  --paper-sunken: #f1f4fa;
+  --text: #161b2c;
+  --text-soft: #545d76;
+  --line: #dde2ee;
+  --grid: #eeb4b4;
+  --grid-strong: #c8434f;
+  --ink: #2347c5;
+  --ink-hover: #1a369c;
+  --on-ink: #ffffff;
+  --code-string: #a63a2b;
+  --code-number: #8a5a00;
+  --code-function: #0f6f73;
+  --code-comment: #6b748c;
+
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
+  --font-code: 'Nanum Gothic Coding', D2Coding, Consolas, 'Courier New', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #12151f;
+    --paper-raised: #191d2a;
+    --paper-sunken: #0d1018;
+    --text: #e6e9f4;
+    --text-soft: #a0a8c0;
+    --line: #2b3144;
+    --grid: #6a3640;
+    --grid-strong: #f08a90;
+    --ink: #9db2ff;
+    --ink-hover: #bccaff;
+    --on-ink: #12151f;
+    --code-string: #f2a48f;
+    --code-number: #e8c06a;
+    --code-function: #7fd0cf;
+    --code-comment: #8a93ab;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #12151f;
+  --paper-raised: #191d2a;
+  --paper-sunken: #0d1018;
+  --text: #e6e9f4;
+  --text-soft: #a0a8c0;
+  --line: #2b3144;
+  --grid: #6a3640;
+  --grid-strong: #f08a90;
+  --ink: #9db2ff;
+  --ink-hover: #bccaff;
+  --on-ink: #12151f;
+  --code-string: #f2a48f;
+  --code-number: #e8c06a;
+  --code-function: #7fd0cf;
+  --code-comment: #8a93ab;
+}
