@@ -36,65 +36,61 @@ export function TabBar() {
   };
 
   return (
-    <div className="flex items-center border-b bg-muted/30 overflow-x-auto">
-      {tabs.map((tab) => {
-        const isActive = tab.id === activeTabId;
-        return (
-          <div
-            key={tab.id}
-            role="tab"
-            aria-selected={isActive}
-            tabIndex={0}
-            className={`group flex items-center gap-1 border-r px-3 py-1.5 text-sm cursor-pointer select-none shrink-0 ${
-              isActive
-                ? "bg-background text-foreground border-b-2 border-b-primary"
-                : "text-muted-foreground hover:bg-muted/50"
-            }`}
-            onClick={() => dispatch(switchTab(tab.id))}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                dispatch(switchTab(tab.id));
-              }
-            }}
-            onDoubleClick={() => handleDoubleClick(tab.id, tab.name)}
-          >
-            {editingId === tab.id ? (
-              <input
-                ref={inputRef}
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                onBlur={commitRename}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commitRename();
-                  if (e.key === "Escape") setEditingId(null);
-                }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-20 bg-transparent border-b border-primary outline-hidden text-sm"
-              />
-            ) : (
-              <span
-                className="max-w-[120px] truncate"
-                title={`두 번 눌러 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
-              >
-                {tab.name}
-              </span>
-            )}
-            {tabs.length > 1 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  dispatch(removeTab(tab.id));
-                }}
-                className="ml-1 rounded-sm p-0.5 opacity-0 group-hover:opacity-100 hover:bg-muted-foreground/20 transition-opacity"
-                title="탭 닫기"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-        );
-      })}
+    <div className="flex items-center overflow-x-auto border-b bg-muted/30">
+      <div role="tablist" aria-label="코드 탭" className="flex shrink-0">
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeTabId;
+          return (
+            <div
+              key={tab.id}
+              role="presentation"
+              className={`group flex shrink-0 items-center border-r text-sm select-none ${
+                isActive
+                  ? "border-b-2 border-b-primary bg-background text-foreground"
+                  : "text-muted-foreground hover:bg-muted/50"
+              }`}
+            >
+              {editingId === tab.id ? (
+                <input
+                  ref={inputRef}
+                  value={editValue}
+                  onChange={(e) => setEditValue(e.target.value)}
+                  onBlur={commitRename}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") commitRename();
+                    if (e.key === "Escape") setEditingId(null);
+                  }}
+                  aria-label="탭 이름"
+                  className="mx-3 my-1.5 w-20 border-b border-primary bg-transparent text-sm outline-hidden"
+                />
+              ) : (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className="max-w-[140px] truncate px-3 py-1.5"
+                  title={`두 번 눌러 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
+                  onClick={() => dispatch(switchTab(tab.id))}
+                  onDoubleClick={() => handleDoubleClick(tab.id, tab.name)}
+                >
+                  {tab.name}
+                </button>
+              )}
+              {tabs.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(removeTab(tab.id))}
+                  className="mr-2 rounded-sm p-0.5 opacity-60 transition-opacity hover:bg-muted-foreground/20 hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                  title="탭 닫기"
+                  aria-label={`${tab.name} 탭 닫기`}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
       <button
         onClick={() => dispatch(addTab())}
         className="flex items-center justify-center shrink-0 px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"

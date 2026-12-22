@@ -15,7 +15,7 @@
   --code-string: #a63a2b;
   --code-number: #8a5a00;
   --code-function: #0f6f73;
-  --code-comment: #6b748c;
+  --code-comment: #5c657d;
 
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
@@ -38,7 +38,7 @@
     --code-string: #f2a48f;
     --code-number: #e8c06a;
     --code-function: #7fd0cf;
-    --code-comment: #8a93ab;
+    --code-comment: #9ba4bc;
   }
 }
 
@@ -57,5 +57,5 @@
   --code-string: #f2a48f;
   --code-number: #e8c06a;
   --code-function: #7fd0cf;
-  --code-comment: #8a93ab;
+  --code-comment: #9ba4bc;
 }

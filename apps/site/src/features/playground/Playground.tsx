@@ -4,7 +4,7 @@ import { EditorPanel } from "./EditorPanel";
 import { Header } from "./Header";
 import { useInitialCode } from "./hooks/use-initial-code";
 import { useIsWide } from "./hooks/use-is-wide";
-import { usePanelRatio } from "./hooks/use-panel-ratio";
+import { MAX_RATIO, MIN_RATIO, usePanelRatio } from "./hooks/use-panel-ratio";
 import { useAppSelector } from "./store/hooks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
@@ -27,7 +27,7 @@ export function Playground() {
 }
 
 function SplitPanels() {
-  const { leftRatio, containerRef, startDrag, resetRatio } = usePanelRatio();
+  const { leftRatio, containerRef, startDrag, resetRatio, moveBy } = usePanelRatio();
   return (
     <div ref={containerRef} className="flex flex-1 overflow-hidden">
       <div className="overflow-hidden" style={{ width: `${leftRatio}%` }}>
@@ -37,6 +37,9 @@ function SplitPanels() {
         role="separator"
         aria-orientation="vertical"
         aria-label="에디터와 콘솔 영역 크기 조절"
+        aria-valuenow={Math.round(leftRatio)}
+        aria-valuemin={MIN_RATIO}
+        aria-valuemax={MAX_RATIO}
         tabIndex={0}
         onMouseDown={startDrag}
         onDoubleClick={resetRatio}
@@ -45,6 +48,8 @@ function SplitPanels() {
             e.preventDefault();
             resetRatio();
           }
+          if (e.key === "ArrowLeft") moveBy(-5);
+          if (e.key === "ArrowRight") moveBy(5);
         }}
         className="group relative flex w-1 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary/30"
       >

@@ -61,7 +61,7 @@ onMounted(() => {
   padding: 4px 12px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--sl-color-accent);
+  color: var(--ink);
   background-color: var(--sl-color-accent-low);
   border-radius: 6px;
   text-decoration: none;
@@ -69,7 +69,7 @@ onMounted(() => {
 }
 
 .run-code-button:hover {
-  background-color: var(--sl-color-accent);
-  color: white;
+  background-color: var(--ink);
+  color: var(--on-ink);
 }
 </style>

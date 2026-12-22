@@ -34,6 +34,7 @@ export default defineConfig({
       ],
       // 옛 VitePress 사이드바(섹션별 4개)를 하나로 합쳤다. 그룹·라벨·순서는 그대로.
       sidebar: [
+        { label: '문서 홈', slug: 'docs' },
         { label: '플레이그라운드', link: '/playground/' },
         {
           label: '시작하기',
