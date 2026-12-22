@@ -8,7 +8,7 @@ function interpreterReturning(result: Partial<WasmExecutionResult> | Error): Hon
   return {
     execute: vi.fn(async () => {
       if (result instanceof Error) throw result;
-      return { stdout: "", stderr: "", exitCode: 0, executionTime: 7, ...result };
+      return { stdout: "", stderr: "", exitCode: 0, executionTime: 7, warnings: [], ...result };
     }),
     getTokens: vi.fn(),
     reset: vi.fn(),
@@ -27,6 +27,7 @@ function setup(interpreter: HongIkInterpreter, options: { runtimeAvailable?: boo
   const run = () =>
     runCode({
       code: "출력(1)",
+      files: [{ path: "수학.hik", content: "정수 x = 1" }],
       slot,
       stopped: stopped.signal,
       runtimeAvailable: options.runtimeAvailable ?? true,
@@ -48,6 +49,31 @@ describe("runCode", () => {
     expect(actions).toEqual([appendOutput("[에러] [줄 2] 오류"), setErrorLine(2), finishRun({ executionTimeMs: 7 })]);
   });
 
+  it("clears the previous files and writes the other tabs before running", async () => {
+    const interpreter = interpreterReturning({ stdout: "1" });
+    const { run } = setup(interpreter);
+    await run();
+    expect(interpreter.writeFile).toHaveBeenCalledExactlyOnceWith("수학.hik", "정수 x = 1");
+    const order = [interpreter.reset, interpreter.writeFile, interpreter.execute].map(
+      (call) => vi.mocked(call).mock.invocationCallOrder[0],
+    );
+    expect(order).toEqual([...order].sort());
+  });
+
+  it("prints type warnings first, except on the line that failed", async () => {
+    const warnings = [
+      { line: 1, code: "TC001", message: "첫째" },
+      { line: 2, code: "TC002", message: "둘째" },
+    ];
+    const { actions, run } = setup(interpreterReturning({ exitCode: 1, stdout: "1", stderr: "[줄 2] 오류", warnings }));
+    await run();
+    expect(actions.slice(0, 3)).toEqual([
+      appendOutput("[경고] [줄 1] 첫째"),
+      appendOutput("1"),
+      appendOutput("[에러] [줄 2] 오류"),
+    ]);
+  });
+
   it("does not execute or finish a run that was stopped while the interpreter was loading", async () => {
     const interpreter = interpreterReturning({ stdout: "1" });
     const { actions, slot, stopped, run } = setup(interpreter);
@@ -65,7 +91,7 @@ describe("runCode", () => {
     const { actions, stopped, run } = setup(interpreter);
     vi.mocked(interpreter.execute).mockImplementation(async () => {
       stopped.abort();
-      return { stdout: "late", stderr: "", exitCode: 0, executionTime: 7 };
+      return { stdout: "late", stderr: "", exitCode: 0, executionTime: 7, warnings: [] };
     });
     await run();
     expect(actions).toEqual([]);

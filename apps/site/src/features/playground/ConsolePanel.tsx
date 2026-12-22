@@ -267,6 +267,8 @@ export function ConsolePanel() {
                 className={
                   isErrorLine(text)
                     ? "text-destructive"
+                    : text.startsWith("[경고]")
+                      ? "text-warning"
                     : text.startsWith("[도움말]")
                       ? "text-muted-foreground"
                       : ""

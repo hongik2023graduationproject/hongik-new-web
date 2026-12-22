@@ -2,16 +2,19 @@ import type { UnknownAction } from "@reduxjs/toolkit";
 import type { InterpreterSlot } from "./interpreter-slot";
 import { parseErrorLine } from "./parse-error-line";
 import { appendOutput, finishRun, setErrorLine } from "./store/execution";
+import type { SourceFile } from "./tab-files";
 
 interface RunCodeInput {
   code: string;
+  /** 코드가 `가져오기`로 부를 수 있는 다른 탭 */
+  files: SourceFile[];
   slot: Pick<InterpreterSlot, "acquire" | "discard">;
   stopped: AbortSignal;
   runtimeAvailable: boolean;
   dispatch: (action: UnknownAction) => void;
 }
 
-export async function runCode({ code, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
+export async function runCode({ code, files, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
   let executionTimeMs: number | null = null;
   try {
     if (!runtimeAvailable) {
@@ -21,12 +24,20 @@ export async function runCode({ code, slot, stopped, runtimeAvailable, dispatch 
     }
     const interpreter = await slot.acquire();
     if (stopped.aborted) return;
+    await interpreter.reset();
+    for (const file of files) await interpreter.writeFile(file.path, file.content);
+    if (stopped.aborted) return;
     const result = await interpreter.execute(code);
     if (stopped.aborted) return;
+    const errorLine = result.stderr ? parseErrorLine(result.stderr) : null;
+    for (const warning of result.warnings) {
+      // 같은 줄에서 실제로 난 오류가 더 자세하므로 경고는 되풀이하지 않는다.
+      if (warning.line !== errorLine) dispatch(appendOutput(`[경고] [줄 ${warning.line}] ${warning.message}`));
+    }
     if (result.stdout) dispatch(appendOutput(result.stdout));
     if (result.stderr) {
       dispatch(appendOutput(`[에러] ${result.stderr}`));
-      dispatch(setErrorLine(parseErrorLine(result.stderr)));
+      dispatch(setErrorLine(errorLine));
     }
     executionTimeMs = result.executionTime;
   } catch (error) {

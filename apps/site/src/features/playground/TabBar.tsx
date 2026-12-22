@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from "./store/hooks";
+import { tabFileName } from "./tab-files";
 import { addTab, removeTab, switchTab, renameTab } from "./store/tabs";
 import { Plus, X } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -72,7 +73,12 @@ export function TabBar() {
                 className="w-20 bg-transparent border-b border-primary outline-hidden text-sm"
               />
             ) : (
-              <span className="max-w-[120px] truncate">{tab.name}</span>
+              <span
+                className="max-w-[120px] truncate"
+                title={`두 번 눌러 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
+              >
+                {tab.name}
+              </span>
             )}
             {tabs.length > 1 && (
               <button

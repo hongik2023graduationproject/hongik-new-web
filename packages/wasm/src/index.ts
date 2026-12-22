@@ -5,6 +5,14 @@ export interface WasmExecutionResult {
     stderr: string;
     exitCode: number;
     executionTime: number;
+    /** 실행 전 타입 검사에서 찾은 문제. 실행을 막지는 않는다. */
+    warnings: TypeWarning[];
+}
+
+export interface TypeWarning {
+    line: number;
+    code: string;
+    message: string;
 }
 
 export interface HongIkInterpreter {
@@ -33,6 +41,7 @@ interface ExecuteResultJson {
     success: boolean;
     output: string;
     result?: string | null;
+    warnings?: TypeWarning[];
     error?: {
         type: string;
         typeCode: number;
@@ -191,6 +200,7 @@ export async function loadInterpreter(
                 stderr: parsed.error ? parsed.error.message : '',
                 exitCode: parsed.success ? 0 : 1,
                 executionTime,
+                warnings: parsed.warnings ?? [],
             };
         },
 

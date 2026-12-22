@@ -9,7 +9,7 @@ function fakeInterpreter(result: Partial<WasmExecutionResult> | Error): HongIkIn
     async execute(code, options) {
       calls.push(`execute:${code}:${options?.timeoutMs}`);
       if (result instanceof Error) throw result;
-      return { stdout: "", stderr: "", exitCode: 0, executionTime: 1, ...result };
+      return { stdout: "", stderr: "", exitCode: 0, executionTime: 1, warnings: [], ...result };
     },
     async reset() {
       calls.push("reset");

@@ -35,6 +35,22 @@ test.describe('playground smoke', () => {
         await expect(page.locator('pre').filter({ hasText: '196418' }).first()).toBeVisible({ timeout: 15_000 });
     });
 
+    test('다른 탭의 함수를 가져와 쓰고, 타입 경고를 보여 준다', async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem('hongik-playground-tabs', JSON.stringify([
+                { id: 'a', name: '메인', code: '가져오기 "수학.hik"\n출력(제곱(12))\n정수? 빈값 = 없음\n만약 false 라면:\n    출력(빈값 + 1)' },
+                { id: 'b', name: '수학', code: '함수 제곱(정수 x) -> 정수:\n    리턴 x * x' },
+            ]));
+            localStorage.setItem('hongik-playground-active-tab', 'a');
+        });
+        await page.goto('/playground/');
+        await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });
+        await page.locator('[data-onboarding="run-button"]').click();
+        const output = page.locator('pre').filter({ hasText: '144' });
+        await expect(output).toBeVisible({ timeout: 15_000 });
+        await expect(output).toContainText('[경고] [줄 5]');
+    });
+
     test('외부 호스트(CDN)로 요청하지 않는다', async ({ page, baseURL }) => {
         const origin = new URL(baseURL!).origin;
         const external: string[] = [];
