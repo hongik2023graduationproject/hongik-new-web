@@ -28,5 +28,5 @@ export default defineEcConfig({
   shiki: { langs: [{ ...grammar, name: 'hik', aliases: ['hongik', '홍익'] }] },
   themes: [themeOf('hongik-dark', darkPalette), themeOf('hongik-light', lightPalette)],
   useStarlightUiThemeColors: false,
-  styleOverrides: { borderRadius: '6px', codeFontSize: '1rem', codeLineHeight: '1.7', codeBackground: 'var(--hik-code-bg)', borderColor: 'var(--line)' },
+  styleOverrides: { borderRadius: '6px', codeFontSize: '1rem', codeLineHeight: '1.7', codeBackground: 'var(--hik-code-bg)', borderColor: 'var(--line)', frames: { shadowColor: 'transparent' } },
 });

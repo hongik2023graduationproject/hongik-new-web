@@ -21,7 +21,7 @@ export default defineConfig({
       // Pretendard는 npm 패키지에서 자체 호스팅한다(가변 폰트, 글자 묶음별로 필요할 때만 받음).
       customCss: [
         'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css',
-        '@fontsource-variable/hahmlet',
+        './src/styles/fonts/brand.css',
         '@fontsource/nanum-gothic-coding/400.css',
         '@fontsource/nanum-gothic-coding/700.css',
         './src/styles/tokens.css',

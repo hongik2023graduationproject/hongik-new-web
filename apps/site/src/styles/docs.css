@@ -23,11 +23,9 @@
   --sl-color-accent-high: #1a2f7d;
 }
 
-.site-title,
-.content-panel h1,
-.sl-markdown-content :is(h2, h3) {
+.site-title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
