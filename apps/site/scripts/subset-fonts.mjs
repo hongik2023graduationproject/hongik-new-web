@@ -2,11 +2,11 @@
 // 글자가 여러 조각에 흩어져 있어 조각을 통째로 받으면 소개 페이지 하나에 1MB가 넘는다.
 //
 //   landing.css  소개 페이지의 본문·제목·코드 글꼴
-//   brand.css    문서와 플레이그라운드의 로고 옆 이름
+//   brand.css    문서와 플레이그라운드의 로고 옆 이름, 문서 제목
 //
 // 결과는 src/styles/fonts/에 두고 커밋하지 않는다. dev와 build가 먼저 실행한다.
 import { createRequire } from 'node:module';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
@@ -26,7 +26,14 @@ const landingText = (await Promise.all(landingSources.map((file) => readFile(res
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await writeCss('landing', landingText, [DISPLAY, BODY, ...CODE]);
-await writeCss('brand', '홍익', [DISPLAY]);
+await writeCss('brand', '홍익' + (await docsTitles()) + ASCII, [DISPLAY]);
+
+async function docsTitles() {
+    const docs = resolve(site, 'src/content/docs');
+    const pages = (await readdir(docs, { recursive: true })).filter((file) => /\.mdx?$/.test(file));
+    const sources = await Promise.all(pages.map((file) => readFile(resolve(docs, file), 'utf8')));
+    return sources.map((source) => /^title:(.*)$/m.exec(source)?.[1] ?? '').join('');
+}
 
 async function writeCss(name, text, fonts) {
     const rules = await Promise.all(fonts.map((font, index) => subsetFamily(`${name}-${index}`, text, font)));

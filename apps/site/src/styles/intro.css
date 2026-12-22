@@ -82,45 +82,35 @@ main,
 /* 첫 화면 */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 56px;
-  padding-block: 56px 96px;
+  gap: 40px;
+  padding-block: 48px 88px;
 }
 
 .hero > * {
   min-width: 0;
 }
 
-/* 원고지: 줄 사이에 교정용 여백을 두고, 한 칸에 한 글자씩 놓는다 */
-.manuscript {
-  --cell: min(calc((100vw - 42px) / 8), 66px);
-  display: grid;
-  gap: calc(var(--cell) * 0.2);
-  width: fit-content;
+h1 {
   margin: 0;
-  padding-block: calc(var(--cell) * 0.2);
-  border-block: 2px solid var(--grid-strong);
-  font: 600 calc(var(--cell) * 0.66) / 1 var(--font-display);
+  font: 700 clamp(2.5rem, 6.6vw, 5rem) / 1.2 var(--font-display);
+  letter-spacing: -0.03em;
 }
 
-.manuscript-row {
-  display: grid;
-  grid-template-columns: repeat(8, var(--cell));
-  border-block: 1px solid var(--grid);
-  border-inline-start: 1px solid var(--grid);
+h1 span {
+  white-space: nowrap;
 }
 
-.manuscript-row > span {
-  display: grid;
-  place-items: center;
-  height: var(--cell);
-  border-inline-end: 1px solid var(--grid);
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
 }
 
 .lead {
-  max-width: 34em;
-  margin: 32px 0 0;
+  max-width: 32em;
+  margin: 0;
   font-size: 1.125rem;
   color: var(--text-soft);
 }
@@ -129,7 +119,6 @@ main,
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
 }
 
 .button {
@@ -159,8 +148,8 @@ main,
   color: var(--on-ink);
 }
 
-/* 실행 상자 */
-.runner {
+/* 코드 색: 실행 상자와 아래 표가 함께 쓴다 */
+main {
   --astro-code-foreground: var(--text);
   --astro-code-background: transparent;
   --astro-code-token-constant: var(--code-number);
@@ -172,6 +161,11 @@ main,
   --astro-code-token-string-expression: var(--code-string);
   --astro-code-token-punctuation: var(--text);
   --astro-code-token-link: var(--ink);
+}
+
+/* 실행 상자: 왼쪽은 원고지에 쓴 코드, 오른쪽은 결과 */
+.runner {
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--paper-raised);
@@ -199,7 +193,7 @@ main,
 }
 
 .tabs button[aria-selected='true'] {
-  border-bottom-color: var(--grid-strong);
+  border-bottom-color: var(--ink);
   color: var(--text);
   font-weight: 700;
 }
@@ -208,19 +202,50 @@ main,
   outline-offset: -3px;
 }
 
-.source pre {
-  min-height: 15.6em;
-  margin: 0;
-  padding: 20px;
+[role='tabpanel']:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
+}
+
+/* 원고지. 코드 글꼴은 한글 하나가 1em, 영문 하나가 0.5em이라 한 칸에 한글은 한 자, 영문과 숫자는 두 자가 들어간다.
+   위 그림이 줄 사이 여백과 가로줄, 아래 그림이 세로줄이다. */
+.source {
+  --cell: 1.25rem;
+  --row: calc(var(--cell) * 1.55);
+  --gap: calc(var(--cell) * 0.36);
+  --rule: color-mix(in srgb, var(--grid) 55%, var(--paper-raised));
   overflow-x: auto;
-  font: 400 1rem/1.7 var(--font-code);
+  font-size: var(--cell);
+}
+
+.source pre {
+  width: max-content;
+  min-width: 100%;
+  min-height: calc(var(--row) * 10 + 2rem);
+  margin: 0;
+  padding: 1rem var(--cell);
+  background-color: var(--paper-raised) !important;
+  background-image:
+    linear-gradient(
+      var(--paper-raised) calc(var(--gap) / 2),
+      var(--rule) calc(var(--gap) / 2) calc(var(--gap) / 2 + 1px),
+      transparent calc(var(--gap) / 2 + 1px) calc(100% - var(--gap) / 2 - 1px),
+      var(--rule) calc(100% - var(--gap) / 2 - 1px) calc(100% - var(--gap) / 2),
+      var(--paper-raised) calc(100% - var(--gap) / 2)
+    ),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-position: 0 1rem;
+  background-size:
+    100% var(--row),
+    var(--cell) 100%;
+  font: 400 var(--cell) / var(--row) var(--font-code);
 }
 
 .bar {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 20px 16px;
+  margin-bottom: 24px;
   font-size: 0.9375rem;
 }
 
@@ -245,9 +270,8 @@ main,
 }
 
 .result {
-  padding: 14px 20px 18px;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 6px 6px;
+  padding: 20px 24px;
+  border-inline-start: 1px solid var(--line);
   background: var(--paper-sunken);
 }
 
@@ -257,12 +281,14 @@ main,
 }
 
 .result pre {
-  height: 8.5em;
   margin: 4px 0 0;
-  overflow: auto;
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.7;
   white-space: pre-wrap;
+}
+
+.result pre[data-state='running'] {
+  color: var(--text-soft);
 }
 
 .result pre[data-state='error'] {
@@ -272,7 +298,7 @@ main,
 /* 아래 구획 */
 main > section:not(.hero) {
   padding-block: 64px;
-  border-top: 1px solid var(--grid);
+  border-top: 1px solid var(--line);
 }
 
 h2 {
@@ -308,8 +334,7 @@ h2 {
 }
 
 .phrases .hik {
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: 1.25rem;
 }
 
 .phrases .python {
@@ -330,10 +355,6 @@ h2 {
   display: grid;
   gap: 24px;
   margin: 0;
-}
-
-.mistakes dt {
-  color: var(--text-soft);
 }
 
 .mistakes dd {
@@ -364,14 +385,27 @@ h2 {
 }
 
 @media (max-width: 960px) {
-  .hero,
-  .mistakes {
+  .mistakes,
+  [role='tabpanel']:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .hero {
-    gap: 40px;
-    padding-block: 32px 64px;
+    gap: 28px;
+    padding-block: 24px 64px;
+  }
+
+  .source {
+    --cell: 1.0625rem;
+  }
+
+  .source pre {
+    min-height: 0;
+  }
+
+  .result {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
 }
 

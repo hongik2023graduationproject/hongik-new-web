@@ -38,6 +38,10 @@ let interpreter: HongIkInterpreterInstance | null = null;
 async function loadWasm(wasmUrl?: string): Promise<HongIkEmscriptenModule> {
     const url = wasmUrl || './hongik-wasm.js';
 
+    // 글루코드를 받은 뒤에 바이너리를 받으면 왕복을 한 번 더 기다린다. 함께 받고, 실패하면 글루코드가 직접 받게 둔다.
+    const binary = fetch(url.replace(/\.js$/, '.wasm'))
+        .then((response) => (response.ok ? response.arrayBuffer() : undefined))
+        .catch(() => undefined);
     importScripts(url);
 
     const HongIkModule = (self as unknown as Record<string, unknown>)['HongIkModule'] as
@@ -47,7 +51,8 @@ async function loadWasm(wasmUrl?: string): Promise<HongIkEmscriptenModule> {
         throw new Error('HongIkModule을 로드할 수 없습니다. WASM 파일 경로를 확인하세요.');
     }
 
-    return await HongIkModule();
+    const wasmBinary = await binary;
+    return await HongIkModule(wasmBinary ? { wasmBinary } : {});
 }
 
 type RequireInterpreterResult =

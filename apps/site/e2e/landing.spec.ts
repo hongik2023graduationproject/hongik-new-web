@@ -32,6 +32,14 @@ test.describe('소개 페이지 실행 상자', () => {
         expect(requested.filter((path) => path.includes('hongik-w'))).toEqual([]);
     });
 
+    test('실행 상자로 다가가면 인터프리터를 미리 받는다', async ({ page }) => {
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        const binary = page.waitForResponse((response) => response.url().endsWith('/hongik-wasm.wasm'));
+        await page.getByRole('tab', { name: samples[0]!.label }).hover();
+        expect((await binary).ok()).toBe(true);
+    });
+
     test('고쳐 보기는 예제 코드를 플레이그라운드로 가져간다', async ({ page }) => {
         await page.goto('/');
         await page.getByRole('link', { name: '고쳐 보기' }).click();

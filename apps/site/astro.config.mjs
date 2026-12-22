@@ -53,20 +53,20 @@ export default defineConfig({
               label: '기본 타입',
               items: [
                 { label: '타입 시스템 개요', slug: 'docs/language-reference/types' },
-                { label: '정수 (Integer)', slug: 'docs/language-reference/integer' },
-                { label: '실수 (Float)', slug: 'docs/language-reference/float' },
-                { label: '문자 (String)', slug: 'docs/language-reference/string' },
-                { label: '논리 (Boolean)', slug: 'docs/language-reference/boolean' },
+                { label: '정수', slug: 'docs/language-reference/integer' },
+                { label: '실수', slug: 'docs/language-reference/float' },
+                { label: '문자', slug: 'docs/language-reference/string' },
+                { label: '논리', slug: 'docs/language-reference/boolean' },
               ],
             },
             {
               label: '제어 흐름',
               items: [
-                { label: '조건문 (if/else)', slug: 'docs/language-reference/if-else' },
-                { label: 'while 반복문', slug: 'docs/language-reference/while' },
-                { label: 'for-range 반복문', slug: 'docs/language-reference/for-range' },
-                { label: 'foreach 반복문', slug: 'docs/language-reference/foreach' },
-                { label: '비교문 (match)', slug: 'docs/language-reference/match' },
+                { label: '만약 … 라면 (if)', slug: 'docs/language-reference/if-else' },
+                { label: '반복 … 동안 (while)', slug: 'docs/language-reference/while' },
+                { label: '반복 … 부터 … 까지 (for)', slug: 'docs/language-reference/for-range' },
+                { label: '각각 … 에서 (foreach)', slug: 'docs/language-reference/foreach' },
+                { label: '비교와 경우 (match)', slug: 'docs/language-reference/match' },
               ],
             },
             {
@@ -81,16 +81,16 @@ export default defineConfig({
               label: '객체 지향',
               items: [
                 { label: '클래스 정의', slug: 'docs/language-reference/classes' },
-                { label: '상속 (Inheritance)', slug: 'docs/language-reference/inheritance' },
+                { label: '상속', slug: 'docs/language-reference/inheritance' },
                 { label: '생성자', slug: 'docs/language-reference/constructor' },
               ],
             },
             {
               label: '컬렉션',
               items: [
-                { label: '배열 (Array)', slug: 'docs/language-reference/array' },
-                { label: '사전 (Dictionary)', slug: 'docs/language-reference/dictionary' },
-                { label: '튜플 (Tuple)', slug: 'docs/language-reference/tuple' },
+                { label: '배열', slug: 'docs/language-reference/array' },
+                { label: '사전', slug: 'docs/language-reference/dictionary' },
+                { label: '튜플', slug: 'docs/language-reference/tuple' },
               ],
             },
             {

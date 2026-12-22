@@ -1,6 +1,6 @@
 ---
 // 첫 화면의 실행 상자. 코드와 결과를 빌드할 때 그려 두므로 스크립트 없이도 읽을 수 있고,
-// 실행 버튼을 누를 때 비로소 인터프리터(WASM)를 내려받는다.
+// 실행 상자에 손을 댈 때 비로소 인터프리터(WASM)를 내려받는다.
 import { Code } from 'astro:components';
 import grammar from '~/components/docs/hongik.tmLanguage.json';
 import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link';
@@ -32,13 +32,13 @@ const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Cod
         <div class="source">
           <Code code={sample.code} lang={language} theme="css-variables" />
         </div>
-        <div class="bar">
-          <button type="button" class="run" data-run>
-            실행
-          </button>
-          <a href={buildShareUrl(sample.code, PLAYGROUND_PATH)}>고쳐 보기</a>
-        </div>
         <div class="result">
+          <div class="bar">
+            <button type="button" class="run" data-run>
+              실행
+            </button>
+            <a href={buildShareUrl(sample.code, PLAYGROUND_PATH)}>고쳐 보기</a>
+          </div>
           <span class="result-label">결과</span>
           <pre data-output aria-live="polite">{sample.output}</pre>
         </div>
@@ -62,16 +62,25 @@ const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Cod
       });
     });
 
+    // 누르고 나서 받기 시작하면 몇 초를 기다린다. 상자로 다가올 때 미리 받아 둔다.
+    const prepare = () => void import('~/lib/shared-interpreter').then(({ prepareExamples }) => prepareExamples());
+    for (const approach of ['pointerenter', 'touchstart', 'focusin']) {
+      runner.addEventListener(approach, prepare, { once: true, passive: true });
+    }
+
     for (const panel of runner.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
       const button = panel.querySelector<HTMLButtonElement>('[data-run]')!;
       const output = panel.querySelector<HTMLElement>('[data-output]')!;
       button.addEventListener('click', async () => {
         button.disabled = true;
         button.textContent = '실행 중';
-        output.textContent = '';
         output.dataset.state = 'running';
+        const waiting = setTimeout(() => {
+          output.textContent = '실행기를 받는 중입니다. 처음 한 번만 몇 초 걸립니다.';
+        }, 400);
         const { runExample } = await import('~/lib/shared-interpreter');
         const result = await runExample(panel.dataset.code ?? '');
+        clearTimeout(waiting);
         output.textContent = result.text.trimEnd();
         output.dataset.state = result.isError ? 'error' : 'done';
         button.disabled = false;
