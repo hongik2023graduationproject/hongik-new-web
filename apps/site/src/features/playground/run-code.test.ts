@@ -28,6 +28,7 @@ function setup(interpreter: HongIkInterpreter, options: { runtimeAvailable?: boo
     runCode({
       code: "출력(1)",
       files: [{ path: "수학.hik", content: "정수 x = 1" }],
+      input: "세종",
       slot,
       stopped: stopped.signal,
       runtimeAvailable: options.runtimeAvailable ?? true,
@@ -58,6 +59,12 @@ describe("runCode", () => {
       (call) => vi.mocked(call).mock.invocationCallOrder[0],
     );
     expect(order).toEqual([...order].sort());
+  });
+
+  it("passes the prepared input to the program", async () => {
+    const interpreter = interpreterReturning({ stdout: "1" });
+    await setup(interpreter).run();
+    expect(interpreter.execute).toHaveBeenCalledWith("출력(1)", { input: "세종" });
   });
 
   it("prints type warnings first, except on the line that failed", async () => {

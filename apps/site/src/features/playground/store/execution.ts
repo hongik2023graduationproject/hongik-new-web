@@ -6,6 +6,8 @@ export interface OutputLine {
 }
 
 export interface ExecutionState {
+  /** `입력`이 한 줄씩 읽을 글. 콘솔을 지워도 남는다 */
+  input: string;
   outputLines: OutputLine[];
   outputCharCount: number;
   isRunning: boolean;
@@ -17,6 +19,7 @@ const MAX_OUTPUT_LENGTH = 100_000;
 const TRUNCATION_NOTICE = "[출력이 100,000자를 초과하여 잘렸습니다]";
 
 const initialState: ExecutionState = {
+  input: "",
   outputLines: [],
   outputCharCount: 0,
   isRunning: false,
@@ -59,12 +62,15 @@ const executionSlice = createSlice({
       }
     },
     clearOutput: clear,
+    setInput(state, action: PayloadAction<string>) {
+      state.input = action.payload;
+    },
     setErrorLine(state, action: PayloadAction<number | null>) {
       state.errorLine = action.payload;
     },
   },
 });
 
-export const { startRun, finishRun, appendOutput, clearOutput, setErrorLine } = executionSlice.actions;
+export const { startRun, finishRun, appendOutput, clearOutput, setErrorLine, setInput } = executionSlice.actions;
 
 export default executionSlice.reducer;

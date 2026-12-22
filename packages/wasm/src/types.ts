@@ -7,7 +7,7 @@
 // 각 variant 별 필드(예: 'init' → wasmUrl, 'execute' → code/timeoutMs)가 그대로 유지된다.
 export type WorkerRequestPayload =
     | { type: 'init'; wasmUrl?: string }
-    | { type: 'execute'; code: string; timeoutMs?: number }
+    | { type: 'execute'; code: string; timeoutMs?: number; input?: string }
     | { type: 'getTokens'; code: string }
     | { type: 'reset' }
     | { type: 'writeFile'; path: string; content: string }

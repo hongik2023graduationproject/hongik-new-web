@@ -28,6 +28,8 @@ export interface HongIkInterpreter {
 
 export interface ExecuteOptions {
     timeoutMs?: number;
+    /** `입력`이 한 줄씩 읽을 글 */
+    input?: string;
 }
 
 export interface TokenInfo {
@@ -190,6 +192,7 @@ export async function loadInterpreter(
                 type: 'execute',
                 code,
                 timeoutMs: options?.timeoutMs,
+                input: options?.input,
             });
 
             const executionTime = performance.now() - startTime;

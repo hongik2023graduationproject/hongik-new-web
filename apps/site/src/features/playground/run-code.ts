@@ -8,13 +8,15 @@ interface RunCodeInput {
   code: string;
   /** 코드가 `가져오기`로 부를 수 있는 다른 탭 */
   files: SourceFile[];
+  /** `입력`이 한 줄씩 읽을 글 */
+  input: string;
   slot: Pick<InterpreterSlot, "acquire" | "discard">;
   stopped: AbortSignal;
   runtimeAvailable: boolean;
   dispatch: (action: UnknownAction) => void;
 }
 
-export async function runCode({ code, files, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
+export async function runCode({ code, files, input, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
   let executionTimeMs: number | null = null;
   try {
     if (!runtimeAvailable) {
@@ -27,7 +29,7 @@ export async function runCode({ code, files, slot, stopped, runtimeAvailable, di
     await interpreter.reset();
     for (const file of files) await interpreter.writeFile(file.path, file.content);
     if (stopped.aborted) return;
-    const result = await interpreter.execute(code);
+    const result = await interpreter.execute(code, { input });
     if (stopped.aborted) return;
     const errorLine = result.stderr ? parseErrorLine(result.stderr) : null;
     for (const warning of result.warnings) {

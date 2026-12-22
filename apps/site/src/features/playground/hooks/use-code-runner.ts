@@ -12,6 +12,7 @@ export function useCodeRunner(): { run: () => Promise<void>; stop: () => void; i
   const code = useAppSelector(selectActiveCode);
   const tabs = useAppSelector((state) => state.tabs.tabs);
   const activeTabId = useAppSelector((state) => state.tabs.activeTabId);
+  const input = useAppSelector((state) => state.execution.input);
   const isRunning = useAppSelector((state) => state.execution.isRunning);
   const [slot] = useState(() => createInterpreterSlot(() => loadInterpreter()));
   const stoppedRef = useRef<AbortController | null>(null);
@@ -35,9 +36,9 @@ export function useCodeRunner(): { run: () => Promise<void>; stop: () => void; i
     stoppedRef.current = stopped;
     dispatch(startRun());
     const files = filesOfOtherTabs(tabs, activeTabId);
-    await runCode({ code, files, slot, stopped: stopped.signal, runtimeAvailable: isWasmRuntimeAvailable(), dispatch });
+    await runCode({ code, files, input, slot, stopped: stopped.signal, runtimeAvailable: isWasmRuntimeAvailable(), dispatch });
     if (stoppedRef.current === stopped) stoppedRef.current = null;
-  }, [activeTabId, code, dispatch, slot, tabs]);
+  }, [activeTabId, code, dispatch, input, slot, tabs]);
 
   return { run, stop, isRunning };
 }

@@ -1,5 +1,6 @@
 import { useAppSelector, useAppDispatch } from "./store/hooks";
 import { clearOutput } from "./store/execution";
+import { ProgramInput } from "./ProgramInput";
 import { Button } from "./ui/button";
 import {
   Trash,
@@ -305,6 +306,7 @@ export function ConsolePanel() {
           </div>
         )}
       </div>
+      <ProgramInput />
     </div>
   );
 }

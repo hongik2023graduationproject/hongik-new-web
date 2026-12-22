@@ -51,6 +51,14 @@ test.describe('playground smoke', () => {
         await expect(output).toContainText('[경고] [줄 5]');
     });
 
+    test('입력할 값을 한 줄씩 읽는다', async ({ page }) => {
+        const code = '문자 이름 = 입력("이름: ")\n출력(이름 + "님, 안녕하세요")';
+        await page.goto(`/playground/?code=${encodeURIComponent(code)}`);
+        await page.getByLabel('입력할 값').fill('세종');
+        await page.locator('[data-onboarding="run-button"]').click();
+        await expect(page.locator('pre').filter({ hasText: '세종님, 안녕하세요' })).toContainText('이름: 세종', { timeout: 15_000 });
+    });
+
     test('외부 호스트(CDN)로 요청하지 않는다', async ({ page, baseURL }) => {
         const origin = new URL(baseURL!).origin;
         const external: string[] = [];

@@ -23,6 +23,7 @@ interface HongIkInterpreterInstance {
     execute(code: string): string;
     executeWithTimeout(code: string, timeoutMs: number): string;
     getTokens(code: string): string;
+    setInput?(text: string): void; // hong-ik #37 이전 빌드에는 없다
     reset(): void;
     writeFile(path: string, content: string): void;
     readFile(path: string): string;
@@ -77,6 +78,7 @@ async function handleMessage(msg: WorkerRequest): Promise<WorkerResponse> {
             case 'execute': {
                 const r = requireInterpreter(id);
                 if (!r.ok) return r.response;
+                r.interp.setInput?.(msg.input ?? '');
                 const result = msg.timeoutMs !== undefined
                     ? r.interp.executeWithTimeout(msg.code, msg.timeoutMs)
                     : r.interp.execute(msg.code);
