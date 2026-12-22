@@ -48,4 +48,15 @@ test.describe('playground layout and loading', () => {
         }, encoded);
         await expect(page.locator('.monaco-editor .view-lines').first()).toContainText('해시');
     });
+
+    test('휴대폰에서 실행하면 콘솔로 넘어가 결과를 보여 준다', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`/playground/?code=${encodeURIComponent('출력("휴대폰")')}`);
+        await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });
+        await expect(page.locator('[data-onboarding="editor"]')).toHaveCount(1);
+        await page.locator('[data-onboarding="run-button"]').click();
+        await expect(page.getByRole('tab', { name: '콘솔' })).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('pre').filter({ hasText: '휴대폰' })).toBeVisible({ timeout: 15_000 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    });
 });

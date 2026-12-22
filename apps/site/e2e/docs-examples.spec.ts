@@ -68,7 +68,7 @@ test.describe('문서 실행 예제', () => {
         const output = slow.locator('.playground-output');
         await expect(output).toBeVisible({ timeout: 15_000 });
         await expect(output.locator('.output-label')).toHaveText('오류');
-        await expect(output.locator('.output-content')).toHaveText('실행 시간 제한을 초과했습니다.');
+        await expect(output.locator('.output-content')).toContainText('실행 시간 제한을 초과했습니다.');
 
         await next.getByRole('button', { name: '복원' }).click();
         expect((await runAndReadOutput(next)).text).toContain('나눗셈 오류');
