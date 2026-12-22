@@ -304,4 +304,28 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     documentation: '값을 JSON 문자열로 바꿉니다.\n\n예시: JSON_직렬화([1, 2]) → "[1,2]"',
     insertText: "JSON_직렬화(${1:값})",
   },
+  {
+    label: "합치기",
+    detail: "배열을 문자열로",
+    documentation: '원소 사이에 구분자를 넣어 문자열로 이어 붙입니다.\n\n예시: 합치기(["가", "나"], "-") → "가-나"',
+    insertText: '합치기(${1:배열}, ${2:", "})',
+  },
+  {
+    label: "범위",
+    detail: "정수 배열 만들기",
+    documentation: "시작부터 끝 앞까지의 정수 배열을 만듭니다.\n\n예시: 범위(0, 3) → [0, 1, 2]",
+    insertText: "범위(${1:0}, ${2:끝})",
+  },
+  {
+    label: "값목록",
+    detail: "사전 값 목록",
+    documentation: '사전의 모든 값을 배열로 돌려줍니다.\n\n예시: 값목록({"가": 1}) → [1]',
+    insertText: "값목록(${1:사전})",
+  },
+  {
+    label: "되풀이",
+    detail: "문자열 되풀이",
+    documentation: '문자열을 정한 횟수만큼 이어 붙입니다.\n\n예시: 되풀이("가", 3) → "가가가"',
+    insertText: "되풀이(${1:문자열}, ${2:횟수})",
+  },
 ];

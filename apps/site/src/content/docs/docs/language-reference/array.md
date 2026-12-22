@@ -37,6 +37,20 @@ title: "배열 (Array)"
 
 범위를 벗어난 인덱스에 접근하면 `배열의 범위 밖 인덱스입니다: 인덱스 5, 배열 크기 3` 같은 런타임 오류가 납니다.
 
+## 요소 바꾸기와 배열 안의 배열
+
+인덱스로 요소를 바꾸고, `+=` 같은 복합 대입도 쓸 수 있습니다. 배열 안의 배열은 인덱스를 이어서 씁니다. 긴 배열은 괄호 안에서 줄을 바꿔 적으세요:
+
+```hik
+배열 판 = [
+    [1, 2, 3],
+    [4, 5, 6],
+]
+판[0][1] = 9
+판[1][0] += 10
+출력(판)    // [[1, 9, 3], [14, 5, 6]]
+```
+
 ## 슬라이싱
 
 `[시작:끝]`으로 시작 인덱스부터 끝 인덱스 **미만**까지의 부분 배열을 얻습니다:
@@ -61,11 +75,13 @@ title: "배열 (Array)"
 - [`길이(배열)`](/docs/builtin-functions/array/) - 배열 길이
 - [`추가(배열, 값)`](/docs/builtin-functions/array/) - 요소 추가
 - [`삭제(배열, 인덱스)`](/docs/builtin-functions/array/) - 요소 삭제
-- [`정렬(배열)`](/docs/builtin-functions/array/) - 배열 정렬
+- [`정렬(배열, 기준 함수)`](/docs/builtin-functions/array/) - 배열 정렬
+- [`합치기(배열, 구분자)`](/docs/builtin-functions/array/) - 이어 붙인 문자열
+- [`범위(시작, 끝, 간격)`](/docs/builtin-functions/array/) - 정수 배열 만들기
 - [`뒤집기(배열)`](/docs/builtin-functions/array/) - 순서 뒤집기
 - [`찾기(배열, 값)`](/docs/builtin-functions/array/) - 요소 검색
 - [`조각(배열, 시작, 끝)`](/docs/builtin-functions/array/) - 부분 배열
 - [`포함(배열, 값)`](/docs/builtin-functions/array/) - 포함 여부
-- [`매핑(배열, 함수)`](/docs/builtin-functions/higher-order/) - 변환 (현재 `--eval` 전용)
-- [`걸러내기(배열, 함수)`](/docs/builtin-functions/higher-order/) - 필터 (현재 `--eval` 전용)
-- [`줄이기(배열, 함수, 초기값)`](/docs/builtin-functions/higher-order/) - 축약 (현재 `--eval` 전용)
+- [`매핑(배열, 함수)`](/docs/builtin-functions/higher-order/) - 변환
+- [`걸러내기(배열, 함수)`](/docs/builtin-functions/higher-order/) - 필터
+- [`줄이기(배열, 함수, 초기값)`](/docs/builtin-functions/higher-order/) - 축약
