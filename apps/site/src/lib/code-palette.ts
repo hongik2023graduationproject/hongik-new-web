@@ -24,7 +24,7 @@ export const lightPalette: CodePalette = {
   string: "#a63a2b",
   number: "#8a5a00",
   function: "#0f6f73",
-  comment: "#6b748c",
+  comment: "#5c657d",
 };
 
 export const darkPalette: CodePalette = {
@@ -38,5 +38,5 @@ export const darkPalette: CodePalette = {
   string: "#f2a48f",
   number: "#e8c06a",
   function: "#7fd0cf",
-  comment: "#8a93ab",
+  comment: "#9ba4bc",
 };

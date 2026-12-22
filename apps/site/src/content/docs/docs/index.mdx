@@ -1,16 +1,38 @@
 ---
-title: hong-ik 문서
-description: 한글 프로그래밍 언어 hong-ik의 문서 — 시작하기, 언어 레퍼런스, 내장 함수, 튜토리얼
+title: 홍익 문서
+description: 한글 프로그래밍 언어 홍익(hong-ik)의 문서 — 튜토리얼, 언어 레퍼런스, 내장 함수
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-한국어로 작성하는 프로그래밍 언어 **hong-ik**의 문서입니다.
+아래 코드의 **편집**을 눌러 이름을 바꾸고 **실행**해 보세요. 설치할 것은 없습니다.
 
-<CardGrid>
-  <LinkCard title="시작하기" description="소개, 설치 & 빌드, 첫 프로그램, REPL 모드" href="/docs/getting-started/introduction/" />
-  <LinkCard title="언어 레퍼런스" description="타입, 제어 흐름, 함수, 객체 지향, 컬렉션, 예외 처리" href="/docs/language-reference/types/" />
-  <LinkCard title="내장 함수" description="I/O, 타입 변환, 배열, 문자열, 수학, JSON, 파일 I/O" href="/docs/builtin-functions/io/" />
-  <LinkCard title="튜토리얼" description="기초부터 프로젝트 예제까지 단계별로 배우기" href="/docs/tutorials/basics-variables/" />
-  <LinkCard title="플레이그라운드" description="설치 없이 브라우저에서 바로 실행해 보기" href="/playground/" />
-</CardGrid>
+<InlinePlayground client:visible>
+
+```hik
+문자 이름 = "홍길동"
+
+반복 정수 i = 1 부터 4 까지:
+    출력("{이름}님, {i}번째 인사입니다")
+```
+
+</InlinePlayground>
+
+## 처음 배운다면
+
+1번부터 차례로 읽으세요.
+
+1. [첫 프로그램](/docs/getting-started/first-program/)과 [변수와 타입](/docs/tutorials/basics-variables/)
+2. [연산자](/docs/tutorials/basics-operators/), [조건문](/docs/tutorials/basics-conditionals/)
+3. [함수 작성하기](/docs/tutorials/intermediate-functions/), [배열과 반복문](/docs/tutorials/intermediate-arrays/), [고차 함수](/docs/tutorials/intermediate-higher-order/)
+4. [클래스와 상속](/docs/tutorials/advanced-oop/), [예외 처리](/docs/tutorials/advanced-exceptions/), [프로젝트 예제](/docs/tutorials/advanced-projects/)
+
+## 찾아볼 때
+
+| 궁금한 것 | 문서 |
+|---|---|
+| `만약`, `반복`, `각각`, `비교` 쓰는 법 | [조건문](/docs/language-reference/if-else/), [for-range](/docs/language-reference/for-range/), [forEach](/docs/language-reference/foreach/), [비교문](/docs/language-reference/match/) |
+| 배열, 사전, 튜플 | [배열](/docs/language-reference/array/), [사전](/docs/language-reference/dictionary/), [튜플](/docs/language-reference/tuple/) |
+| 어떤 함수가 있는지 | [배열](/docs/builtin-functions/array/), [문자열](/docs/builtin-functions/string/), [수학](/docs/builtin-functions/math/), [타입 변환](/docs/builtin-functions/type-conversion/) |
+| 오류가 났을 때 | [자주 발생하는 오류](/docs/getting-started/troubleshooting/) |
+| 내 컴퓨터에 설치 | [설치 & 빌드](/docs/getting-started/installation/) |

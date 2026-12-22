@@ -59,4 +59,14 @@ test.describe('playground layout and loading', () => {
         await expect(page.locator('pre').filter({ hasText: '휴대폰' })).toBeVisible({ timeout: 15_000 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     });
+
+    test('구분선에서 화살표 키로 비율을 바꾼다', async ({ page }) => {
+        await page.goto('/playground/');
+        await page.locator('.monaco-editor').first().waitFor({ timeout: 15_000 });
+        await page.locator('[role="separator"]').focus();
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowLeft');
+        await expect(page.locator('[role="separator"]')).toHaveAttribute('aria-valuenow', '40');
+        expect(await editorPaneWidth(page)).toBe('40%');
+    });
 });
