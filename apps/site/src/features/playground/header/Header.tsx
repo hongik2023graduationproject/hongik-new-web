@@ -33,7 +33,7 @@ export function Header() {
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         <a href="/" className="flex shrink-0 items-center gap-2" title="홍익 소개로 가기">
           <img src="/logo.svg" alt="" width={28} height={28} />
-          <span className="hidden font-display text-lg font-bold sm:inline">홍익</span>
+          <span className="hidden text-lg font-bold sm:inline">홍익</span>
         </a>
         <h1 className="sr-only">홍익 플레이그라운드</h1>
 

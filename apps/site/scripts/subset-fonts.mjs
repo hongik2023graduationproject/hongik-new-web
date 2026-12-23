@@ -1,12 +1,12 @@
-// 글이 고정된 곳에서 쓰는 글자만 담은 글꼴을 만든다. 글꼴 패키지는 한글을 100개 안팎의 조각으로 나누는데, 짧은 글도
-// 글자가 여러 조각에 흩어져 있어 조각을 통째로 받으면 소개 페이지 하나에 1MB가 넘는다.
+// 한글 글꼴을 필요한 만큼만 받게 나눈다.
 //
-//   landing.css  소개 페이지의 본문·제목·코드 글꼴
-//   brand.css    문서와 플레이그라운드의 로고 옆 이름, 문서 제목
+//   landing.css  소개 페이지: 글이 고정돼 있어 쓰는 글자만 담는다. 묶음째 받으면 글자가 흩어져 있어 1MB가 넘는다.
+//   code.css     문서와 플레이그라운드의 코드 글꼴: 어떤 글자가 나올지 몰라 전부 담되, 글자 묶음별 파일로 나눈다.
+//                D2Coding 패키지에는 굵기마다 1.5MB짜리 통파일만 있다.
 //
 // 결과는 src/styles/fonts/에 두고 커밋하지 않는다. dev와 build가 먼저 실행한다.
 import { createRequire } from 'node:module';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
@@ -15,9 +15,10 @@ const require = createRequire(import.meta.url);
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(site, 'src/styles/fonts');
 
-const DISPLAY = { css: '@fontsource-variable/hahmlet/index.css', axes: { wght: { min: 600, max: 700 } } };
-const BODY = { css: 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css', axes: { wght: { min: 400, max: 700 } } };
-const CODE = [{ css: '@fontsource/nanum-gothic-coding/400.css' }, { css: '@fontsource/nanum-gothic-coding/700.css' }];
+const BODY = [400, 500, 600, 700].map((weight) => `@fontsource/ibm-plex-sans-kr/${weight}.css`);
+const CODE = 'd2coding/d2coding-full.css';
+// 화살표, 수학 기호, 상자 그리기, 도형
+const SYMBOLS = [[0x2190, 0x22ff], [0x2500, 0x25ff]];
 const ASCII = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index)).join('');
 
 const landingSources = ['src/pages/index.astro', 'src/features/landing/samples.ts', 'src/features/landing/SampleRunner.astro'];
@@ -25,50 +26,83 @@ const landingText = (await Promise.all(landingSources.map((file) => readFile(res
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-await writeCss('landing', landingText, [DISPLAY, BODY, ...CODE]);
-await writeCss('brand', '홍익' + (await docsTitles()) + ASCII, [DISPLAY]);
+await writeLandingFonts();
+await writeCodeFonts();
 
-async function docsTitles() {
-    const docs = resolve(site, 'src/content/docs');
-    const pages = (await readdir(docs, { recursive: true })).filter((file) => /\.mdx?$/.test(file));
-    const sources = await Promise.all(pages.map((file) => readFile(resolve(docs, file), 'utf8')));
-    return sources.map((source) => /^title:(.*)$/m.exec(source)?.[1] ?? '').join('');
-}
-
-async function writeCss(name, text, fonts) {
-    const rules = await Promise.all(fonts.map((font, index) => subsetFamily(`${name}-${index}`, text, font)));
-    await writeFile(resolve(output, `${name}.css`), rules.flat().join('\n'));
-}
-
-async function subsetFamily(prefix, text, { css, axes }) {
-    const cssPath = require.resolve(css);
-    const faces = (await readFile(cssPath, 'utf8')).match(/@font-face\s*{[^}]*}/g) ?? [];
-    const remaining = new Set([...text].filter((letter) => letter > ' ' || letter === ' '));
+async function writeLandingFonts() {
     const rules = [];
-    for (const face of faces) {
-        const covers = parseRanges(/unicode-range:\s*([^;}]+)/.exec(face)?.[1] ?? 'U+0-10FFFF');
-        const letters = [...remaining].filter((letter) => covers(letter.codePointAt(0)));
-        if (letters.length === 0) continue;
-        letters.forEach((letter) => remaining.delete(letter));
-
-        const url = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(face)[1];
-        const file = `${prefix}-${rules.length}.woff2`;
-        const font = await readFile(resolve(dirname(cssPath), url));
-        await writeFile(resolve(output, file), await subsetFont(font, letters.join(''), { targetFormat: 'woff2', variationAxes: axes }));
-        const range = letters.map((letter) => `U+${letter.codePointAt(0).toString(16)}`).join(', ');
-        const property = (key) => new RegExp(`${key}:\\s*([^;}]+)`).exec(face)?.[1].trim();
-        rules.push(
-            `@font-face { font-family: ${property('font-family')}; font-style: normal; font-display: swap; ` +
-                `font-weight: ${property('font-weight')}; src: url('./${file}') format('woff2'); unicode-range: ${range}; }`,
-        );
+    for (const css of [...BODY, CODE]) {
+        const remaining = new Set(landingText);
+        for (const face of await readFaces(css)) {
+            const letters = [...remaining].filter((letter) => face.covers(letter.codePointAt(0)));
+            // 통파일 글꼴은 굵기마다 모든 글자를 담으므로 굵기끼리 글자를 나눠 갖지 않는다.
+            if (face.isPart) letters.forEach((letter) => remaining.delete(letter));
+            if (letters.length > 0) rules.push(await writeSubset(`landing-${rules.length}`, face, letters));
+        }
     }
-    return rules;
+    await writeFile(resolve(output, 'landing.css'), rules.join('\n'));
+}
+
+/** 본문 글꼴이 나눈 글자 묶음을 그대로 따른다. 거기 없는 기호는 묶음 하나에 모은다. */
+async function writeCodeFonts() {
+    const groups = (await readFaces(BODY[0])).map((part) => lettersIn(part.ranges));
+    const grouped = new Set(groups.flat());
+    groups.push(lettersIn(SYMBOLS).filter((letter) => !grouped.has(letter)));
+
+    const rules = [];
+    for (const face of await readFaces(CODE)) {
+        for (const letters of groups) rules.push(await writeSubset(`code-${rules.length}`, face, letters));
+    }
+    await writeFile(resolve(output, 'code.css'), rules.join('\n'));
+}
+
+async function readFaces(css) {
+    const cssPath = require.resolve(css);
+    const blocks = (await readFile(cssPath, 'utf8')).match(/@font-face\s*{[^}]*}/g) ?? [];
+    return Promise.all(
+        blocks.map(async (block) => {
+            const property = (key) => new RegExp(`${key}:\\s*([^;}]+)`).exec(block)?.[1].trim();
+            const url = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(block)[1];
+            const ranges = parseRanges(property('unicode-range') ?? 'U+0-10FFFF');
+            return {
+                family: property('font-family'),
+                weight: property('font-weight'),
+                isPart: property('unicode-range') !== undefined,
+                ranges,
+                covers: (code) => ranges.some(([start, end]) => start <= code && code <= end),
+                font: await readFile(resolve(dirname(cssPath), url)),
+            };
+        }),
+    );
+}
+
+async function writeSubset(name, face, letters) {
+    await writeFile(resolve(output, `${name}.woff2`), await subsetFont(face.font, letters.join(''), { targetFormat: 'woff2' }));
+    return (
+        `@font-face { font-family: ${face.family}; font-style: normal; font-display: swap; ` +
+        `font-weight: ${face.weight}; src: url('./${name}.woff2') format('woff2'); unicode-range: ${unicodeRange(letters)}; }`
+    );
+}
+
+/** 이어진 글자는 U+ac00-ac0f처럼 묶어 적는다. */
+function unicodeRange(letters) {
+    const codes = letters.map((letter) => letter.codePointAt(0)).sort((first, second) => first - second);
+    const ranges = [];
+    for (const code of codes) {
+        const last = ranges.at(-1);
+        if (last && code === last.end + 1) last.end = code;
+        else ranges.push({ start: code, end: code });
+    }
+    return ranges.map(({ start, end }) => `U+${start.toString(16)}${end > start ? `-${end.toString(16)}` : ''}`).join(',');
+}
+
+function lettersIn(ranges) {
+    return ranges.flatMap(([start, end]) => Array.from({ length: end - start + 1 }, (_, index) => String.fromCodePoint(start + index)));
 }
 
 function parseRanges(value) {
-    const ranges = value.split(',').map((part) => {
+    return value.split(',').map((part) => {
         const [start, end = start] = part.trim().replace(/^U\+/i, '').split('-');
         return [parseInt(start.replaceAll('?', '0'), 16), parseInt(end.replaceAll('?', 'F'), 16)];
     });
-    return (code) => ranges.some(([start, end]) => start <= code && code <= end);
 }

@@ -17,9 +17,8 @@
   --code-function: #0f6f73;
   --code-comment: #5c657d;
 
-  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
-  --font-code: 'Nanum Gothic Coding', D2Coding, Consolas, 'Courier New', monospace;
+  --font-body: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-code: D2Coding, Consolas, 'Courier New', monospace;
 }
 
 @media (prefers-color-scheme: dark) {

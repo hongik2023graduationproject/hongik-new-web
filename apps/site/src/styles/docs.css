@@ -26,16 +26,12 @@
 .site-title {
   gap: 10px;
   color: var(--text);
-  font: 700 1.25rem/1 var(--font-display);
+  font: 700 1.25rem/1 var(--font-body);
 }
 
 .site-title img {
   width: 32px;
   height: 32px;
-}
-
-.content-panel h1 {
-  font-family: var(--font-display);
 }
 
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {

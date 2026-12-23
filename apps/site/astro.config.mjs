@@ -18,12 +18,11 @@ export default defineConfig({
       favicon: '/logo.svg',
       locales: { root: { label: '한국어', lang: 'ko' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hongik2023graduationproject/hong-ik' }],
-      // Pretendard는 npm 패키지에서 자체 호스팅한다(가변 폰트, 글자 묶음별로 필요할 때만 받음).
+      // 글꼴은 자체 호스팅하고, 글자 묶음별로 필요할 때만 받는다. 코드 글꼴 묶음은 scripts/subset-fonts.mjs가 만든다.
       customCss: [
-        'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css',
-        './src/styles/fonts/brand.css',
-        '@fontsource/nanum-gothic-coding/400.css',
-        '@fontsource/nanum-gothic-coding/700.css',
+        '@fontsource/ibm-plex-sans-kr/400.css',
+        '@fontsource/ibm-plex-sans-kr/600.css',
+        './src/styles/fonts/code.css',
         './src/styles/tokens.css',
         './src/styles/docs.css',
       ],

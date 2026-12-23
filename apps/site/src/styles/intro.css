@@ -57,7 +57,7 @@ main,
   align-items: center;
   gap: 10px;
   color: var(--text);
-  font: 700 1.25rem/1 var(--font-display);
+  font: 700 1.25rem/1 var(--font-body);
   text-decoration: none;
 }
 
@@ -92,7 +92,7 @@ main,
 
 h1 {
   margin: 0;
-  font: 700 clamp(2.5rem, 6.6vw, 5rem) / 1.2 var(--font-display);
+  font: 700 clamp(2.5rem, 6.6vw, 5rem) / 1.2 var(--font-body);
   letter-spacing: -0.03em;
 }
 
@@ -303,7 +303,7 @@ main > section:not(.hero) {
 
 h2 {
   margin: 0;
-  font: 600 clamp(1.5rem, 3.4vw, 2rem) / 1.4 var(--font-display);
+  font: 600 clamp(1.5rem, 3.4vw, 2rem) / 1.4 var(--font-body);
   text-wrap: balance;
 }
 
