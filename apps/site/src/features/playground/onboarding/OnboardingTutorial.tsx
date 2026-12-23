@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from "react";
+import { Backdrop, TargetRing } from "./Spotlight";
+import { StepCard } from "./StepCard";
+import { steps } from "./steps";
+import { tooltipPosition, type Point } from "./tooltip-position";
+import { useTargetRect } from "./use-target-rect";
+
+const OFFSCREEN = -9999;
+
+export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
+  const [index, setIndex] = useState(0);
+  const { target, side } = steps[index]!;
+  const targetRect = useTargetRect(target);
+  const [position, setPosition] = useState<Point | null>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  const goPrevious = () => setIndex((current) => Math.max(0, current - 1));
+  const goNext = () => (index < steps.length - 1 ? setIndex(index + 1) : onClose());
+
+  useEffect(() => {
+    if (!targetRect) return;
+    // 설명 상자의 크기는 새 단계의 글이 그려진 뒤에야 잴 수 있다.
+    requestAnimationFrame(() => {
+      if (!tooltipRef.current) return;
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      setPosition(tooltipPosition(targetRect, tooltipRef.current.getBoundingClientRect(), viewport, side));
+    });
+  }, [targetRect, side]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight" || event.key === "Enter") goNext();
+      if (event.key === "ArrowLeft") goPrevious();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const shown = targetRect ? position : null;
+
+  return (
+    <div className="fixed inset-0 z-[9999]" aria-modal="true" role="dialog">
+      <Backdrop target={targetRect} />
+      <button
+        type="button"
+        aria-label="튜토리얼 닫기"
+        className="absolute inset-0 cursor-default"
+        onClick={onClose}
+        style={{ pointerEvents: "auto" }}
+      />
+      {targetRect && <TargetRing target={targetRect} />}
+      <div
+        ref={tooltipRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="온보딩 튜토리얼"
+        className="absolute z-[10000] w-72 sm:w-80 rounded-xl border bg-card p-4 shadow-xl transition-all duration-300 ease-in-out"
+        style={{
+          top: shown?.top ?? OFFSCREEN,
+          left: shown?.left ?? OFFSCREEN,
+          opacity: shown ? 1 : 0,
+          pointerEvents: "auto",
+        }}
+      >
+        <StepCard index={index} onPrevious={goPrevious} onNext={goNext} onClose={onClose} />
+      </div>
+    </div>
+  );
+}

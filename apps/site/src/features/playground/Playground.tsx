@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ConsolePanel } from "./ConsolePanel";
-import { EditorPanel } from "./EditorPanel";
-import { Header } from "./Header";
+import { ConsolePanel } from "./console/ConsolePanel";
+import { EditorPanel } from "./editor/EditorPanel";
+import { Header } from "./header/Header";
 import { useInitialCode } from "./hooks/use-initial-code";
 import { useIsWide } from "./hooks/use-is-wide";
 import { MAX_RATIO, MIN_RATIO, usePanelRatio } from "./hooks/use-panel-ratio";

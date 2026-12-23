@@ -1,6 +1,6 @@
-import { setInput } from "./store/execution";
-import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { selectReadsInput } from "./store/selectors";
+import { setInput } from "../store/execution";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { selectReadsInput } from "../store/selectors";
 
 /** 코드가 `입력`을 쓸 때만 보인다. 실행 도중에 물어볼 수 없어 답을 미리 받아 둔다. */
 export function ProgramInput() {
