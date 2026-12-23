@@ -38,10 +38,7 @@ importers:
       '@astrojs/vue':
         specifier: ^7.1.6
         version: 7.1.6(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(terser@5.46.1)(yaml@2.9.1))(jiti@2.7.0)(terser@5.46.1)(vue@3.5.47(typescript@6.0.3))(yaml@2.9.1)
-      '@fontsource-variable/hahmlet':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/nanum-gothic-coding':
+      '@fontsource/ibm-plex-sans-kr':
         specifier: ^5.3.1
         version: 5.3.1
       '@hongik/wasm':
@@ -77,6 +74,9 @@ importers:
       clsx:
         specifier: ^2.1.0
         version: 2.1.1
+      d2coding:
+        specifier: ^1.3.2
+        version: 1.3.2
       lucide-react:
         specifier: ^1.88.0
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
@@ -86,9 +86,6 @@ importers:
       monaco-editor:
         specifier: ^0.58.0
         version: 0.58.0
-      pretendard:
-        specifier: ^1.3.9
-        version: 1.3.9
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -823,11 +820,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/hahmlet@5.3.1':
-    resolution: {integrity: sha512-vWqc0LzRybdGO/syUlLgjDUyTIlOLQVocpMJ0i1Iqi+Kk2dk3xGbrr+HebLyIX6tjHKcjUS459ew1m+XEcZ0yg==}
-
-  '@fontsource/nanum-gothic-coding@5.3.1':
-    resolution: {integrity: sha512-fkccVjU0e8bqN9dLo4Q39cTowBLrVgbzsXfZZ1JJnJhH4BKWLc0wE46KH1PeV0n2jP/IUradrS13SmtmpRs5zw==}
+  '@fontsource/ibm-plex-sans-kr@5.3.1':
+    resolution: {integrity: sha512-IxgGv2ZDqHmhuKcg7Zn8dev3iJFq+rapTM7OW5eenharc9RPuV3cqWoKpTOtRXFugMiffrdu+PgrpCYBm7TvkQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2519,6 +2513,9 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
+  d2coding@1.3.2:
+    resolution: {integrity: sha512-g+Dgy1ZSAKTgWIl2jhpr6K3keFic8aapOFlVh74eoBYPbjGq5lMdEzANG5w6hFX1fzQBsaAzhuTYICRjyt4OcA==}
+
   data-view-buffer@1.0.2:
     resolution: {integrity: sha512-EmKO5V3OLXh1rtK2wgXRansaK1/mtVdTUEiEI0W8RkvgT05kfxaH29PliLnpLP73yYO6142Q72QNa8Wx/A5CqQ==}
     engines: {node: '>= 0.4'}
@@ -3704,9 +3701,6 @@ packages:
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
-
-  pretendard@1.3.9:
-    resolution: {integrity: sha512-PaQAADyLY5v4kYFwkpSJHbSSYIkiriY/1xXw75TKoZ9UQQqeU+tvP05yTdZAWibiIYoo8ZKtRv8PM7w0IaywSw==}
 
   prettier@3.10.2:
     resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
@@ -5511,9 +5505,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/hahmlet@5.3.1': {}
-
-  '@fontsource/nanum-gothic-coding@5.3.1': {}
+  '@fontsource/ibm-plex-sans-kr@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -7198,6 +7190,8 @@ snapshots:
 
   csstype@3.2.4: {}
 
+  d2coding@1.3.2: {}
+
   data-view-buffer@1.0.2:
     dependencies:
       call-bound: 1.0.4
@@ -8633,8 +8627,6 @@ snapshots:
   powershell-utils@0.2.1: {}
 
   prelude-ls@1.2.1: {}
-
-  pretendard@1.3.9: {}
 
   prettier@3.10.2: {}
 

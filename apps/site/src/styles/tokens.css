@@ -1,5 +1,5 @@
 /* 세 화면(소개·플레이그라운드·문서)이 함께 쓰는 색과 글꼴.
-   원고지의 붉은 칸(--grid)과 푸른 잉크(--ink)가 기준이다. 붉은색은 칸과 구획에만, 푸른색은 누르는 것과 키워드에만 쓴다. */
+   원고지의 붉은 칸(--grid)과 푸른 잉크(--ink)가 기준이다. 옅은 붉은색은 코드를 쓰는 원고지 칸에만, 진한 붉은색은 오류에만, 푸른색은 누르는 것과 키워드에만 쓴다. */
 :root {
   --paper: #fbfcfe;
   --paper-raised: #ffffff;
@@ -17,9 +17,8 @@
   --code-function: #0f6f73;
   --code-comment: #5c657d;
 
-  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
-  --font-code: 'Nanum Gothic Coding', D2Coding, Consolas, 'Courier New', monospace;
+  --font-body: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-code: D2Coding, Consolas, 'Courier New', monospace;
 }
 
 @media (prefers-color-scheme: dark) {

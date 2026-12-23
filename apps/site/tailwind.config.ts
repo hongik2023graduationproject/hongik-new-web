@@ -54,7 +54,6 @@ const config: Config = {
       fontFamily: {
         sans: "var(--font-body)",
         mono: "var(--font-code)",
-        display: "var(--font-display)",
       },
       borderRadius: {
         lg: "var(--radius)",

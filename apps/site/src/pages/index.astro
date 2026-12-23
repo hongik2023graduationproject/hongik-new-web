@@ -3,16 +3,17 @@
 import '../styles/fonts/landing.css';
 import '../styles/tokens.css';
 import '../styles/intro.css';
+import { Code } from 'astro:components';
+import grammar from '~/components/docs/hongik.tmLanguage.json';
 import SampleRunner from '~/features/landing/SampleRunner.astro';
+
+const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Code>[0]['lang'];
 
 const title = '홍익 — 한글로 쓰는 프로그래밍 언어';
 const description =
   '만약, 반복, 함수. 한글 키워드로 쓰는 프로그래밍 언어 홍익(hong-ik)입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
 const site = 'https://hongik.tolelom.xyz';
 const repository = 'https://github.com/hongik2023graduationproject/hong-ik';
-
-// 원고지 두 줄. 첫 줄은 원고지 쓰는 법대로 한 칸 들여 쓴다.
-const manuscript = [' 한글로 쓰는 ', '프로그래밍 언어'].map((line) => [...line]);
 
 const phrases = [
   { hik: '만약 나이 >= 19 그리고 회원 라면:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
@@ -70,18 +71,8 @@ const mistakes = [
 
     <main>
       <section class="hero">
-        <div class="hero-text">
-          <h1 class="manuscript" aria-label="한글로 쓰는 프로그래밍 언어">
-            {
-              manuscript.map((line) => (
-                <span class="manuscript-row" aria-hidden="true">
-                  {line.map((letter) => (
-                    <span>{letter.trim()}</span>
-                  ))}
-                </span>
-              ))
-            }
-          </h1>
+        <h1>한글로 쓰는 <span>프로그래밍 언어</span></h1>
+        <div class="intro">
           <p class="lead">
             홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로 실행해
             볼 수 있습니다.
@@ -105,7 +96,7 @@ const mistakes = [
             {
               phrases.map((phrase) => (
                 <tr>
-                  <td class="hik"><code>{phrase.hik}</code></td>
+                  <td class="hik"><Code code={phrase.hik} lang={language} theme="css-variables" inline /></td>
                   <td class="python"><code>{phrase.python}</code></td>
                   <td class="topic"><a href={phrase.link}>{phrase.topic}</a></td>
                 </tr>
@@ -127,7 +118,7 @@ const mistakes = [
           {
             mistakes.map((mistake) => (
               <div>
-                <dt><code>{mistake.code}</code></dt>
+                <dt><Code code={mistake.code} lang={language} theme="css-variables" inline /></dt>
                 <dd>{mistake.message}</dd>
               </div>
             ))

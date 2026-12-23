@@ -20,7 +20,7 @@ const MonacoEditor = lazy(() =>
 const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   fontSize: 15,
   lineHeight: 1.7,
-  fontFamily: "'Nanum Gothic Coding', D2Coding, Consolas, monospace",
+  fontFamily: "D2Coding, Consolas, monospace",
   minimap: { enabled: false },
   scrollBeyondLastLine: false,
   padding: { top: 16 },
@@ -51,7 +51,7 @@ export function EditorPanel() {
     registerHongik(monaco);
     monaco.editor.setTheme(theme);
     // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
-    void document.fonts.load("15px 'Nanum Gothic Coding'", "가a").then(() => monaco.editor.remeasureFonts());
+    void document.fonts.load("15px D2Coding", "가a").then(() => monaco.editor.remeasureFonts());
 
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
       setCursor({ line: position.lineNumber, column: position.column }),

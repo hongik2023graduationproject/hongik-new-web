@@ -21,7 +21,7 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 
 ## 색과 글꼴
 
-세 화면이 `apps/site/src/styles/tokens.css`의 변수를 함께 씁니다. 원고지의 붉은 칸(`--grid`)은 구획에, 푸른 잉크(`--ink`)는 누르는 것과 키워드에 씁니다. 편집기(Monaco)와 문서 코드 블록은 CSS 변수를 읽지 못해 `src/lib/code-palette.ts`에 같은 값을 두고, 테스트가 둘을 대조합니다. 소개 페이지와 로고의 글꼴은 `apps/site/scripts/subset-fonts.mjs`가 빌드할 때 필요한 글자만 뽑아 만듭니다. 소개 페이지에 글을 쓰는 파일이 늘면 그 스크립트의 목록에도 더합니다.
+세 화면이 `apps/site/src/styles/tokens.css`의 변수를 함께 씁니다. 원고지의 옅은 붉은 칸(`--grid`)은 소개 페이지의 코드 배경에, 푸른 잉크(`--ink`)는 누르는 것과 키워드에 씁니다. 편집기(Monaco)와 문서 코드 블록은 CSS 변수를 읽지 못해 `src/lib/code-palette.ts`에 같은 값을 두고, 테스트가 둘을 대조합니다. 글꼴은 본문과 제목이 IBM Plex Sans KR, 코드가 D2Coding입니다. `apps/site/scripts/subset-fonts.mjs`가 빌드할 때 소개 페이지에는 쓰는 글자만 담은 글꼴을, 문서와 플레이그라운드에는 글자 묶음별로 나눈 코드 글꼴을 만듭니다. 소개 페이지에 글을 쓰는 파일이 늘면 그 스크립트의 목록에도 더합니다.
 
 ## 실행 구조
 

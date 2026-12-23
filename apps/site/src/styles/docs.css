@@ -24,8 +24,14 @@
 }
 
 .site-title {
-  font-family: var(--font-display);
-  font-weight: 700;
+  gap: 10px;
+  color: var(--text);
+  font: 700 1.25rem/1 var(--font-body);
+}
+
+.site-title img {
+  width: 32px;
+  height: 32px;
 }
 
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
@@ -40,11 +46,11 @@
   font-size: var(--sl-text-xl);
 }
 
-/* 지금 보는 페이지: 원고지의 붉은 줄로 표시한다 */
+/* 지금 보는 페이지 */
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:is(:hover, :focus) {
   background: none;
-  box-shadow: inset 2px 0 0 var(--grid-strong);
+  box-shadow: inset 2px 0 0 var(--ink);
   color: var(--text);
 }
 
