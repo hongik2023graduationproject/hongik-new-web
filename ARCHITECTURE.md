@@ -16,7 +16,7 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 | 경로 | 소스 |
 |---|---|
 | `/` | `apps/site/src/pages/index.astro`, 실행 상자는 `apps/site/src/features/landing/` |
-| `/playground/` | `apps/site/src/features/playground/`(React 섬) |
+| `/playground/` | `apps/site/src/features/playground/`(React 섬). 화면 구획마다 폴더 하나: `header/`, `editor/`, `console/`, `onboarding/`. 상태는 `store/` |
 | `/docs/` | `apps/site/src/content/docs/docs/` |
 
 ## 색과 글꼴
