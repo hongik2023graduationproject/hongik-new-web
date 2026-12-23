@@ -271,13 +271,13 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
   {
     label: "시작확인",
     detail: "앞부분 확인",
-    documentation: '문자열이 주어진 글자로 시작하는지 확인합니다.\n\n예시: 시작확인("홍길동", "홍") → true',
+    documentation: '문자열이 주어진 글자로 시작하는지 확인합니다.\n\n예시: 시작확인("홍길동", "홍") → 참',
     insertText: "시작확인(${1:문자열}, ${2:앞부분})",
   },
   {
     label: "끝확인",
     detail: "끝부분 확인",
-    documentation: '문자열이 주어진 글자로 끝나는지 확인합니다.\n\n예시: 끝확인("인사.hik", ".hik") → true',
+    documentation: '문자열이 주어진 글자로 끝나는지 확인합니다.\n\n예시: 끝확인("인사.hik", ".hik") → 참',
     insertText: "끝확인(${1:문자열}, ${2:끝부분})",
   },
   {

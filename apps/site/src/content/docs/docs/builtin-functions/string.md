@@ -57,9 +57,9 @@ title: "문자열 함수"
 문자열에 대상 문자열이 포함되어 있는지 확인합니다.
 
 ```hik
-출력(포함("hello world", "world"))    // true
-출력(포함("hello", "xyz"))            // false
-출력(포함("한글 테스트", "한글"))     // true
+출력(포함("hello world", "world"))    // 참
+출력(포함("hello", "xyz"))            // 거짓
+출력(포함("한글 테스트", "한글"))     // 참
 ```
 
 ## 뒤집기(문자열)
@@ -76,9 +76,9 @@ title: "문자열 함수"
 문자열이 지정한 접두사로 시작하는지 확인합니다.
 
 ```hik
-출력(시작확인("hello world", "hello"))    // true
-출력(시작확인("hello world", "world"))    // false
-출력(시작확인("한글 테스트", "한글"))     // true
+출력(시작확인("hello world", "hello"))    // 참
+출력(시작확인("hello world", "world"))    // 거짓
+출력(시작확인("한글 테스트", "한글"))     // 참
 ```
 
 ## 끝확인(문자열, 접미사)
@@ -86,9 +86,9 @@ title: "문자열 함수"
 문자열이 지정한 접미사로 끝나는지 확인합니다.
 
 ```hik
-출력(끝확인("hello world", "world"))    // true
-출력(끝확인("hello world", "hello"))    // false
-출력(끝확인("파일.txt", ".txt"))        // true
+출력(끝확인("hello world", "world"))    // 참
+출력(끝확인("hello world", "hello"))    // 거짓
+출력(끝확인("파일.txt", ".txt"))        // 참
 ```
 
 ## 채우기(문자열, 길이, 채울문자)

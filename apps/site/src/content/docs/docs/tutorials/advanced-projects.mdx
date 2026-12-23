@@ -49,7 +49,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 ```hik
 정수 정답 = 난수(1, 100)
 정수 시도횟수 = 0
-논리 맞춤 = false
+논리 맞춤 = 거짓
 
 출력("=== 숫자 맞추기 게임 ===")
 출력("1부터 100 사이의 숫자를 맞추세요!")
@@ -64,7 +64,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
     만약 추측 == 정답 라면:
         출력("정답입니다! {시도횟수}번 만에 맞추셨습니다!")
-        맞춤 = true
+        맞춤 = 참
     아니면 만약 추측 < 정답 라면:
         출력("더 큰 숫자입니다")
     아니면:
