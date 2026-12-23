@@ -118,6 +118,7 @@ export default defineConfig({
             { label: '문자열 함수', slug: 'docs/builtin-functions/string' },
             { label: '수학 함수', slug: 'docs/builtin-functions/math' },
             { label: '고차 함수', slug: 'docs/builtin-functions/higher-order' },
+            { label: '시각 함수', slug: 'docs/builtin-functions/time' },
             { label: 'JSON 함수', slug: 'docs/builtin-functions/json' },
             { label: '파일 I/O', slug: 'docs/builtin-functions/file-io' },
           ],

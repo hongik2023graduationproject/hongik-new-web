@@ -214,6 +214,7 @@ main {
   --row: calc(var(--cell) * 1.55);
   --gap: calc(var(--cell) * 0.36);
   --rule: color-mix(in srgb, var(--grid) 55%, var(--paper-raised));
+  display: grid;
   overflow-x: auto;
   font-size: var(--cell);
 }
