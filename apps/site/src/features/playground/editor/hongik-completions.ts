@@ -57,6 +57,15 @@ const snippetCompletions: {
     ].join("\n"),
   },
   {
+    label: "반복 부터 까지 포함 (끝 값까지)",
+    detail: "끝 값까지 도는 반복문 템플릿",
+    documentation: "끝 값까지 도는 반복문을 생성합니다.\n\n반복 정수 i = 1 부터 5 까지 포함:\n    출력(i)",
+    insertText: [
+      "반복 정수 ${1:i} = ${2:1} 부터 ${3:10} 까지 포함:",
+      "\t${4:// 본문}",
+    ].join("\n"),
+  },
+  {
     label: "각각 에서 (forEach)",
     detail: "forEach 반복문 템플릿",
     documentation: "배열의 각 원소를 순회합니다.\n\n각각 정수 원소 배열 에서:\n    출력(원소)",

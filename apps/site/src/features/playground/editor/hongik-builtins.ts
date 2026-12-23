@@ -185,6 +185,13 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     documentation: "범위 내 난수를 생성합니다.\n\n예시: 난수(1, 100)",
     insertText: "난수(${1:최소}, ${2:최대})",
   },
+  {
+    label: "현재시각",
+    detail: "지금 날짜와 시각",
+    documentation:
+      '지금 날짜와 시각을 사전으로 돌려줍니다. 키는 년, 월, 일, 요일, 시, 분, 초입니다.\n\n예시: 현재시각()["요일"] → "수요일"',
+    insertText: "현재시각()",
+  },
 
   {
     label: "매핑",

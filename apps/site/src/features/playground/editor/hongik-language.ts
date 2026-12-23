@@ -66,6 +66,9 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/\d*\.\d+([eE][-+]?\d+)?/, "number.float"],
       [/\d+/, "number"],
 
+      // '포함'은 내장 함수 이름이지만 '까지' 뒤에서는 문법에 쓰는 낱말이다
+      [/(까지)(\s+)(포함)(?![가-힣a-zA-Z0-9_]|\s*\()/, ["keyword.control", "white", "keyword.control"]],
+
       [/[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*/, {
         cases: {
           "@controlKeywords": "keyword.control",
