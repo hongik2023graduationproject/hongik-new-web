@@ -162,6 +162,12 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     insertText: "제곱근(${1:숫자})",
   },
   {
+    label: "합계",
+    detail: "배열의 합",
+    documentation: "숫자 배열의 합을 반환합니다.\n\n예시: 합계([1, 2, 3]) → 6",
+    insertText: "합계(${1:배열})",
+  },
+  {
     label: "최대",
     detail: "큰 값 반환",
     documentation: "두 값 중 큰 값을 반환합니다.\n\n예시: 최대(10, 20) → 20",
