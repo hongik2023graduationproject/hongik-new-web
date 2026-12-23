@@ -46,4 +46,17 @@ test.describe('playground header', () => {
         const copied = await page.evaluate(() => navigator.clipboard.readText());
         expect(copied).toMatch(/\/playground\/#code=/);
     });
+
+    test('출력 검색을 열면 검색칸으로, 다시 실행할 때는 에디터에 초점이 남는다', async ({ page }) => {
+        await openWith(page, '출력("가나")');
+        await page.locator('[data-onboarding="run-button"]').click();
+        await page.getByTitle('출력 검색').click();
+        await expect(page.getByPlaceholder('검색...')).toBeFocused();
+
+        await page.locator('.monaco-editor .view-lines').first().click();
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByText('실행 시간:', { exact: false })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByPlaceholder('검색...')).toBeVisible();
+        await expect(page.getByPlaceholder('검색...')).not.toBeFocused();
+    });
 });

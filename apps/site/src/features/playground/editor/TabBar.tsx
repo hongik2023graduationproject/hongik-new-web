@@ -1,6 +1,6 @@
-import { useAppDispatch, useAppSelector } from "./store/hooks";
-import { tabFileName } from "./tab-files";
-import { addTab, removeTab, switchTab, renameTab } from "./store/tabs";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { tabFileName } from "../tab-files";
+import { addTab, removeTab, switchTab, renameTab } from "../store/tabs";
 import { Plus, X } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 
