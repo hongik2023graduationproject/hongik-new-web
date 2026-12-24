@@ -134,22 +134,23 @@ async function runCode() {
 .inline-playground {
   position: relative;
   margin: 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.inline-playground :deep(.expressive-code .frame),
+.inline-playground :deep(.expressive-code pre) {
+  border: 0;
+  border-radius: 0;
 }
 
 .inline-playground :deep(.expressive-code) {
   margin: 0;
 }
 
-.inline-playground :deep(.expressive-code .frame),
-.inline-playground :deep(.expressive-code pre) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
 .code-editor {
   background-color: var(--hik-code-bg);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
 }
 
 .code-editor textarea {
@@ -178,13 +179,6 @@ async function runCode() {
   align-items: center;
   padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
-}
-
-.inline-playground:has(.playground-output) .playground-actions {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
 }
 
 .actions-left,
@@ -199,7 +193,7 @@ async function runCode() {
   gap: 5px;
   padding: 6px 16px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   border: none;
   border-radius: 999px;
   cursor: pointer;
@@ -253,8 +247,6 @@ async function runCode() {
 
 .playground-output {
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
 }
 
 .output-header {
@@ -267,7 +259,7 @@ async function runCode() {
 
 .output-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-soft);
 }
 

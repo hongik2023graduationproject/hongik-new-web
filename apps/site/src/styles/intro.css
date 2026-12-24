@@ -1,6 +1,6 @@
-/* 소개 페이지(/) 스타일. 색과 글꼴은 tokens.css에서 가져온다. */
+/* 소개 페이지(/) 스타일. 색과 글꼴은 tokens.css에서 가져온다. tolelom.xyz처럼 늘 어둡다. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --gutter: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
 
@@ -12,7 +12,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--text);
-  font: 400 1.0625rem/1.65 var(--font-body);
+  font: 400 1rem/1.65 var(--font-body);
   word-break: keep-all;
   overflow-wrap: break-word;
 }
@@ -44,15 +44,8 @@ pre {
   padding-inline: var(--gutter);
 }
 
-/* 첫 화면: 파란 면 */
-.field {
-  background: var(--field);
-  color: #fff;
-}
+/* 첫 화면 */
 
-.field :focus-visible {
-  outline-color: #fff;
-}
 
 .nav {
   display: flex;
@@ -66,34 +59,38 @@ pre {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-size: 1.375rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  gap: 9px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
 .brand:hover {
-  color: #fff;
+  color: var(--text);
 }
 
 .nav nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 28px;
-  font-weight: 600;
+  font-size: 0.9375rem;
 }
 
 .nav nav a {
   padding-block: 6px;
-  color: #fff;
+  color: var(--text-soft);
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 .nav nav a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+  color: var(--text);
+}
+
+.top {
+  background: radial-gradient(56rem 34rem at 26% 14rem, rgb(196 228 110 / 0.1), transparent 70%);
 }
 
 .hero {
@@ -115,10 +112,15 @@ pre {
 
 h1 {
   margin: 0;
-  font-size: clamp(3rem, 8.2vw, 8rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.875rem, 8.2vw, 8rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+h1 b {
+  color: var(--ink);
+  font-weight: inherit;
 }
 
 h1 span {
@@ -128,8 +130,8 @@ h1 span {
 
 .lead {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 500;
+  color: var(--text-soft);
+  font-size: 1.0625rem;
 }
 
 .actions {
@@ -140,31 +142,33 @@ h1 span {
 }
 
 .button {
-  padding: 13px 24px;
+  padding: 11px 20px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 500;
   line-height: 1.4;
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .button:hover {
-  background: rgb(255 255 255 / 0.28);
-  color: #fff;
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .button.primary {
-  background: #fff;
-  color: var(--field);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--paper);
 }
 
 .button.primary:hover {
-  background: #dfe3ff;
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
-/* 코드 색. 어두운 편집기는 자기 테마의 값으로 다시 계산한다. */
+/* 코드 색 */
 .runner,
 .mistakes {
   --astro-code-foreground: var(--text);
@@ -183,27 +187,28 @@ h1 span {
 /* 실행 상자 */
 .runner {
   overflow: hidden;
-  border-radius: 24px;
-  background: var(--paper);
-  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-raised);
 }
 
 .tabs {
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  padding: 16px 16px 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
   scrollbar-width: none;
 }
 
 .tabs button {
   flex: none;
-  padding: 8px 18px;
+  padding: 6px 14px;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--text-soft);
-  font: 600 0.9375rem/1.4 var(--font-body);
+  font: 500 0.875rem/1.4 var(--font-body);
   cursor: pointer;
 }
 
@@ -243,10 +248,8 @@ h1 span {
 .result {
   display: flex;
   flex-direction: column;
-  margin: 0 16px 16px 0;
-  padding: 20px 24px 24px;
-  border-radius: 16px;
-  background: var(--paper-sunken);
+  padding: 24px 28px 28px;
+  border-left: 1px solid var(--line);
 }
 
 .bar {
@@ -257,22 +260,21 @@ h1 span {
   margin-top: auto;
   padding-top: 24px;
   font-size: 0.9375rem;
-  font-weight: 600;
 }
 
 .run {
   min-width: 7em;
-  padding: 11px 24px;
+  padding: 10px 22px;
   border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: #0e1016;
-  font: 700 1rem/1.4 var(--font-body);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 500 0.9375rem/1.4 var(--font-body);
   cursor: pointer;
 }
 
 .run:hover {
-  background: #dfe3ff;
+  background: var(--ink-hover);
 }
 
 .run:disabled {
@@ -283,12 +285,11 @@ h1 span {
 .result-label {
   color: var(--text-soft);
   font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .result pre {
   margin: 8px 0 0;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -309,9 +310,9 @@ main > section {
 h2 {
   margin: 0;
   font-size: clamp(2rem, 4.6vw, 4rem);
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.16;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
@@ -319,52 +320,43 @@ h2 {
   max-width: 42em;
   margin: 18px 0 0;
   color: var(--text-soft);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
 }
 
-/* 문장을 감싸는 낱말을 조각으로 보여 준다 */
+/* 문장을 감싸는 낱말만 라임색으로 보여 준다 */
 .phrases ul {
-  margin: clamp(32px, 4vw, 56px) calc(var(--phrase-inset) * -1) 0;
+  margin: clamp(32px, 4vw, 56px) 0 0;
   padding: 0;
+  border-bottom: 1px solid var(--line);
   list-style: none;
-  --phrase-inset: clamp(12px, 1.6vw, 24px);
 }
 
 .phrases li a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 21rem) 8.5rem;
   align-items: center;
-  gap: 6px 32px;
-  padding: 14px var(--phrase-inset);
-  border-radius: 20px;
+  gap: 8px 32px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
   color: var(--text);
   text-decoration: none;
 }
 
-.phrases li a:hover {
-  background: var(--paper-sunken);
+.phrases .hik {
+  font-size: clamp(1.375rem, 2.5vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.phrases .hik {
-  font-size: clamp(1.25rem, 2.35vw, 2rem);
-  font-weight: 600;
-  line-height: 1.7;
-  letter-spacing: -0.015em;
+.phrases li a:hover .hik {
+  translate: 12px 0;
 }
 
 .phrases .hik b {
-  padding: 0.14em 0.42em 0.18em;
-  border-radius: 0.38em;
-  background: var(--ink-tint);
   color: var(--ink);
-  font-weight: 700;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.phrases li a:hover .hik b {
-  background: var(--ink);
-  color: var(--on-ink);
+  font-weight: inherit;
 }
 
 .phrases .python {
@@ -373,30 +365,30 @@ h2 {
 }
 
 .phrases .topic {
-  color: var(--ink);
-  font-weight: 600;
-  text-align: end;
+  justify-self: end;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
 }
 
 /* 오류 */
 .mistakes dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
   margin: clamp(32px, 4vw, 56px) 0 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .mistakes dl > div {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 28px;
-  border-radius: 24px;
-  background: var(--paper-sunken);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: baseline;
+  gap: 14px 48px;
+  padding-block: 26px;
+  border-top: 1px solid var(--line);
 }
 
 .mistakes dt {
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
 }
 
 .mistakes dt code {
@@ -410,7 +402,6 @@ h2 {
   margin: 0;
   color: var(--danger);
   font-size: 1.0625rem;
-  font-weight: 600;
 }
 
 /* 설치 */
@@ -423,20 +414,13 @@ h2 {
 
 .commands {
   margin: 0;
-  padding: 32px;
+  padding: 28px 30px;
   overflow-x: auto;
-  border-radius: 24px;
-  background: var(--paper);
-  color: var(--text);
-  font-size: 0.9375rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  font-size: 0.875rem;
   line-height: 2;
-}
-
-/* 어두운 화면에서는 바탕과 같은 색이라 한 단계 올린다 */
-@media (prefers-color-scheme: dark) {
-  .commands {
-    background: var(--paper-raised);
-  }
 }
 
 .footer {
@@ -453,13 +437,9 @@ h2 {
 @media (max-width: 960px) {
   .headline,
   .start,
-  .mistakes dl,
+  .mistakes dl > div,
   [role='tabpanel']:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mistakes dl > div {
-    gap: 18px;
   }
 
   [role='tabpanel']:not([hidden]) {
@@ -471,8 +451,9 @@ h2 {
   }
 
   .result {
-    margin: 0 12px 12px;
-    padding: 18px 20px 20px;
+    padding: 18px 24px 22px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 
   .phrases li a {

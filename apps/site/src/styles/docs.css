@@ -5,6 +5,14 @@
   --sl-font: var(--font-body);
   --sl-font-mono: var(--font-code);
   --sl-text-h1: 2.75rem;
+  --sl-color-white: var(--text);
+  --sl-color-gray-1: var(--text);
+  --sl-color-gray-2: var(--text);
+  --sl-color-gray-3: var(--text-soft);
+  --sl-color-gray-4: var(--text-soft);
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: var(--paper-sunken);
+  --sl-color-black: var(--paper);
   --sl-color-text: var(--text);
   --sl-color-text-accent: var(--ink);
   --sl-color-bg: var(--paper);
@@ -17,13 +25,13 @@
   --sl-color-accent: var(--ink);
   --sl-color-accent-low: var(--ink-tint);
   --sl-color-accent-high: var(--ink-hover);
-  --hik-code-bg: var(--paper-sunken);
+  --hik-code-bg: var(--paper-raised);
 }
 
 .site-title {
   gap: 10px;
   color: var(--text);
-  font: 800 1.25rem/1 var(--font-body);
+  font: 600 1.25rem/1 var(--font-body);
   letter-spacing: -0.02em;
 }
 
@@ -33,13 +41,13 @@
 }
 
 h1#_top {
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -65,7 +73,7 @@ h1#_top {
 }
 
 .expressive-code .frame pre {
-  border: 0;
+  border: 1px solid var(--line);
   font-variant-ligatures: none;
 }
 
@@ -98,7 +106,7 @@ h1#_top {
 
 .pagination-links a {
   border-color: transparent;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--paper-sunken);
   box-shadow: none;
 }

@@ -1,6 +1,6 @@
 // /playground/ 페이지의 React 섬 진입점 (client:only). Tailwind(preflight 포함)는 여기서만 가져와
 // Starlight 문서·소개 페이지에는 섞이지 않는다.
-import "wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { ReduxProvider } from "./store/Provider";

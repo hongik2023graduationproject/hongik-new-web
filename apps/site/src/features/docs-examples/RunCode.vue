@@ -32,16 +32,19 @@ onMounted(() => {
 .run-code-wrapper {
   position: relative;
   margin: 16px 0;
-}
-
-.run-code-wrapper :deep(.expressive-code) {
-  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
 .run-code-wrapper :deep(.expressive-code .frame),
 .run-code-wrapper :deep(.expressive-code pre) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.run-code-wrapper :deep(.expressive-code) {
+  margin: 0;
 }
 
 .run-code-actions {
@@ -49,8 +52,6 @@ onMounted(() => {
   justify-content: flex-end;
   padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
 }
 
 .run-code-button {
@@ -59,7 +60,7 @@ onMounted(() => {
   gap: 6px;
   padding: 6px 16px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--on-ink);
   background-color: var(--ink);
   border-radius: 999px;
