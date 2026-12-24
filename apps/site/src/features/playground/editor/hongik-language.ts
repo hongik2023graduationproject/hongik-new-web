@@ -63,6 +63,10 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/'([^'\\]|\\.)*$/, "string.invalid"],
       [/'/, "string", "@string_single"],
 
+      // 앞말에 붙여 쓴 문법 낱말: 끝까지, 3까지, 명단에서, 회원이라면
+      [/(\d+|[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*?)(까지)(\s+)(포함)(?![가-힣a-zA-Z0-9_]|\s*\()/, [{ cases: { "\\d+": "number", "@default": "identifier" } }, "keyword.control", "white", "keyword.control"]],
+      [/(\d+|[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*?)(이라면|라면|동안|부터|까지|에서)(?=\s*:|\s+[^\s=])/, [{ cases: { "\\d+": "number", "@default": "identifier" } }, "keyword.control"]],
+
       [/\d*\.\d+([eE][-+]?\d+)?/, "number.float"],
       [/\d+/, "number"],
 
