@@ -4,7 +4,7 @@ import { darkPalette, lightPalette } from "./code-palette";
 
 describe("code palettes", () => {
   const css = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
-  const [light, dark] = [css.slice(0, css.indexOf("@media")), css.slice(css.indexOf(":root[data-theme='dark']"))];
+  const [light, dark] = [css.slice(0, css.indexOf("@media")), css.slice(css.indexOf("\n[data-theme='dark']"))];
 
   for (const [name, palette, tokens] of [
     ["light", lightPalette, light],

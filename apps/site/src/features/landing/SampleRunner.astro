@@ -9,7 +9,7 @@ import { samples } from './samples';
 const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Code>[0]['lang'];
 ---
 
-<div class="runner" data-runner>
+<div class="runner" data-theme="dark" data-runner>
   <div class="tabs" role="tablist" aria-label="예제">
     {
       samples.map((sample, index) => (
@@ -33,14 +33,14 @@ const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Cod
           <Code code={sample.code} lang={language} theme="css-variables" />
         </div>
         <div class="result">
+          <span class="result-label">결과</span>
+          <pre data-output aria-live="polite">{sample.output}</pre>
           <div class="bar">
             <button type="button" class="run" data-run>
               실행
             </button>
             <a href={buildShareUrl(sample.code, PLAYGROUND_PATH)}>고쳐 보기</a>
           </div>
-          <span class="result-label">결과</span>
-          <pre data-output aria-live="polite">{sample.output}</pre>
         </div>
       </div>
     ))

@@ -44,18 +44,18 @@ export function TabBar() {
   };
 
   return (
-    <div className="flex items-center overflow-x-auto border-b bg-muted/30">
-      <div role="tablist" aria-label="코드 탭" className="flex shrink-0">
+    <div className="flex items-center overflow-x-auto px-3 pt-3">
+      <div role="tablist" aria-label="코드 탭" className="flex shrink-0 gap-1">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTabId;
           return (
             <div
               key={tab.id}
               role="presentation"
-              className={`group flex shrink-0 items-center border-r text-sm select-none ${
+              className={`group flex shrink-0 items-center rounded-full text-sm font-medium select-none ${
                 isActive
-                  ? "border-b-2 border-b-primary bg-background text-foreground"
-                  : "text-muted-foreground hover:bg-muted/50"
+                  ? "bg-secondary text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {editingId === tab.id ? (
@@ -78,7 +78,7 @@ export function TabBar() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  className="max-w-[140px] truncate px-3 py-1.5"
+                  className="max-w-[140px] truncate rounded-full px-4 py-1.5"
                   title={`두 번 누르거나 F2로 이름 바꾸기 · 다른 탭에서 가져오기 "${tabFileName(tab)}"`}
                   onClick={() => dispatch(switchTab(tab.id))}
                   onDoubleClick={() => startRename(tab.id, tab.name)}
@@ -108,7 +108,7 @@ export function TabBar() {
       </div>
       <button
         onClick={() => dispatch(addTab())}
-        className="flex items-center justify-center shrink-0 px-2 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+        className="flex items-center justify-center shrink-0 rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
         title="새 탭 추가"
         aria-label="새 탭 추가"
       >

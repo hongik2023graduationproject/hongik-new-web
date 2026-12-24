@@ -1,60 +1,67 @@
 /* 세 화면(소개·플레이그라운드·문서)이 함께 쓰는 색과 글꼴.
-   원고지의 붉은 칸(--grid)과 푸른 잉크(--ink)가 기준이다. 옅은 붉은색은 코드를 쓰는 원고지 칸에만, 진한 붉은색은 오류에만, 푸른색은 누르는 것과 키워드에만 쓴다. */
+   흰 바탕에 선명한 파랑(--ink) 하나를 쓴다. 파랑은 누르는 것과 키워드에, 붉은색(--danger)은 오류에만 쓴다.
+   data-theme은 화면 전체뿐 아니라 일부에도 붙일 수 있다. 소개 페이지의 편집기는 늘 어둡다. */
 :root {
-  --paper: #fbfcfe;
+  --paper: #ffffff;
   --paper-raised: #ffffff;
-  --paper-sunken: #f1f4fa;
-  --text: #161b2c;
-  --text-soft: #545d76;
-  --line: #dde2ee;
-  --grid: #eeb4b4;
-  --grid-strong: #c8434f;
-  --ink: #2347c5;
-  --ink-hover: #1a369c;
+  --paper-sunken: #f3f4f8;
+  --text: #0e1016;
+  --text-soft: #5a6072;
+  --line: #e4e6ee;
+  --ink: #2b44ff;
+  --ink-hover: #1a2fd6;
+  --ink-tint: #e9ecff;
   --on-ink: #ffffff;
-  --code-string: #a63a2b;
-  --code-number: #8a5a00;
-  --code-function: #0f6f73;
-  --code-comment: #5c657d;
+  --danger: #d42a4a;
+  --danger-tint: #ffeef1;
+  --code-string: #b8246a;
+  --code-number: #a34700;
+  --code-function: #0a717d;
+  --code-comment: #676e80;
 
-  --font-body: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-code: D2Coding, Consolas, 'Courier New', monospace;
+  --field: #2b44ff;
+
+  /* 'Hongik Sans'는 소개 페이지가 쓰는 글자만 담은 Wanted Sans다(scripts/subset-fonts.mjs). */
+  --font-body: 'Hongik Sans', 'Wanted Sans Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-code: 'JetBrains Mono Variable', 'Hongik Sans', 'Wanted Sans Variable', Consolas, 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #12151f;
-    --paper-raised: #191d2a;
-    --paper-sunken: #0d1018;
-    --text: #e6e9f4;
-    --text-soft: #a0a8c0;
-    --line: #2b3144;
-    --grid: #6a3640;
-    --grid-strong: #f08a90;
-    --ink: #9db2ff;
-    --ink-hover: #bccaff;
-    --on-ink: #12151f;
-    --code-string: #f2a48f;
-    --code-number: #e8c06a;
-    --code-function: #7fd0cf;
-    --code-comment: #9ba4bc;
+    --paper: #0b0c11;
+    --paper-raised: #14161d;
+    --paper-sunken: #1d2029;
+    --text: #f1f2f6;
+    --text-soft: #a4aaba;
+    --line: #282c38;
+    --ink: #96a7ff;
+    --ink-hover: #b8c4ff;
+    --ink-tint: #1f2650;
+    --on-ink: #0b0c11;
+    --danger: #ff8a9b;
+    --danger-tint: #34181f;
+    --code-string: #ff9cc4;
+    --code-number: #ffc37d;
+    --code-function: #72dcd4;
+    --code-comment: #8f96a8;
   }
 }
 
-:root[data-theme='dark'] {
-  --paper: #12151f;
-  --paper-raised: #191d2a;
-  --paper-sunken: #0d1018;
-  --text: #e6e9f4;
-  --text-soft: #a0a8c0;
-  --line: #2b3144;
-  --grid: #6a3640;
-  --grid-strong: #f08a90;
-  --ink: #9db2ff;
-  --ink-hover: #bccaff;
-  --on-ink: #12151f;
-  --code-string: #f2a48f;
-  --code-number: #e8c06a;
-  --code-function: #7fd0cf;
-  --code-comment: #9ba4bc;
+[data-theme='dark'] {
+  --paper: #0b0c11;
+  --paper-raised: #14161d;
+  --paper-sunken: #1d2029;
+  --text: #f1f2f6;
+  --text-soft: #a4aaba;
+  --line: #282c38;
+  --ink: #96a7ff;
+  --ink-hover: #b8c4ff;
+  --ink-tint: #1f2650;
+  --on-ink: #0b0c11;
+  --danger: #ff8a9b;
+  --danger-tint: #34181f;
+  --code-string: #ff9cc4;
+  --code-number: #ffc37d;
+  --code-function: #72dcd4;
+  --code-comment: #8f96a8;
 }

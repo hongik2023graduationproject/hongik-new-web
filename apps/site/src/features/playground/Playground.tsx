@@ -19,7 +19,7 @@ export function Playground() {
   }, [theme]);
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
+    <div className="flex h-dvh flex-col bg-secondary text-foreground">
       <Header />
       {isWide ? <SplitPanels /> : <TabbedPanels />}
     </div>
@@ -29,7 +29,7 @@ export function Playground() {
 function SplitPanels() {
   const { leftRatio, containerRef, startDrag, resetRatio, moveBy } = usePanelRatio();
   return (
-    <div ref={containerRef} className="flex flex-1 overflow-hidden">
+    <div ref={containerRef} className="flex flex-1 overflow-hidden px-3 pb-3">
       <div className="overflow-hidden" style={{ width: `${leftRatio}%` }}>
         <EditorPanel />
       </div>
@@ -51,9 +51,9 @@ function SplitPanels() {
           if (e.key === "ArrowLeft") moveBy(-5);
           if (e.key === "ArrowRight") moveBy(5);
         }}
-        className="group relative flex w-1 shrink-0 cursor-col-resize items-center justify-center bg-border transition-colors hover:bg-primary/30"
+        className="group relative flex w-3 shrink-0 cursor-col-resize items-center justify-center"
       >
-        <div className="absolute z-10 h-8 w-1 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-primary" />
+        <div className="absolute z-10 h-10 w-1 rounded-full bg-muted-foreground/30 transition-colors group-hover:bg-primary" />
       </div>
       <div className="flex-1 overflow-hidden">
         <ConsolePanel />
@@ -74,14 +74,14 @@ function TabbedPanels() {
 
   return (
     <Tabs value={panel} onValueChange={setPanel} className="flex flex-1 flex-col overflow-hidden">
-      <TabsList className="mx-4 mt-2 grid w-auto grid-cols-2">
+      <TabsList className="mx-3 grid w-auto grid-cols-2">
         <TabsTrigger value="editor">에디터</TabsTrigger>
         <TabsTrigger value="console">콘솔</TabsTrigger>
       </TabsList>
-      <TabsContent value="editor" className="flex-1 overflow-hidden">
+      <TabsContent value="editor" className="flex-1 overflow-hidden px-3 pb-3">
         <EditorPanel />
       </TabsContent>
-      <TabsContent value="console" className="flex-1 overflow-hidden">
+      <TabsContent value="console" className="flex-1 overflow-hidden px-3 pb-3">
         <ConsolePanel />
       </TabsContent>
     </Tabs>

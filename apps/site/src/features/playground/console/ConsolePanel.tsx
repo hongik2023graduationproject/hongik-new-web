@@ -12,7 +12,7 @@ export function ConsolePanel() {
   const lines = useMemo(() => selectLines(outputLines, view.filter, view.query), [outputLines, view.filter, view.query]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg bg-card">
       <ConsoleHeader />
       {outputLines.length > 0 && (
         <ConsoleToolbar view={view} onChange={setView} shownCount={lines.length} totalCount={outputLines.length} />

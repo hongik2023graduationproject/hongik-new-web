@@ -147,7 +147,7 @@ function themeOf(palette: CodePalette): editor.IStandaloneThemeData {
       "editor.foreground": palette.text,
       "editor.lineHighlightBackground": palette.sunken,
       "editor.lineHighlightBorder": "#00000000",
-      "editorCursor.foreground": palette.grid,
+      "editorCursor.foreground": palette.danger,
       "editor.selectionBackground": `${palette.ink}40`,
       "editorLineNumber.foreground": palette.comment,
       "editorLineNumber.activeForeground": palette.text,

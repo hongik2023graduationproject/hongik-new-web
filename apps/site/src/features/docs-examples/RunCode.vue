@@ -47,29 +47,27 @@ onMounted(() => {
 .run-code-actions {
   display: flex;
   justify-content: flex-end;
-  padding: 8px 12px;
+  padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  border-top: 1px solid var(--sl-color-hairline);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
 }
 
 .run-code-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 6px 16px;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  background-color: var(--sl-color-accent-low);
-  border-radius: 6px;
+  font-weight: 600;
+  color: var(--on-ink);
+  background-color: var(--ink);
+  border-radius: 999px;
   text-decoration: none;
   transition: background-color 0.2s, color 0.2s;
 }
 
 .run-code-button:hover {
-  background-color: var(--ink);
-  color: var(--on-ink);
+  background-color: var(--ink-hover);
 }
 </style>

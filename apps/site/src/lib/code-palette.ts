@@ -6,7 +6,7 @@ export interface CodePalette {
   text: string;
   soft: string;
   ink: string;
-  grid: string;
+  danger: string;
   string: string;
   number: string;
   function: string;
@@ -16,27 +16,27 @@ export interface CodePalette {
 export const lightPalette: CodePalette = {
   dark: false,
   paper: "#ffffff",
-  sunken: "#f1f4fa",
-  text: "#161b2c",
-  soft: "#545d76",
-  ink: "#2347c5",
-  grid: "#c8434f",
-  string: "#a63a2b",
-  number: "#8a5a00",
-  function: "#0f6f73",
-  comment: "#5c657d",
+  sunken: "#f3f4f8",
+  text: "#0e1016",
+  soft: "#5a6072",
+  ink: "#2b44ff",
+  danger: "#d42a4a",
+  string: "#b8246a",
+  number: "#a34700",
+  function: "#0a717d",
+  comment: "#676e80",
 };
 
 export const darkPalette: CodePalette = {
   dark: true,
-  paper: "#191d2a",
-  sunken: "#2b3144",
-  text: "#e6e9f4",
-  soft: "#a0a8c0",
-  ink: "#9db2ff",
-  grid: "#f08a90",
-  string: "#f2a48f",
-  number: "#e8c06a",
-  function: "#7fd0cf",
-  comment: "#9ba4bc",
+  paper: "#14161d",
+  sunken: "#1d2029",
+  text: "#f1f2f6",
+  soft: "#a4aaba",
+  ink: "#96a7ff",
+  danger: "#ff8a9b",
+  string: "#ff9cc4",
+  number: "#ffc37d",
+  function: "#72dcd4",
+  comment: "#8f96a8",
 };

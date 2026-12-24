@@ -11,9 +11,9 @@ export function ConsoleHeader() {
   const { copy, copied, download } = useOutputExport();
 
   return (
-    <div className="flex items-center justify-between border-b px-4 py-2">
+    <div className="flex items-center justify-between px-5 pt-3 pb-1">
       <div className="flex items-center gap-2">
-        <span className="text-sm font-medium">콘솔</span>
+        <span className="text-sm font-semibold">콘솔</span>
         {isRunning && (
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
