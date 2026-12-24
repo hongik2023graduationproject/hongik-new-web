@@ -70,6 +70,7 @@ async function runCode() {
         ref="textareaEl"
         :value="editableCode"
         @input="onInput($event)"
+        aria-label="코드 편집"
         spellcheck="false"
         autocomplete="off"
         autocorrect="off"
@@ -120,12 +121,14 @@ async function runCode() {
       </div>
     </div>
 
-    <div v-if="output" class="playground-output" :class="{ error: hasError }">
-      <div class="output-header">
-        <span class="output-label">{{ hasError ? '오류' : '출력' }}</span>
-        <button class="output-close" @click="output = ''" title="닫기">&times;</button>
+    <div aria-live="polite">
+      <div v-if="output" class="playground-output" :class="{ error: hasError }">
+        <div class="output-header">
+          <span class="output-label">{{ hasError ? '오류' : '출력' }}</span>
+          <button class="output-close" @click="output = ''" title="닫기" aria-label="닫기">&times;</button>
+        </div>
+        <pre class="output-content">{{ output }}</pre>
       </div>
-      <pre class="output-content">{{ output }}</pre>
     </div>
   </div>
 </template>

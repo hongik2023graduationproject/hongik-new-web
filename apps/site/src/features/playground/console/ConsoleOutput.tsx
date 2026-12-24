@@ -28,7 +28,7 @@ export function ConsoleOutput({ lines, query, showTimestamp }: ConsoleOutputProp
   }, [outputLines]);
 
   return (
-    <div ref={scrollRef} className="flex-1 overflow-auto px-5 py-3">
+    <div ref={scrollRef} role="log" aria-label="콘솔 출력" className="flex-1 overflow-auto px-5 py-3">
       <pre className="font-mono text-[15px] leading-relaxed whitespace-pre-wrap">
         {lines.map((line) => (
           <OutputRow key={line.number} line={line} query={query} showTimestamp={showTimestamp} />
@@ -49,7 +49,7 @@ export function ConsoleOutput({ lines, query, showTimestamp }: ConsoleOutputProp
 function OutputRow({ line, query, showTimestamp }: { line: ConsoleLine; query: string; showTimestamp: boolean }) {
   return (
     <span className={lineClassName(line.text)}>
-      <span className="inline-block w-8 text-right mr-3 text-muted-foreground select-none text-xs leading-5">
+      <span aria-hidden="true" className="inline-block w-8 text-right mr-3 text-muted-foreground select-none text-xs leading-5">
         {line.number}
       </span>
       {showTimestamp && (
