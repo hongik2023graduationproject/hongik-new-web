@@ -1,0 +1,157 @@
+import { test, expect, type Browser, type Page } from '@playwright/test';
+
+const MAC_USER_AGENT =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
+const editorInput = (page: Page) => page.locator('.monaco-editor .inputarea, .monaco-editor .native-edit-context').first();
+const suggestions = (page: Page) => page.locator('.suggest-widget.visible');
+const findBar = (page: Page) => page.locator('.find-widget.visible');
+const separator = (page: Page) => page.getByRole('separator', { name: '에디터와 콘솔 영역 크기 조절' });
+
+async function openWith(page: Page, code: string): Promise<void> {
+    await page.goto(`/playground/?code=${encodeURIComponent(code)}`);
+    await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });
+}
+
+async function focusEditor(page: Page): Promise<void> {
+    await page.locator('.monaco-editor .view-lines').first().click();
+    await expect(editorInput(page)).toBeFocused();
+    await page.keyboard.press('Control+Home');
+}
+
+async function codeLength(page: Page): Promise<string> {
+    return (await page.getByText(/^\d+자$/).textContent()) ?? '';
+}
+
+test.describe('playground 키보드', () => {
+    test('에디터에서 Esc 다음 Tab을 누르면 다음 자리로 나간다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Tab');
+        await expect(separator(page)).toBeFocused();
+        expect(await codeLength(page)).toBe('5자');
+        await expect(page.locator('.monaco-aria-container')).toHaveText('');
+    });
+
+    test('에디터에서 Esc 다음 Shift+Tab을 누르면 앞자리로 나가고, 돌아오면 Tab이 다시 들여쓴다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Shift+Tab');
+        await expect(page.getByRole('button', { name: '새 탭 추가' })).toBeFocused();
+
+        await page.keyboard.press('Tab');
+        await expect(editorInput(page)).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(editorInput(page)).toBeFocused();
+        await expect(page.getByText('9자', { exact: true })).toBeVisible();
+    });
+
+    test('Esc 뒤에 다른 키를 누르면 Tab이 들여쓴다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Tab');
+        await expect(editorInput(page)).toBeFocused();
+        await expect(page.getByText('9자', { exact: true })).toBeVisible();
+    });
+
+    test('글을 고른 채로도 Esc 다음 Tab으로 나가고 고른 글은 그대로 남는다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Control+a');
+        await expect(page.locator('.monaco-editor .selected-text')).not.toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.monaco-editor .selected-text')).toHaveCount(0);
+        await page.keyboard.press('Tab');
+        await expect(separator(page)).toBeFocused();
+        expect(await codeLength(page)).toBe('5자');
+    });
+
+    test('자동 완성이 열려 있으면 Esc는 자동 완성만 닫는다', async ({ page }) => {
+        await openWith(page, '\n');
+        await focusEditor(page);
+        await page.keyboard.press('Control+Space');
+        await expect(suggestions(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(suggestions(page)).toHaveCount(0);
+        await page.keyboard.press('Tab');
+        await expect(editorInput(page)).toBeFocused();
+        await expect(page.getByText('5자', { exact: true })).toBeVisible();
+
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Tab');
+        await expect(separator(page)).toBeFocused();
+    });
+
+    test('자동 완성으로 넣은 틀을 채우다가도 Esc 다음 Tab으로 나간다', async ({ page }) => {
+        await openWith(page, '\n');
+        await focusEditor(page);
+        await page.keyboard.insertText('만약');
+        await page.keyboard.press('Control+Space');
+        await suggestions(page).locator('.monaco-list-row').filter({ hasText: '만약-라면' }).click();
+        await expect(page.locator('.monaco-editor .snippet-placeholder').first()).toBeAttached();
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Tab');
+        await expect(separator(page)).toBeFocused();
+    });
+
+    test('찾기 창이 열려 있으면 Esc는 찾기 창만 닫는다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Control+f');
+        await expect(findBar(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(findBar(page)).toHaveCount(0);
+        await expect(editorInput(page)).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(editorInput(page)).toBeFocused();
+    });
+
+    test('Ctrl+M을 켜 두면 Esc 없이도 Tab으로 나간다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        await page.keyboard.press('Control+m');
+        await page.keyboard.press('Tab');
+        await expect(separator(page)).toBeFocused();
+    });
+
+    test('Ctrl+/로 줄을 주석으로 바꾸고 되돌린다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await focusEditor(page);
+        const code = page.locator('.monaco-editor .view-lines').first();
+        await page.keyboard.press('Control+/');
+        await expect(code).toHaveText('// 출력(1)');
+        await page.keyboard.press('Control+/');
+        await expect(code).toHaveText('출력(1)');
+    });
+
+    test('Mac에서도 도움말에 적힌 Ctrl+/와 Cmd+/가 모두 주석을 켜고 끈다', async ({ browser }) => {
+        const page = await openAsMac(browser);
+        await openWith(page, '출력(1)');
+        await page.locator('.monaco-editor .view-lines').first().click();
+        const code = page.locator('.monaco-editor .view-lines').first();
+        await page.keyboard.press('Control+/');
+        await expect(code).toHaveText('// 출력(1)');
+        await page.keyboard.press('Meta+/');
+        await expect(code).toHaveText('출력(1)');
+        await page.context().close();
+    });
+
+    test('에디터의 이름과 도움말에 나가는 키를 적는다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await expect(editorInput(page)).toHaveAccessibleName(/Esc.*Tab/);
+        await page.getByRole('button', { name: '단축키 도움말' }).click();
+        await expect(page.getByRole('dialog')).toContainText('에디터에서 나가기');
+        await expect(page.getByRole('dialog')).toContainText('Esc 다음 Tab');
+    });
+});
+
+async function openAsMac(browser: Browser): Promise<Page> {
+    const context = await browser.newContext({ userAgent: MAC_USER_AGENT });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }));
+    return context.newPage();
+}

@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { selectActiveCode } from "../store/selectors";
 import { setActiveCode } from "../store/tabs";
 import { HONGIK_LANGUAGE_ID } from "./hongik-language";
+import { leaveWithTabAfterEscape } from "./leave-with-tab";
 import { registerHongik } from "./register-language";
 import { TabBar } from "./TabBar";
 import { useErrorLine } from "./use-error-line";
@@ -18,6 +19,7 @@ const MonacoEditor = lazy(() =>
 );
 
 const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
+  ariaLabel: "코드 에디터. 나가려면 Esc를 누른 다음 Tab을 누르세요.",
   fontSize: 15,
   lineHeight: 1.7,
   fontFamily: "'JetBrains Mono Variable', 'Pretendard Variable', Consolas, monospace",
@@ -60,6 +62,7 @@ export function EditorPanel() {
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
       setCursor({ line: position.lineNumber, column: position.column }),
     );
+    leaveWithTabAfterEscape(mountedEditor, monaco);
     setEditorInstance(mountedEditor);
   };
 
