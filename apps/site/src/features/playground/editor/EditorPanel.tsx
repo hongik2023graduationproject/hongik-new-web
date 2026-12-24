@@ -20,7 +20,7 @@ const MonacoEditor = lazy(() =>
 const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   fontSize: 15,
   lineHeight: 1.7,
-  fontFamily: "'JetBrains Mono Variable', 'Wanted Sans Variable', Consolas, monospace",
+  fontFamily: "'JetBrains Mono Variable', 'Pretendard Variable', Consolas, monospace",
   fontLigatures: false,
   minimap: { enabled: false },
   scrollBeyondLastLine: false,
@@ -54,7 +54,7 @@ export function EditorPanel() {
     // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
     void Promise.all([
       document.fonts.load("15px 'JetBrains Mono Variable'", "a"),
-      document.fonts.load("15px 'Wanted Sans Variable'", "가"),
+      document.fonts.load("15px 'Pretendard Variable'", "가"),
     ]).then(() => monaco.editor.remeasureFonts());
 
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
@@ -64,7 +64,7 @@ export function EditorPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-lg bg-card" data-onboarding="editor">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border bg-card" data-onboarding="editor">
       <TabBar />
       <div className="flex-1 min-h-0">
         <Suspense fallback={<EditorLoading />}>

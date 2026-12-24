@@ -21,7 +21,7 @@ pnpm + Turborepo 모노레포입니다. 각 워크스페이스는 `package.json`
 
 ## 색과 글꼴
 
-세 화면이 `apps/site/src/styles/tokens.css`의 변수를 함께 씁니다. 파랑(`--ink`)은 누르는 것과 키워드에, 붉은색(`--danger`)은 오류에만 씁니다. 어두운 값은 `data-theme="dark"`를 붙인 요소에도 적용되며, 소개 페이지의 편집기와 설치 명령이 이 방법으로 늘 어둡습니다. 편집기(Monaco)와 문서 코드 블록은 CSS 변수를 읽지 못해 `src/lib/code-palette.ts`에 같은 값을 두고, 테스트가 둘을 대조합니다. 글꼴은 본문과 제목, 코드의 한글이 Wanted Sans, 코드의 영문과 숫자가 JetBrains Mono입니다. 소개 페이지는 `apps/site/scripts/subset-fonts.mjs`가 빌드할 때 쓰는 글자만 담아 만든 글꼴을 씁니다. 소개 페이지에 글을 쓰는 파일이 늘면 그 스크립트의 목록에도 더합니다.
+세 화면이 `apps/site/src/styles/tokens.css`의 변수를 함께 씁니다. tolelom.xyz와 같은 검정·크림·라임입니다. 라임(`--ink`)은 키워드와 누르는 것에, 붉은색(`--danger`)은 오류에만 씁니다. 밝은 화면에서는 라임 대신 짙은 올리브를 씁니다. 소개 페이지는 `<html data-theme="dark">`로 늘 어둡습니다. 편집기(Monaco)와 문서 코드 블록은 CSS 변수를 읽지 못해 `src/lib/code-palette.ts`에 같은 값을 두고, 테스트가 둘을 대조합니다. 글꼴은 본문과 제목, 코드의 한글이 Pretendard, 코드의 영문과 숫자가 JetBrains Mono입니다. 소개 페이지는 `apps/site/scripts/subset-fonts.mjs`가 빌드할 때 쓰는 글자만 담아 만든 글꼴을 씁니다. 소개 페이지에 글을 쓰는 파일이 늘면 그 스크립트의 목록에도 더합니다.
 
 ## 실행 구조
 

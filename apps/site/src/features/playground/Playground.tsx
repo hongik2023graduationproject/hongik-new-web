@@ -19,7 +19,7 @@ export function Playground() {
   }, [theme]);
 
   return (
-    <div className="flex h-dvh flex-col bg-secondary text-foreground">
+    <div className="flex h-dvh flex-col bg-background text-foreground">
       <Header />
       {isWide ? <SplitPanels /> : <TabbedPanels />}
     </div>

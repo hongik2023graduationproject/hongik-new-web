@@ -20,7 +20,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hongik2023graduationproject/hong-ik' }],
       // 글꼴은 자체 호스팅하고, 글자 묶음별로 필요할 때만 받는다.
       customCss: [
-        'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css',
+        'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css',
         '@fontsource-variable/jetbrains-mono',
         './src/styles/tokens.css',
         './src/styles/docs.css',
