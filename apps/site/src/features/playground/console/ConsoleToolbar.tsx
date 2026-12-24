@@ -35,16 +35,16 @@ export function ConsoleToolbar({ view, onChange, shownCount, totalCount }: Conso
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-b px-4 py-1.5">
-      <div className="flex items-center rounded-md border text-xs">
+    <div className="flex flex-wrap items-center gap-1.5 px-5 py-1.5">
+      <div className="flex items-center rounded-full bg-secondary p-0.5 text-xs font-medium">
         {FILTERS.map(({ mode, label }) => (
           <button
             key={mode}
             onClick={() => onChange({ ...view, filter: mode })}
-            className={`px-2 py-0.5 transition-colors first:rounded-l-md last:rounded-r-md ${
+            className={`rounded-full px-2.5 py-0.5 transition-colors ${
               view.filter === mode
                 ? "bg-primary text-primary-foreground"
-                : "hover:bg-muted"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {label}

@@ -28,8 +28,8 @@ export function ConsoleOutput({ lines, query, showTimestamp }: ConsoleOutputProp
   }, [outputLines]);
 
   return (
-    <div ref={scrollRef} className="flex-1 overflow-auto bg-muted/30 p-4">
-      <pre className="font-mono text-sm whitespace-pre-wrap">
+    <div ref={scrollRef} className="flex-1 overflow-auto px-5 py-3">
+      <pre className="font-mono text-[15px] leading-relaxed whitespace-pre-wrap">
         {lines.map((line) => (
           <OutputRow key={line.number} line={line} query={query} showTimestamp={showTimestamp} />
         ))}

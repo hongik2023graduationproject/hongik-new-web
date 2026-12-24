@@ -18,11 +18,10 @@ export default defineConfig({
       favicon: '/logo.svg',
       locales: { root: { label: '한국어', lang: 'ko' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hongik2023graduationproject/hong-ik' }],
-      // 글꼴은 자체 호스팅하고, 글자 묶음별로 필요할 때만 받는다. 코드 글꼴 묶음은 scripts/subset-fonts.mjs가 만든다.
+      // 글꼴은 자체 호스팅하고, 글자 묶음별로 필요할 때만 받는다.
       customCss: [
-        '@fontsource/ibm-plex-sans-kr/400.css',
-        '@fontsource/ibm-plex-sans-kr/600.css',
-        './src/styles/fonts/code.css',
+        'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css',
+        '@fontsource-variable/jetbrains-mono',
         './src/styles/tokens.css',
         './src/styles/docs.css',
       ],

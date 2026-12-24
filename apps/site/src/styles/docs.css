@@ -4,29 +4,27 @@
 :root {
   --sl-font: var(--font-body);
   --sl-font-mono: var(--font-code);
+  --sl-text-h1: 2.75rem;
+  --sl-color-text: var(--text);
   --sl-color-text-accent: var(--ink);
   --sl-color-bg: var(--paper);
   --sl-color-bg-nav: var(--paper);
   --sl-color-bg-sidebar: var(--paper);
+  --sl-color-bg-inline-code: var(--paper-sunken);
   --sl-color-hairline: var(--line);
   --sl-color-hairline-light: var(--line);
-  --sl-color-hairline-shade: var(--line);
-  --sl-color-accent: #3d5bd0;
-  --sl-color-accent-low: #1f2947;
-  --sl-color-accent-high: #c9d4ff;
-  --hik-code-bg: var(--paper-raised);
-}
-
-:root[data-theme='light'] {
-  --sl-color-accent: #2347c5;
-  --sl-color-accent-low: #dfe6fb;
-  --sl-color-accent-high: #1a2f7d;
+  --sl-color-hairline-shade: transparent;
+  --sl-color-accent: var(--ink);
+  --sl-color-accent-low: var(--ink-tint);
+  --sl-color-accent-high: var(--ink-hover);
+  --hik-code-bg: var(--paper-sunken);
 }
 
 .site-title {
   gap: 10px;
   color: var(--text);
-  font: 700 1.25rem/1 var(--font-body);
+  font: 800 1.25rem/1 var(--font-body);
+  letter-spacing: -0.02em;
 }
 
 .site-title img {
@@ -34,24 +32,79 @@
   height: 32px;
 }
 
+h1#_top {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
 .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .sl-markdown-content h2:not(:where(.not-content *)) {
-  font-size: var(--sl-text-2xl);
+  margin-top: 3.5rem;
+  font-size: 1.75rem;
 }
 
 .sl-markdown-content h3:not(:where(.not-content *)) {
+  margin-top: 2.25rem;
   font-size: var(--sl-text-xl);
 }
 
-/* 지금 보는 페이지 */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.sl-markdown-content code:not(:where(.not-content *, pre *)) {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+}
+
+.expressive-code .frame pre {
+  border: 0;
+  font-variant-ligatures: none;
+}
+
+/* 구획은 여백으로 나눈다 */
+.content-panel + .content-panel,
+.right-sidebar {
+  border: 0;
+}
+
+.content-panel + .content-panel {
+  padding-top: 0;
+}
+
+/* 옆 차례: 선 대신 알약으로 지금 보는 페이지를 가리킨다 */
+.sidebar-content a {
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+}
+
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:is(:hover, :focus) {
-  background: none;
-  box-shadow: inset 2px 0 0 var(--ink);
-  color: var(--text);
+  background: var(--ink-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-content li li {
+  border-inline-start: 0;
+}
+
+.pagination-links a {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--paper-sunken);
+  box-shadow: none;
+}
+
+.pagination-links a:hover {
+  background: var(--ink-tint);
 }
 
 /* 한글 줄바꿈: 어절 단위 */

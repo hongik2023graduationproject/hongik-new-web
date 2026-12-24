@@ -29,11 +29,11 @@ export function Header() {
   useKeyboardShortcuts({ run, format, toggleHelp });
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b px-2 sm:px-4 py-2">
+    <header className="flex items-center justify-between gap-2 px-3 py-3">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         <a href="/" className="flex shrink-0 items-center gap-2" title="홍익 소개로 가기">
           <img src="/logo.svg" alt="" width={28} height={28} />
-          <span className="hidden text-lg font-bold sm:inline">홍익</span>
+          <span className="hidden text-lg font-extrabold tracking-tight sm:inline">홍익</span>
         </a>
         <h1 className="sr-only">홍익 플레이그라운드</h1>
 
@@ -56,7 +56,7 @@ export function Header() {
           {shareToast && (
             <span
               role="status"
-              className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-foreground px-2 py-1 text-xs text-background shadow-sm z-50"
+              className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-3 py-1 text-xs text-background shadow-sm z-50"
             >
               {shareToast}
             </span>

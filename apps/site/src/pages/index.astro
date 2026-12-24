@@ -1,5 +1,6 @@
 ---
 // 소개 페이지(/). 프레임워크 없이 정적 HTML과 CSS로 그리고, 실행 상자(SampleRunner)만 작은 스크립트를 쓴다.
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/fonts/landing.css';
 import '../styles/tokens.css';
 import '../styles/intro.css';
@@ -15,15 +16,18 @@ const description =
 const site = 'https://hongik.tolelom.xyz';
 const repository = 'https://github.com/hongik2023graduationproject/hong-ik';
 
+/** 대괄호로 묶은 낱말이 문장의 뼈대다. 화면에는 색 조각으로 나온다. */
 const phrases = [
-  { hik: '만약 나이 >= 19 그리고 회원 라면:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
-  { hik: '반복 남은횟수 > 0 동안:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/while/' },
-  { hik: '반복 정수 i = 0 부터 10 까지:', python: 'for i in range(0, 10):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
-  { hik: '각각 문자 이름 명단 에서:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
-  { hik: '함수 제곱(정수 x) -> 정수:', python: 'def square(x: int) -> int:', topic: '함수', link: '/docs/language-reference/functions/' },
-  { hik: '클래스 고양이 < 동물:', python: 'class Cat(Animal):', topic: '클래스와 상속', link: '/docs/language-reference/classes/' },
-  { hik: '시도: … 실패 오류:', python: 'try: … except Exception as e:', topic: '예외 처리', link: '/docs/language-reference/exception-handling/' },
+  { hik: '[만약] 나이 >= 19 [그리고] 회원 [라면]:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
+  { hik: '[반복] 남은횟수 > 0 [동안]:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/while/' },
+  { hik: '[반복] 정수 i = 0 [부터] 10 [까지]:', python: 'for i in range(0, 10):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
+  { hik: '[각각] 문자 이름 명단 [에서]:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
+  { hik: '[함수] 제곱(정수 x) -> 정수:', python: 'def square(x: int) -> int:', topic: '함수', link: '/docs/language-reference/functions/' },
+  { hik: '[클래스] 고양이 < 동물:', python: 'class Cat(Animal):', topic: '클래스와 상속', link: '/docs/language-reference/classes/' },
+  { hik: '[시도]: … [실패] 오류:', python: 'try: … except Exception as e:', topic: '예외 처리', link: '/docs/language-reference/exception-handling/' },
 ];
+
+const piecesOf = (phrase: string) => phrase.split(/[[\]]/).map((text, index) => ({ text, isFrame: index % 2 === 1 }));
 
 const mistakes = [
   { code: '출럭("안녕")', message: "'출럭'을 찾을 수 없습니다. '출력'을 쓰려던 건가요?" },
@@ -41,8 +45,8 @@ const mistakes = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="canonical" href={`${site}/`} />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfcfe" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151f" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2b44ff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b44ff" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content={title} />
@@ -59,51 +63,61 @@ const mistakes = [
     <!-- ===== /LEGACY SHARE-LINK FORWARDING ===== -->
   </head>
   <body>
-    <header class="nav">
-      <a class="brand" href="/"><img src="/logo.svg" alt="" width="32" height="32" />홍익</a>
-      <nav aria-label="주 메뉴">
-        <a href="/playground/">플레이그라운드</a>
-        <a href="/docs/tutorials/basics-variables/">튜토리얼</a>
-        <a href="/docs/">문서</a>
-        <a href={repository} rel="noopener">GitHub</a>
-      </nav>
-    </header>
+    <div class="field">
+      <header class="nav wrap">
+        <a class="brand" href="/">
+          <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="#fff" />
+            <g fill="none" stroke="#2b44ff" stroke-width="7" stroke-linecap="round">
+              <path d="M26 13.5h12M15.5 25h33" />
+              <circle cx="32" cy="42" r="9" />
+            </g>
+          </svg>
+          홍익
+        </a>
+        <nav aria-label="주 메뉴">
+          <a href="/playground/">플레이그라운드</a>
+          <a href="/docs/tutorials/basics-variables/">튜토리얼</a>
+          <a href="/docs/">문서</a>
+          <a href={repository} rel="noopener">GitHub</a>
+        </nav>
+      </header>
 
-    <main>
-      <section class="hero">
-        <h1>한글로 쓰는 <span>프로그래밍 언어</span></h1>
-        <div class="intro">
-          <p class="lead">
-            홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로 실행해
-            볼 수 있습니다.
-          </p>
-          <div class="actions">
-            <a class="button primary" href="/playground/">플레이그라운드 열기</a>
-            <a class="button" href="/docs/tutorials/basics-variables/">처음부터 배우기</a>
+      <div class="hero wrap">
+        <div class="headline">
+          <h1>한글로 쓰는 <span>프로그래밍 언어</span></h1>
+          <div>
+            <p class="lead">
+              홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로
+              실행해 볼 수 있습니다.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="/playground/">플레이그라운드 열기</a>
+              <a class="button" href="/docs/tutorials/basics-variables/">처음부터 배우기</a>
+            </div>
           </div>
         </div>
         <SampleRunner />
-      </section>
+      </div>
+    </div>
 
+    <main class="wrap">
       <section class="phrases">
         <h2>소리 내어 읽으면 뜻이 통하는 코드</h2>
         <p class="section-lead">조건은 “만약 … 라면”, 반복은 “… 부터 … 까지”로 씁니다. 같은 뜻의 파이썬과 나란히 두었습니다.</p>
-        <table>
-          <thead>
-            <tr><th scope="col">홍익</th><th scope="col">파이썬</th><th scope="col">문서</th></tr>
-          </thead>
-          <tbody>
-            {
-              phrases.map((phrase) => (
-                <tr>
-                  <td class="hik"><Code code={phrase.hik} lang={language} theme="css-variables" inline /></td>
-                  <td class="python"><code>{phrase.python}</code></td>
-                  <td class="topic"><a href={phrase.link}>{phrase.topic}</a></td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
+        <ul>
+          {
+            phrases.map((phrase) => (
+              <li>
+                <a href={phrase.link}>
+                  <span class="hik">{piecesOf(phrase.hik).map(({ text, isFrame }) => (isFrame ? <b>{text}</b> : text))}</span>
+                  <code class="python">{phrase.python}</code>
+                  <span class="topic">{phrase.topic}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </section>
 
       <section class="mistakes">
@@ -127,17 +141,19 @@ const mistakes = [
       </section>
 
       <section class="start">
-        <h2>내 컴퓨터에서 쓰기</h2>
-        <p class="section-lead">C++26 컴파일러와 CMake 3.28 이상이 있으면 빌드할 수 있습니다. 파일 실행, REPL, VSCode 확장이 함께 들어 있습니다.</p>
-        <pre class="commands"><code>git clone {repository}.git
+        <div>
+          <h2>내 컴퓨터에서 쓰기</h2>
+          <p class="section-lead">C++26 컴파일러와 CMake 3.28 이상이 있으면 빌드할 수 있습니다. 파일 실행, REPL, VSCode 확장이 함께 들어 있습니다.</p>
+          <p><a href="/docs/getting-started/installation/">설치와 빌드 안내</a></p>
+        </div>
+        <pre class="commands" data-theme="dark"><code>git clone {repository}.git
 cd hong-ik
 cmake -B build && cmake --build build
 ./build/HongIk 인사.hik</code></pre>
-        <p><a href="/docs/getting-started/installation/">설치와 빌드 안내</a></p>
       </section>
     </main>
 
-    <footer class="footer">
+    <footer class="footer wrap">
       <p>홍익은 MIT 라이선스로 공개된 오픈소스입니다. © 2024–2026 hong-ik Contributors</p>
     </footer>
   </body>

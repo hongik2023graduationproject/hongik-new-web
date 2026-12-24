@@ -20,7 +20,8 @@ const MonacoEditor = lazy(() =>
 const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   fontSize: 15,
   lineHeight: 1.7,
-  fontFamily: "D2Coding, Consolas, monospace",
+  fontFamily: "'JetBrains Mono Variable', 'Wanted Sans Variable', Consolas, monospace",
+  fontLigatures: false,
   minimap: { enabled: false },
   scrollBeyondLastLine: false,
   padding: { top: 16 },
@@ -51,7 +52,10 @@ export function EditorPanel() {
     registerHongik(monaco);
     monaco.editor.setTheme(theme);
     // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
-    void document.fonts.load("15px D2Coding", "가a").then(() => monaco.editor.remeasureFonts());
+    void Promise.all([
+      document.fonts.load("15px 'JetBrains Mono Variable'", "a"),
+      document.fonts.load("15px 'Wanted Sans Variable'", "가"),
+    ]).then(() => monaco.editor.remeasureFonts());
 
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
       setCursor({ line: position.lineNumber, column: position.column }),
@@ -60,7 +64,7 @@ export function EditorPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col" data-onboarding="editor">
+    <div className="flex h-full flex-col overflow-hidden rounded-lg bg-card" data-onboarding="editor">
       <TabBar />
       <div className="flex-1 min-h-0">
         <Suspense fallback={<EditorLoading />}>
@@ -77,7 +81,7 @@ export function EditorPanel() {
           />
         </Suspense>
       </div>
-      <div className="flex items-center justify-between border-t bg-muted/30 px-4 py-1 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between px-5 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
           <span>줄 {cursor.line}, 열 {cursor.column}</span>
         </div>
@@ -92,7 +96,7 @@ export function EditorPanel() {
 
 function EditorLoading() {
   return (
-    <div className="flex h-full items-center justify-center bg-muted/50">
+    <div className="flex h-full items-center justify-center bg-card">
       <p className="text-muted-foreground">에디터 로딩 중...</p>
     </div>
   );

@@ -148,8 +148,8 @@ async function runCode() {
 
 .code-editor {
   background-color: var(--hik-code-bg);
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
 }
 
 .code-editor textarea {
@@ -164,8 +164,8 @@ async function runCode() {
   background: transparent;
   color: var(--sl-color-white);
   font-family: var(--sl-font-mono);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.75;
   tab-size: 2;
   white-space: pre;
   overflow-x: auto;
@@ -176,11 +176,10 @@ async function runCode() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
+  padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-top: 1px solid var(--sl-color-hairline);
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
 }
 
 .inline-playground:has(.playground-output) .playground-actions {
@@ -198,11 +197,11 @@ async function runCode() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 12px;
+  padding: 6px 16px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   border: none;
-  border-radius: 6px;
+  border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
   font-family: inherit;
@@ -227,12 +226,11 @@ async function runCode() {
 }
 
 .run-btn {
-  color: var(--ink);
-  background-color: var(--sl-color-accent-low);
+  color: var(--on-ink);
+  background-color: var(--ink);
 }
 .run-btn:hover:not(:disabled) {
-  background-color: var(--ink);
-  color: var(--on-ink);
+  background-color: var(--ink-hover);
 }
 .run-btn:disabled {
   opacity: 0.7;
@@ -255,28 +253,26 @@ async function runCode() {
 
 .playground-output {
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
 }
 
 .output-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 12px;
-  border-top: 1px dashed var(--sl-color-hairline);
+  padding: 10px 14px 0 24px;
+  border-top: 1px solid var(--line);
 }
 
 .output-label {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--sl-color-accent);
+  color: var(--text-soft);
 }
 
 .playground-output.error .output-label {
-  color: var(--sl-color-red, #e53e3e);
+  color: var(--danger);
 }
 
 .output-close {
@@ -296,7 +292,7 @@ async function runCode() {
   margin: 0;
   padding: 12px 24px 16px;
   font-family: var(--sl-font-mono);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--sl-color-white);
   white-space: pre-wrap;
@@ -305,7 +301,7 @@ async function runCode() {
 }
 
 .playground-output.error .output-content {
-  color: var(--sl-color-red, #e53e3e);
+  color: var(--danger);
 }
 
 @media (max-width: 640px) {
