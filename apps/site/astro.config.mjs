@@ -72,6 +72,7 @@ export default defineConfig({
               items: [
                 { label: '함수 선언 & 호출', slug: 'docs/language-reference/functions' },
                 { label: '매개변수 & 반환값', slug: 'docs/language-reference/parameters' },
+                { label: '조사로 부르기', slug: 'docs/language-reference/particles' },
                 { label: '고차 함수', slug: 'docs/language-reference/higher-order-functions' },
               ],
             },

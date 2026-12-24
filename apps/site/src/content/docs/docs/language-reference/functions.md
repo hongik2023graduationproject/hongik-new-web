@@ -24,6 +24,8 @@ title: "함수 선언 & 호출"
 
 <a href="/playground/?code=%ED%95%A8%EC%88%98%20%EB%8D%94%ED%95%98%EA%B8%B0(%EC%A0%95%EC%88%98%20a%2C%20%EC%A0%95%EC%88%98%20b)%20-%3E%20%EC%A0%95%EC%88%98%3A%0A%20%20%20%20%EB%A6%AC%ED%84%B4%20a%20%2B%20b%0A%0A%EC%A0%95%EC%88%98%20%EA%B2%B0%EA%B3%BC%20%3D%20%EB%8D%94%ED%95%98%EA%B8%B0(3%2C%207)%0A%EC%B6%9C%EB%A0%A5(%EA%B2%B0%EA%B3%BC)" target="_blank">플레이그라운드에서 실행 →</a>
 
+`이름을 출력`, `명단에 "영희"를 추가`처럼 [조사로 부를](/docs/language-reference/particles/) 수도 있습니다.
+
 ## 반환값이 없는 함수
 
 반환 타입 없이 선언할 수 있습니다:
