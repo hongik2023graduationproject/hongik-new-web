@@ -141,6 +141,18 @@ test.describe('playground 키보드', () => {
         await page.context().close();
     });
 
+    test('튜토리얼이 떠 있으면 에디터에 초점이 있어도 Esc가 튜토리얼을 닫는다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        await page.getByRole('button', { name: '단축키 도움말' }).click();
+        await page.getByRole('button', { name: '튜토리얼 다시 보기' }).click();
+        const tutorial = page.getByRole('dialog', { name: '온보딩 튜토리얼' });
+        await expect(tutorial).toBeVisible();
+        await expect(page.getByRole('dialog', { name: '키보드 단축키' })).toHaveCount(0);
+        await editorInput(page).focus();
+        await page.keyboard.press('Escape');
+        await expect(tutorial).toHaveCount(0);
+    });
+
     test('에디터의 이름과 도움말에 나가는 키를 적는다', async ({ page }) => {
         await openWith(page, '출력(1)');
         await expect(editorInput(page)).toHaveAccessibleName(/Esc.*Tab/);
