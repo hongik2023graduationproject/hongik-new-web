@@ -333,8 +333,8 @@ test.describe('플레이그라운드에서 열기 링크', () => {
         await expect(box.getByRole('link', { name: LINK })).toHaveCount(0);
 
         const frames = page.locator('.expressive-code').filter({ visible: true });
-        await expect(frames).toHaveCount(8);
-        await expect(page.getByRole('link', { name: LINK })).toHaveCount(7);
+        await expect(frames).toHaveCount(10);
+        await expect(page.getByRole('link', { name: LINK })).toHaveCount(9);
     });
 
     test('실행해보기 링크가 있는 예제에는 겹치지 않는다', async ({ page }) => {
