@@ -65,7 +65,7 @@ cmake-build-debug/HongIkTests --gtest_filter="LexerTest.*"
 ./cmake-build-debug/HongIk filename.hik
 ```
 
-기본 실행 엔진은 바이트코드 VM입니다.
+기본 실행 엔진은 바이트코드 VM입니다. 파일은 한 번에 하나만 실행합니다.
 
 ### REPL 모드
 
@@ -89,14 +89,31 @@ cmake-build-debug/HongIkTests --gtest_filter="LexerTest.*"
 |------|------|
 | (없음) | 바이트코드 VM으로 실행 (기본) |
 | `--eval` | 트리워킹 인터프리터로 실행. |
+| `--vm` | 바이트코드 VM으로 실행. 기본이므로 적지 않아도 됨 |
 | `--type-check=off\|warn\|strict` | 실행 전 정적 타입 검사. 기본 `warn`은 `type-warning[...]`을 출력하고 그대로 실행, `strict`는 `type-error[...]`를 출력하고 실행하지 않음, `off`는 검사 생략 |
+| `--help` | 사용법과 옵션 보기 |
 
 ```bash
 ./cmake-build-debug/HongIk --eval filename.hik
 ./cmake-build-debug/HongIk --type-check=strict filename.hik
 ```
 
-예전 문서에 나오던 `--vm` 플래그는 호환을 위해 받아들이지만 아무 효과가 없습니다(이미 VM이 기본입니다). 두 실행 엔진의 차이는 [바이트코드 VM](/docs/language-reference/vm/)을 참고하세요.
+옵션을 잘못 적으면 실행하지 않습니다. `--evl`은 `알 수 없는 옵션: --evl (쓸 수 있는 옵션은 --help로 봅니다)`로 알립니다. 두 실행 엔진의 차이는 [바이트코드 VM](/docs/language-reference/vm/)을 참고하세요.
+
+### 종료 코드
+
+파일을 끝까지 실행하면 종료 코드가 0이고, 다음 경우에는 1입니다:
+
+- 문법 오류나 실행 오류로 멈춤
+- 파일을 열 수 없음
+- 파일을 둘 이상 적거나 모르는 옵션을 적음
+- `--type-check=strict`에서 타입 오류를 찾음
+
+셸 스크립트와 CI에서 실패를 알 수 있습니다:
+
+```bash
+./cmake-build-debug/HongIk filename.hik && echo "성공"
+```
 
 ## 플랫폼별 가이드
 

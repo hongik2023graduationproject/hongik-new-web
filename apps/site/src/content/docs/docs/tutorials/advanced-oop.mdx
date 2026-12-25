@@ -15,12 +15,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 클래스 학생:
     문자 이름
     정수 나이
-    배열 성적
+    배열 성적 = []
 
     생성(문자 이름, 정수 나이):
         자기.이름 = 이름
         자기.나이 = 나이
-        자기.성적 = []
 
     함수 성적추가(정수 점수):
         추가(자기.성적, 점수)
@@ -44,6 +43,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 ```
 
 </InlinePlayground>
+
+이름과 나이는 학생마다 다르므로 `생성`에서 받습니다. 성적은 누구나 빈 배열로 시작하므로 필드에 `= []`로 처음 값을 적습니다. 배열은 학생마다 따로 만들어집니다.
 
 `평균`은 `-> 실수`로 선언했으므로 정수인 `총점`을 `실수변환()`으로 바꾼 뒤 나눕니다. 정수끼리 나누면 결과가 정수가 되어 `함수 반환 타입과 실제 반환의 타입이 일치하지 않습니다. (실수 필요, 정수 반환)` 오류가 납니다.
 
@@ -79,6 +80,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 출력(나비.소개())    // 나비 (러시안블루)
 출력(나비.소리())    // 야옹~
 ```
+
+객체가 어느 클래스인지 알아볼 때는 [`비교`와 `경우`](/docs/language-reference/match/#클래스-매칭)를 씁니다.
 
 ## 실전 예제: 은행 계좌
 

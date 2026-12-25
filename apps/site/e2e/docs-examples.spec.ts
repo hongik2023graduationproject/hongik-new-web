@@ -118,6 +118,15 @@ test.describe('직접 낸 오류', () => {
     });
 });
 
+test.describe('클래스와 상속 튜토리얼', () => {
+    test('생성자가 담지 않은 성적이 기본값인 빈 배열에서 시작한다', async ({ page }) => {
+        await page.goto('/docs/tutorials/advanced-oop/');
+        const result = await runAndReadOutput(example(page, 0));
+        expect(result.label).toBe('출력');
+        expect(result.text.trim()).toBe('홍길동 (20세)\n85.0');
+    });
+});
+
 test.describe('조사로 부르기 튜토리얼', () => {
     test('변수와 타입 다음에 읽고, 연산자로 이어진다', async ({ page }) => {
         await page.goto('/docs/tutorials/basics-variables/');
