@@ -48,6 +48,9 @@ const image = new URL('/og-image.png', Astro.site).href;
     <PlaygroundApp client:only="react">
       <LoadingHeader slot="fallback" />
     </PlaygroundApp>
-    <noscript>플레이그라운드는 브라우저에서 JavaScript와 WebAssembly로 실행됩니다. JavaScript를 켜 주세요.</noscript>
+    <noscript>
+      <style is:inline>[data-loading] { display: none; }</style>
+      <p class="px-3 text-sm break-keep">플레이그라운드는 브라우저에서 JavaScript와 WebAssembly로 실행됩니다. JavaScript를 켜 주세요.</p>
+    </noscript>
   </body>
 </html>

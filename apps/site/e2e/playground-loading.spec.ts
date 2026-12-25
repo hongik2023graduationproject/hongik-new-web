@@ -9,6 +9,8 @@ test.describe('playground 첫 로딩', () => {
         await expect(header.getByTitle('홍익 소개로 가기')).toBeVisible();
         await expect(header.getByRole('link', { name: '문서' })).toBeVisible();
         await expect(page.locator('body')).not.toContainText('명단');
+        await expect(page.locator('noscript p')).toBeVisible();
+        await expect(page.getByText('불러오는 중...')).toBeHidden();
         await page.close();
     });
 

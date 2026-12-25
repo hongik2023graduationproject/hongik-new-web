@@ -26,7 +26,7 @@ export function HeaderFrame({ start, children }: HeaderFrameProps) {
 export function LoadingHeader() {
   return (
     <div className="contents [font-family:system-ui,sans-serif]">
-      <HeaderFrame start={<span className="text-sm text-muted-foreground">불러오는 중...</span>}>
+      <HeaderFrame start={<span data-loading className="text-sm text-muted-foreground">불러오는 중...</span>}>
         <DocsLink />
       </HeaderFrame>
     </div>
