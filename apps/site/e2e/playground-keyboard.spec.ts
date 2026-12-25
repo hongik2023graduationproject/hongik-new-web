@@ -153,6 +153,43 @@ test.describe('playground 키보드', () => {
         await expect(tutorial).toHaveCount(0);
     });
 
+    test('다시 연 튜토리얼에서 Enter는 다음 단계로만 넘기고, 고른 버튼이 있으면 그 버튼을 누른다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        const tutorial = page.getByRole('dialog', { name: '온보딩 튜토리얼' });
+        const help = page.getByRole('dialog', { name: '키보드 단축키' });
+        const replay = async () => {
+            await page.getByRole('button', { name: '단축키 도움말' }).click();
+            await page.getByRole('button', { name: '튜토리얼 다시 보기' }).click();
+            await expect(tutorial).toContainText('1 / 5');
+            await expect(help).toHaveCount(0);
+        };
+
+        await replay();
+        for (const step of [2, 3, 4, 5]) {
+            await page.keyboard.press('Enter');
+            await expect(tutorial).toContainText(`${step} / 5`);
+            await expect(help).toHaveCount(0);
+        }
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toHaveCount(0);
+        await expect(help).toHaveCount(0);
+
+        await replay();
+        await editorInput(page).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('2 / 5');
+        expect(await codeLength(page)).toBe('5자');
+        await tutorial.getByRole('button', { name: '다음' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('3 / 5');
+        await tutorial.getByRole('button', { name: '이전' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('2 / 5');
+        await tutorial.getByRole('button', { name: '건너뛰기' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toHaveCount(0);
+    });
+
     test('에디터의 이름과 도움말에 나가는 키를 적는다', async ({ page }) => {
         await openWith(page, '출력(1)');
         await expect(editorInput(page)).toHaveAccessibleName(/Esc.*Tab/);
@@ -300,5 +337,53 @@ test.describe('playground 자동 완성', () => {
 
         await page.getByRole('button', { name: '단축키 도움말' }).click();
         await expect(page.getByRole('dialog')).toContainText('자동 완성 고르기');
+    });
+
+    test('완성으로 넣은 자리에 따옴표와 괄호를 치면 닫는 짝이 남지 않는다', async ({ page }) => {
+        for (const [value, call] of [
+            ['"안녕"', '출력("안녕")'],
+            ['"안녕!")', '출력("안녕!")'],
+            ['"{이름}")', '출력("{이름}")'],
+            ['[1, 2])', '출력([1, 2])'],
+        ] as const) {
+            await openEmpty(page);
+            await type(page, '출');
+            await expect(suggestions(page).locator('.monaco-list-row.focused')).toContainText('출력');
+            await page.keyboard.press('Tab');
+            await expect(page.locator('.monaco-editor .selected-text')).not.toHaveCount(0);
+            await type(page, value);
+            await expect.poll(() => shownLines(page)).toEqual([call]);
+        }
+    });
+});
+
+test.describe('playground 문자열 속의 괄호와 따옴표', () => {
+    for (const line of [
+        '문자 설정 = "\\{\\"포트\\": 3000\\}"',
+        '출력("{{ \\"키\\": 1 }}")',
+        '"중괄호 \\{ 하나"를 출력',
+        '"{이름}님"을 출력',
+        '출력("속상해요 :(")',
+        '출력("{학생["이름"]}: [{점수[0]}]")',
+    ]) {
+        test(`${line} 뒤에 짝이 남지 않는다`, async ({ page }) => {
+            await openEmpty(page);
+            await type(page, line);
+            await expect.poll(() => shownLines(page)).toEqual([line]);
+        });
+    }
+
+    test('여러 줄 문자열을 닫으면 닫는 따옴표가 하나만 남는다', async ({ page }) => {
+        for (const quote of ['"', "'"]) {
+            await openEmpty(page);
+            await type(page, `문자 글 = ${quote}가`);
+            await page.keyboard.press('Enter');
+            await type(page, `{이름}(나!${quote}`);
+            await page.keyboard.press('Enter');
+            await type(page, `출력(${quote}끝!${quote})`);
+            await expect
+                .poll(() => shownLines(page))
+                .toEqual([`문자 글 = ${quote}가`, `{이름}(나!${quote}`, `출력(${quote}끝!${quote})`]);
+        }
     });
 });

@@ -11,7 +11,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 오류가 날 수 있는 코드를 `시도` 아래에 적습니다. 오류가 나면 `실패` 아래로 넘어갑니다. 이때 `실패` 뒤에 적은 `오류`에 오류 문장이 담깁니다:
 
-<InlinePlayground client:visible>
+<InlinePlayground client:load>
 
 ```hik
 시도:
@@ -26,7 +26,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ### 0으로 나누기
 
-<InlinePlayground client:visible>
+<InlinePlayground client:load>
 
 ```hik
 함수 안전나눗셈(정수 a, 정수 b) -> 정수:
@@ -91,7 +91,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 `오류내기`로 잘못된 값을 거절합니다. 아래 계좌는 0원 이하의 입금을 받지 않습니다:
 
-<InlinePlayground client:visible>
+<InlinePlayground client:load>
 
 ```hik
 클래스 계좌:

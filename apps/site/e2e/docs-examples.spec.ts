@@ -9,7 +9,6 @@ function example(page: Page, index: number): Locator {
 }
 
 async function hydrated(box: Locator): Promise<Locator> {
-    // client:visible 섬은 화면에 들어온 뒤 hydrate된다. 그 전의 클릭은 아무 일도 하지 않는다.
     await box.scrollIntoViewIfNeeded();
     await expect(box.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr', { timeout: 15_000 });
     return box;
@@ -101,6 +100,56 @@ test.describe('문서 실행 예제', () => {
     });
 });
 
+test.describe('문서 실행 예제의 준비', () => {
+    async function holdScript(page: Page): Promise<() => void> {
+        let release = () => {};
+        const released = new Promise<void>((resolve) => (release = resolve));
+        await page.route('**/_astro/InlinePlayground*.js', async (route) => {
+            await released;
+            await route.continue();
+        });
+        return release;
+    }
+
+    test('준비되기 전에 누른 실행은 준비 중이라고 알리고, 준비되면 돈다', async ({ page }) => {
+        const release = await holdScript(page);
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 0);
+        const run = box.locator('.run-btn');
+        await run.click();
+        await run.click();
+        await expect(run).toHaveAccessibleName('실행 준비 중...');
+        release();
+        await expect(box.locator('.output-label')).toHaveText('출력', { timeout: 15_000 });
+        await expect(run).toHaveAccessibleName('실행');
+    });
+
+    test('준비되기 전에 누른 편집은 준비되면 편집 칸을 연다', async ({ page }) => {
+        const release = await holdScript(page);
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 0);
+        await box.locator('.edit-btn').click();
+        await expect(box.locator('.edit-btn')).toHaveAccessibleName('편집 준비 중...');
+        await expect(example(page, 1).locator('.edit-btn')).toHaveAccessibleName('편집');
+        release();
+        await expect(box.locator('textarea')).toBeFocused();
+        await expect(example(page, 1).locator('textarea')).toHaveCount(0);
+    });
+
+    test('화면 밖의 상자도 미리 준비하고, 인터프리터는 실행할 때 받는다', async ({ page }) => {
+        const requested: string[] = [];
+        page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 1);
+        await expect(box.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr');
+        await expect(box).not.toBeInViewport();
+        await page.waitForLoadState('networkidle');
+        expect(requested.filter((path) => path.startsWith('/hongik-w'))).toEqual([]);
+        await runAndReadOutput(box);
+        expect(requested).toContain('/hongik-wasm.js');
+    });
+});
+
 test.describe('문서 실행 예제의 키', () => {
     async function openEmpty(page: Page): Promise<{ box: Locator; code: Locator }> {
         await page.goto('/docs/tutorials/basics-conditionals/');
@@ -166,6 +215,91 @@ test.describe('문서 실행 예제의 키', () => {
         await expect(code).toHaveValue('        출력(12)');
         await page.keyboard.press('ControlOrMeta+Z');
         await expect(code).toHaveValue('    출력(12)');
+    });
+
+    test('아니면과 실패는 콜론을 치면 짝이 되는 줄에 맞추고, 되돌리기로 푼다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '만약 참 라면:\n출력(1)\n아니면:');
+        await expect(code).toHaveValue('만약 참 라면:\n    출력(1)\n아니면:');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('만약 참 라면:\n    출력(1)\n    아니면:');
+
+        await page.keyboard.press('ControlOrMeta+A');
+        await type(page, '시도:\n만약 참 라면:\n출력(1)\n아니면:\n출력(2)\n실패 이유:\n이유를 출력');
+        await expect(code).toHaveValue(
+            '시도:\n    만약 참 라면:\n        출력(1)\n    아니면:\n        출력(2)\n실패 이유:\n    이유를 출력',
+        );
+    });
+
+    test('줄 앞의 빈칸에서 Backspace를 누르면 한 단계를 지우고, 되돌리면 살아난다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '반복 정수 i = 0 부터 2 까지:');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(i)');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Backspace');
+        await type(page, '출력(9)');
+        await expect(code).toHaveValue('반복 정수 i = 0 부터 2 까지:\n    출력(i)\n출력(9)');
+
+        for (const _ of '출력(9)') await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Tab');
+        await type(page, '  ');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue(/\n {4}출력\(9\)$/);
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue(/\n {6}출력\(9\)$/);
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue(/\n {4}출력\(9\)$/);
+    });
+
+    test('글자 뒤나 고른 글에서는 Backspace가 하나만 지운다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '     가  ');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue('     가 ');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue('     ');
+    });
+
+    test('Shift+Tab은 한 단계를 내어 쓰고, 커서와 고른 줄을 지킨다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '만약 참 라면:');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(1)');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('만약 참 라면:\n출력(1)');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toBeFocused();
+        await type(page, ' ');
+        await expect(code).toHaveValue('만약 참 라면:\n출력(1) ');
+
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('    만약 참 라면:\n    출력(1) ');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('        만약 참 라면:\n        출력(1) ');
+    });
+
+    test('빈 줄에서 Shift+Tab을 눌러도 아랫줄은 그대로다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await page.keyboard.press('Tab');
+        await type(page, '\n가');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('\n    가');
+    });
+
+    test('Esc 다음 Shift+Tab은 칸에서 나간다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).not.toBeFocused();
+        await expect(code).toHaveValue('    ');
     });
 
     test('주석과 문자열 속의 콜론 뒤에서는 들여쓰지 않는다', async ({ page }) => {
@@ -312,6 +446,12 @@ test.describe('연습 문제의 답', () => {
 });
 
 test.describe('실행해보기 링크', () => {
+    test('스크립트를 받기 전부터 누를 수 있다', async ({ request }) => {
+        const html = await (await request.get('/docs/getting-started/first-program/')).text();
+        const [, hash] = /<a href="\/playground\/(#code=[^"]*)"[^>]*class="run-code-button"/.exec(html)!;
+        expect(readSharedCode('', hash!)).toEqual({ kind: 'code', code: '출력("안녕하세요, hong-ik!")' });
+    });
+
     test('링크를 따라가면 플레이그라운드 편집기에 예제 코드가 들어간다', async ({ page }) => {
         await page.goto('/docs/getting-started/first-program/');
         const link = page.getByRole('link', { name: '실행해보기' }).first();
@@ -373,7 +513,7 @@ test.describe('플레이그라운드에서 열기 링크', () => {
                 examples.push({ path, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${hash}` });
             }
             for (const [link] of html.matchAll(/<a [^>]*href="\/playground\/[?#]code=[^>]*>/g)) {
-                if (!link.includes('class="open-in-playground"')) handwritten.push(`${path} ${link}`);
+                if (!/class="(open-in-playground|run-code-button)"/.test(link)) handwritten.push(`${path} ${link}`);
             }
         }
         expect(examples.length).toBeGreaterThan(250);

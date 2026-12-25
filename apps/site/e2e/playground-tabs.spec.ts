@@ -68,3 +68,36 @@ test.describe('playground tabs', () => {
         await expect(page.getByRole('tab', { name: '수학' })).toBeFocused();
     });
 });
+
+test.describe('playground Windows의 줄바꿈', () => {
+    test.use({
+        userAgent:
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    });
+
+    const savedCodes = (page: Page) =>
+        page.evaluate(() =>
+            (JSON.parse(localStorage.getItem('hongik-playground-tabs') ?? '[]') as { code: string }[]).map(({ code }) => code),
+        );
+
+    test('줄바꿈을 한 글자로 저장하고, 전에 저장한 탭도 고친다', async ({ page }) => {
+        await openWithTabs(page, '출력(1)\r\n출력(2)', '출력(3)');
+        await expect.poll(() => savedCodes(page)).toEqual(['출력(1)\n출력(2)', '출력(3)']);
+
+        await page.getByRole('tab', { name: '나', exact: true }).click();
+        await expect(editor(page)).toContainText('출력(3)');
+        await editor(page).click();
+        await page.keyboard.press('Control+End');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('4', { delay: 30 });
+        await expect.poll(() => savedCodes(page)).toEqual(['출력(1)\n출력(2)', '출력(3)\n4']);
+
+        await page.getByRole('button', { name: '새 탭 추가' }).click();
+        await expect(editor(page)).toHaveText('');
+        await editor(page).click();
+        await page.keyboard.type('5', { delay: 30 });
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('6', { delay: 30 });
+        await expect.poll(async () => (await savedCodes(page))[2]).toBe('5\n6');
+    });
+});

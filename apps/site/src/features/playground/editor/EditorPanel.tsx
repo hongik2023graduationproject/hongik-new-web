@@ -8,6 +8,7 @@ import { alignClauseOnColon } from "./align-clause";
 import { CodePreview } from "./CodePreview";
 import { HONGIK_LANGUAGE_ID } from "./hongik-language";
 import { leaveWithTabAfterEscape } from "./leave-with-tab";
+import { overtypeClosingQuote } from "./overtype-quote";
 import { registerHongik } from "./register-language";
 import { TabBar } from "./TabBar";
 import { useErrorLine } from "./use-error-line";
@@ -35,6 +36,7 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   automaticLayout: true,
   tabSize: 4,
   autoIndent: "full",
+  autoSurround: "never",
   wordWrap: "on",
   acceptSuggestionOnEnter: "off",
   glyphMargin: false,
@@ -51,7 +53,7 @@ export function EditorPanel() {
   const code = useAppSelector(selectActiveCode);
   const activeTabId = useAppSelector((state) => state.tabs.activeTabId);
   const theme = useAppSelector((state) => state.preferences.theme) === "dark" ? "hongik-dark" : "hongik-light";
-  // 휴대폰에서는 패널을 오갈 때마다 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
+  // 화면 폭이 바뀌면 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
   const [editorInstance, setEditorInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   useErrorLine(editorInstance);
@@ -68,8 +70,13 @@ export function EditorPanel() {
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
       setCursor({ line: position.lineNumber, column: position.column }),
     );
+    // Monaco는 Windows와 iPhone에서 한 줄짜리 글의 줄바꿈을 CRLF로 정한다. 그러면 여러 줄 문자열의 길이가 달라진다.
+    const keepLineFeeds = () => mountedEditor.getModel()?.setEOL(monaco.editor.EndOfLineSequence.LF);
+    keepLineFeeds();
+    mountedEditor.onDidChangeModel(keepLineFeeds);
     leaveWithTabAfterEscape(mountedEditor, monaco);
     alignClauseOnColon(mountedEditor);
+    overtypeClosingQuote(mountedEditor, monaco);
     setEditorInstance(mountedEditor);
   };
 

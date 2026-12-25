@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
 import { extractCode } from './extract-code'
-import { indentNewLine, useCodeKeys } from './use-code-keys'
+import { adjustIndentation, useCodeKeys } from './use-code-keys'
 import { runExample } from '~/lib/shared-interpreter'
 
 const wrapper = ref<HTMLElement>()
@@ -45,9 +45,10 @@ function autoResize(el: HTMLTextAreaElement) {
 
 function onInput(e: Event) {
   const target = e.target as HTMLTextAreaElement
+  const codeBefore = editableCode.value
   editableCode.value = target.value
   autoResize(target)
-  if ((e as InputEvent).inputType === 'insertLineBreak') indentNewLine(target)
+  adjustIndentation(target, e as InputEvent, codeBefore)
 }
 
 async function runCode() {
@@ -200,6 +201,14 @@ const { onKeydown, stay } = useCodeKeys(runCode)
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
   font-family: inherit;
+}
+
+.action-btn[aria-busy] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.action-btn[aria-busy]::after {
+  content: '준비 중...';
 }
 
 .edit-btn {

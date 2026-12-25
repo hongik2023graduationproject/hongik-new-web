@@ -21,6 +21,14 @@ describe("tabs slice", () => {
     expect(tabs(undefined, initTabs(three))).toEqual(three);
   });
 
+  it("turns every line ending in saved and shared code into a line feed", () => {
+    const saved: TabsState = { tabs: [{ id: "a", name: "A", code: "1\r\n2\r3\n" }], activeTabId: "a" };
+    const restored = tabs(undefined, initTabs(saved));
+    expect(restored.tabs[0]!.code).toBe("1\n2\n3\n");
+    expect(tabs(restored, openSharedCode("1\r\n2\r\n3\r\n"))).toEqual(restored);
+    expect(tabs(restored, openSharedCode("4\r\n5")).tabs[1]!.code).toBe("4\n5");
+  });
+
   it("writes code into the active tab only", () => {
     const state = tabs(three, setActiveCode("changed"));
     expect(state.tabs.map((tab) => tab.code)).toEqual(["1", "changed", "3"]);

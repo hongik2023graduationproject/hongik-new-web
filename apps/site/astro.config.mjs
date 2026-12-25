@@ -24,7 +24,11 @@ export default defineConfig({
         './src/styles/tokens.css',
         './src/styles/docs.css',
       ],
-      components: { Footer: './src/components/docs/Footer.astro' },
+      components: {
+        Head: './src/components/docs/Head.astro',
+        Search: './src/components/docs/Search.astro',
+        Footer: './src/components/docs/Footer.astro',
+      },
       head: [
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },

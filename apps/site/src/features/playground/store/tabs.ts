@@ -36,6 +36,10 @@ function isUntouched(code: string): boolean {
   return code === DEFAULT_CODE || code === PREVIOUS_DEFAULT_CODE || code.trim() === "";
 }
 
+function withLineFeeds(code: string): string {
+  return code.replace(/\r\n?/g, "\n");
+}
+
 export function createDefaultTab(): Tab {
   return { id: nanoid(), name: "메인", code: DEFAULT_CODE };
 }
@@ -65,7 +69,8 @@ const tabsSlice = createSlice({
   initialState,
   reducers: {
     initTabs(_state, action: PayloadAction<TabsState>) {
-      return action.payload;
+      const { tabs, activeTabId } = action.payload;
+      return { tabs: tabs.map((tab) => ({ ...tab, code: withLineFeeds(tab.code) })), activeTabId };
     },
     setActiveCode(state, action: PayloadAction<string>) {
       const active = state.tabs.find((tab) => tab.id === state.activeTabId);
@@ -73,14 +78,15 @@ const tabsSlice = createSlice({
     },
     /** 공유 링크의 코드를 연다. 쓰던 코드를 덮어쓰지 않도록, 손대지 않은 탭이 아니면 새 탭에 넣는다. */
     openSharedCode(state, action: PayloadAction<string>) {
-      const same = state.tabs.find((tab) => tab.code === action.payload);
+      const code = withLineFeeds(action.payload);
+      const same = state.tabs.find((tab) => tab.code === code);
       const active = state.tabs.find((tab) => tab.id === state.activeTabId);
       if (same) {
         state.activeTabId = same.id;
       } else if (active && isUntouched(active.code)) {
-        active.code = action.payload;
+        active.code = code;
       } else {
-        const added: Tab = { id: nanoid(), name: uniqueTabName("공유 코드", state.tabs), code: action.payload };
+        const added: Tab = { id: nanoid(), name: uniqueTabName("공유 코드", state.tabs), code };
         state.tabs.push(added);
         state.activeTabId = added.id;
       }

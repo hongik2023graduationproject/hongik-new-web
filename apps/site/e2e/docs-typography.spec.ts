@@ -36,3 +36,28 @@ test('휴대폰에서 표 머리가 글자마다 끊기지 않는다', async ({ 
     expect(header!.height).toBeLessThan(60);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const [theme, width] of [
+    ['dark', 1280],
+    ['light', 1280],
+    ['dark', 390],
+    ['light', 390],
+] as const) {
+    test(`문서의 테마 이름이 잘리지 않는다 (${theme}, ${width}px)`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/docs/');
+        if (width < 800) await page.getByRole('button', { name: '메뉴' }).click();
+        const select = page.locator('starlight-theme-select select').filter({ visible: true });
+        await select.selectOption(theme);
+        const { label, room } = await select.evaluate((element: HTMLSelectElement) => {
+            const style = getComputedStyle(element);
+            const context = document.createElement('canvas').getContext('2d')!;
+            context.font = style.font;
+            return {
+                label: context.measureText(element.selectedOptions[0]!.text).width,
+                room: element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+            };
+        });
+        expect(room).toBeGreaterThanOrEqual(label);
+    });
+}
