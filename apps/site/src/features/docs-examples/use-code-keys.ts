@@ -43,7 +43,7 @@ export function indentNewLine(textarea: HTMLTextAreaElement): void {
 
 function indent(textarea: HTMLTextAreaElement): void {
   const { value, selectionStart, selectionEnd } = textarea;
-  if (!value.slice(selectionStart, selectionEnd).includes("\n")) {
+  if (selectionStart === selectionEnd) {
     insert(INDENT);
     return;
   }
