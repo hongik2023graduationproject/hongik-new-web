@@ -1,6 +1,6 @@
 import type { Middleware } from "@reduxjs/toolkit";
 import { ACTIVE_TAB_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
-import type { Theme } from "./preferences";
+import { toggleTheme, type Theme } from "./preferences";
 import type { TabsState } from "./tabs";
 
 const DEBOUNCE_MS = 300;
@@ -12,40 +12,32 @@ interface PersistedSlices {
 
 export const persistMiddleware: Middleware = (storeApi) => {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let saved = storeApi.getState() as PersistedSlices;
-  let tabsPending = false;
-  let themePending = false;
+  let savedTabs = (storeApi.getState() as PersistedSlices).tabs;
 
-  function save(): void {
-    const state = storeApi.getState() as PersistedSlices;
-    try {
-      if (tabsPending) {
-        localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(state.tabs.tabs));
-        localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, state.tabs.activeTabId);
-      }
-      if (themePending) localStorage.setItem(THEME_STORAGE_KEY, state.preferences.theme);
-    } catch {
-      return;
-    } finally {
-      tabsPending = false;
-      themePending = false;
-    }
+  function saveTabs(): void {
+    const { tabs, activeTabId } = (storeApi.getState() as PersistedSlices).tabs;
+    save({ [TABS_STORAGE_KEY]: JSON.stringify(tabs), [ACTIVE_TAB_STORAGE_KEY]: activeTabId });
   }
 
   return (next) => (action) => {
     const result = next(action);
     if (typeof window === "undefined") return result;
 
-    const state = storeApi.getState() as PersistedSlices;
-    const tabsChanged = state.tabs !== saved.tabs;
-    const themeChanged = state.preferences.theme !== saved.preferences.theme;
-    if (!tabsChanged && !themeChanged) return result;
+    const { tabs, preferences } = storeApi.getState() as PersistedSlices;
+    if (toggleTheme.match(action)) save({ [THEME_STORAGE_KEY]: preferences.theme });
+    if (tabs === savedTabs) return result;
 
-    saved = state;
-    tabsPending ||= tabsChanged;
-    themePending ||= themeChanged;
+    savedTabs = tabs;
     if (timer) clearTimeout(timer);
-    timer = setTimeout(save, DEBOUNCE_MS);
+    timer = setTimeout(saveTabs, DEBOUNCE_MS);
     return result;
   };
 };
+
+function save(values: Record<string, string>): void {
+  try {
+    for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
+  } catch {
+    return;
+  }
+}

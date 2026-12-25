@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ConsolePanel } from "./console/ConsolePanel";
 import { EditorPanel } from "./editor/EditorPanel";
 import { Header } from "./header/Header";
@@ -13,8 +13,7 @@ export function Playground() {
   const isWide = useIsWide();
   useInitialCode();
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
