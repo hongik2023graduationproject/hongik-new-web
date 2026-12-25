@@ -35,6 +35,7 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   automaticLayout: true,
   tabSize: 4,
   autoIndent: "full",
+  autoSurround: "never",
   wordWrap: "on",
   acceptSuggestionOnEnter: "off",
   glyphMargin: false,

@@ -301,4 +301,19 @@ test.describe('playground 자동 완성', () => {
         await page.getByRole('button', { name: '단축키 도움말' }).click();
         await expect(page.getByRole('dialog')).toContainText('자동 완성 고르기');
     });
+
+    test('완성으로 넣은 자리에 따옴표와 괄호를 치면 닫는 짝이 남지 않는다', async ({ page }) => {
+        for (const [value, call] of [
+            ['"안녕"', '출력("안녕")'],
+            ['[1, 2])', '출력([1, 2])'],
+        ] as const) {
+            await openEmpty(page);
+            await type(page, '출');
+            await expect(suggestions(page).locator('.monaco-list-row.focused')).toContainText('출력');
+            await page.keyboard.press('Tab');
+            await expect(page.locator('.monaco-editor .selected-text')).not.toHaveCount(0);
+            await type(page, value);
+            await expect.poll(() => shownLines(page)).toEqual([call]);
+        }
+    });
 });
