@@ -1,5 +1,6 @@
 import type { editor, languages } from "monaco-editor";
 import { darkPalette, lightPalette, type CodePalette } from "~/lib/code-palette";
+import { OPENS_BLOCK } from "~/lib/opens-block";
 import { BUILTIN_FUNCTIONS } from "./hongik-builtins";
 import { wordsIn } from "./hongik-keywords";
 
@@ -30,7 +31,7 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
     { open: "'", close: "'" },
   ],
   indentationRules: {
-    increaseIndentPattern: /:\s*(\/\/.*)?$/,
+    increaseIndentPattern: OPENS_BLOCK,
     decreaseIndentPattern: /^\s*(아니면|실패|마침내)(\s.*)?:/,
   },
 };
