@@ -168,32 +168,33 @@ async function openAsMac(browser: Browser): Promise<Page> {
     return context.newPage();
 }
 
+// Monaco는 앞 글자의 낱말 분석이 끝나야 들여쓰고 완성 창도 띄우므로 사람처럼 사이를 두고 친다.
+async function type(page: Page, text: string): Promise<void> {
+    await page.keyboard.type(text, { delay: 30 });
+}
+
+async function openEmpty(page: Page): Promise<void> {
+    await openWith(page, '1');
+    await focusEditor(page);
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('Delete');
+}
+
+const shownLines = (page: Page) =>
+    page.locator('.monaco-editor .view-line').evaluateAll((elements) =>
+        elements
+            .map((element) => ({ top: parseFloat((element as HTMLElement).style.top), text: element.textContent ?? '' }))
+            .sort((first, second) => first.top - second.top)
+            .map(({ text }) => text.replaceAll('\u00a0', ' ')),
+    );
+
 test.describe('playground 자동 들여쓰기', () => {
-    // Monaco는 앞 글자의 낱말 분석이 끝나야 들여쓰므로 사람처럼 사이를 두고 친다.
-    async function type(page: Page, lines: string[]): Promise<void> {
-        await openWith(page, '1');
-        await focusEditor(page);
-        await page.keyboard.press('ControlOrMeta+A');
-        await page.keyboard.press('Delete');
+    async function expectTyped(page: Page, lines: string[], indented: string[]): Promise<void> {
+        await openEmpty(page);
         for (const [index, line] of lines.entries()) {
             if (index > 0) await page.keyboard.press('Enter');
-            for (const character of line) {
-                await page.keyboard.insertText(character);
-                await page.waitForTimeout(30);
-            }
+            await type(page, line);
         }
-    }
-
-    const shownLines = (page: Page) =>
-        page.locator('.monaco-editor .view-line').evaluateAll((elements) =>
-            elements
-                .map((element) => ({ top: parseFloat((element as HTMLElement).style.top), text: element.textContent ?? '' }))
-                .sort((first, second) => first.top - second.top)
-                .map(({ text }) => text.replaceAll('\u00a0', ' ')),
-        );
-
-    async function expectTyped(page: Page, lines: string[], indented: string[]): Promise<void> {
-        await type(page, lines);
         await expect.poll(() => shownLines(page)).toEqual(indented);
     }
 
@@ -227,5 +228,42 @@ test.describe('playground 자동 들여쓰기', () => {
             '    경우 1:',
             '        실패횟수 = 1',
         ]);
+    });
+});
+
+test.describe('playground 자동 완성', () => {
+    for (const line of ['합 += i', '정수 x = s', '정수 x = w']) {
+        test(`완성 창이 떠 있어도 ${line} 다음의 Enter는 줄을 바꾼다`, async ({ page }) => {
+            await openEmpty(page);
+            await type(page, line);
+            await expect(suggestions(page)).toBeVisible();
+            await page.keyboard.press('Enter');
+            await type(page, 'i += 1');
+            await expect.poll(() => shownLines(page)).toEqual([line, 'i += 1']);
+        });
+    }
+
+    test('실행한 뒤 남은 완성 창이 있어도 Enter는 줄을 바꾼다', async ({ page }) => {
+        await openEmpty(page);
+        await type(page, '문자 이름 = "민수"');
+        await page.keyboard.press('Enter');
+        await type(page, '이름을 출력');
+        await expect(suggestions(page)).toBeVisible();
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByText('실행 시간:')).toBeVisible({ timeout: 15_000 });
+        await page.keyboard.press('Enter');
+        await type(page, '"안녕"을 출력');
+        await expect.poll(() => shownLines(page)).toEqual(['문자 이름 = "민수"', '이름을 출력', '"안녕"을 출력']);
+    });
+
+    test('Tab은 고른 완성을 넣고, 도움말이 그 키를 알려 준다', async ({ page }) => {
+        await openEmpty(page);
+        await type(page, '아니');
+        await expect(suggestions(page).locator('.monaco-list-row.focused')).toContainText('아니면');
+        await page.keyboard.press('Tab');
+        await expect.poll(async () => (await shownLines(page))[0]).toMatch(/^아니면/);
+
+        await page.getByRole('button', { name: '단축키 도움말' }).click();
+        await expect(page.getByRole('dialog')).toContainText('자동 완성 고르기');
     });
 });
