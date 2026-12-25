@@ -222,6 +222,41 @@ test.describe('playground 자동 들여쓰기', () => {
         ]);
     });
 
+    test('바깥 만약에 맞춰 내어 쓴 아니면은 그 자리에 두고, 되돌리기로 옮긴 자리를 푼다', async ({ page }) => {
+        await expectTyped(page, ['만약 가 라면:', '만약 나 라면:', '출력(1)'], [
+            '만약 가 라면:',
+            '    만약 나 라면:',
+            '        출력(1)',
+        ]);
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.press('Backspace');
+        await type(page, '아니면:');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(2)');
+        await expect.poll(async () => (await shownLines(page)).slice(3)).toEqual(['아니면:', '    출력(2)']);
+
+        await expectTyped(page, ['시도:', '출력(1)', '실패 이유:'], ['시도:', '    출력(1)', '실패 이유:']);
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect.poll(async () => (await shownLines(page))[2]).toBe('    실패 이유:');
+    });
+
+    test('비교 안에서 끝난 시도의 실패는 시도에 맞춘다', async ({ page }) => {
+        await expectTyped(page, ['시도:', '비교 1:', '기본:', '출력(1)', '실패 이유:', '이유를 출력'], [
+            '시도:',
+            '    비교 1:',
+            '        기본:',
+            '            출력(1)',
+            '실패 이유:',
+            '    이유를 출력',
+        ]);
+    });
+
+    test('주석과 문자열 속의 콜론 뒤에서는 들여쓰지 않는다', async ({ page }) => {
+        const lines = ['// 합 구하기:', '문자 주소 = "https://hongik.dev"', '주소를 출력'];
+        await expectTyped(page, lines, lines);
+    });
+
     test('경우는 비교 안에 두고, 실패로 시작하는 이름은 내어 쓰지 않는다', async ({ page }) => {
         await expectTyped(page, ['비교 1:', '경우 1:', '실패횟수 = 1'], [
             '비교 1:',

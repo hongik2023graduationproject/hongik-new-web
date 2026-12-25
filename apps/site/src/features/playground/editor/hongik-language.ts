@@ -32,7 +32,8 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
   ],
   indentationRules: {
     increaseIndentPattern: OPENS_BLOCK,
-    decreaseIndentPattern: /^\s*(아니면|실패|마침내)(\s.*)?:/,
+    // Monaco는 짝을 보지 않고 내어 쓴다. 짝에 맞추는 일은 align-clause.ts가 한다.
+    decreaseIndentPattern: /(?!)/,
   },
 };
 

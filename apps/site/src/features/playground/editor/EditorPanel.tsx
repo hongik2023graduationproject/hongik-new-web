@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { selectActiveCode } from "../store/selectors";
 import { setActiveCode } from "../store/tabs";
+import { alignClauseOnColon } from "./align-clause";
 import { CodePreview } from "./CodePreview";
 import { HONGIK_LANGUAGE_ID } from "./hongik-language";
 import { leaveWithTabAfterEscape } from "./leave-with-tab";
@@ -68,6 +69,7 @@ export function EditorPanel() {
       setCursor({ line: position.lineNumber, column: position.column }),
     );
     leaveWithTabAfterEscape(mountedEditor, monaco);
+    alignClauseOnColon(mountedEditor);
     setEditorInstance(mountedEditor);
   };
 
