@@ -28,7 +28,9 @@ test.describe('playground smoke', () => {
         await page.goto('/playground/');
         await page.locator('.monaco-editor .view-lines').first().waitFor({ timeout: 15_000 });
         await page.locator('[data-onboarding="run-button"]').click();
-        await expect(page.locator('pre').filter({ hasText: greeting.output }).first()).toBeVisible({ timeout: 15_000 });
+        const output = page.getByRole('log', { name: '콘솔 출력' });
+        await expect(output).toContainText('실행 시간:', { timeout: 15_000 });
+        for (const line of greeting.output.split('\n')) await expect(output).toContainText(line);
     });
 
     test('실행 중에 중지하면 중단을 알리고 다시 실행할 수 있다', async ({ page }) => {
