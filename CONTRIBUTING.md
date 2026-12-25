@@ -57,6 +57,7 @@ pnpm e2e
 
 문서는 `apps/site/src/content/docs/docs/` 아래 Markdown입니다.
 
+- 모든 문서는 앞머리에 `description`을 적습니다. 검색 결과와 공유 미리보기에 나오는 한 문장이며, 빠지면 빌드가 실패하고 다른 문서와 같으면 E2E가 실패합니다.
 - 사이드바 순서는 `apps/site/astro.config.mjs`의 `starlight({ sidebar })`에 있습니다.
 - 실행 가능한 예제가 필요한 페이지는 `.mdx`로 만들고 `src/components/docs/`의 `InlinePlayground.vue`나 `RunCode.vue`를 `client:visible`로 넣습니다.
 - 나머지 `hik` 코드 블록에는 "플레이그라운드에서 열기" 링크가 저절로 붙습니다. 다른 파일이 있어야 도는 조각은 ` ```hik playground=false `로 적어 링크를 뺍니다. E2E가 링크의 코드를 모두 실행해 오류가 없는지 봅니다.
