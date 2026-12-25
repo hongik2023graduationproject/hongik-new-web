@@ -63,3 +63,10 @@ test('없는 주소로 오면 갈 곳을 알려 준다', async ({ page, request 
         expect((await request.get(path)).ok()).toBe(true);
     }
 });
+
+test('소개 페이지의 머리글에서 영어 안내로 갈 수 있다', async ({ page }) => {
+    await page.goto('/');
+    const english = page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: 'English' });
+    await expect(english).toHaveAttribute('href', 'https://github.com/hongik2023graduationproject/hong-ik/blob/main/README_EN.md');
+    await expect(english).toHaveAttribute('lang', 'en');
+});
