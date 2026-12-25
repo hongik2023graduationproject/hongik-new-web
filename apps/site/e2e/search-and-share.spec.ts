@@ -89,3 +89,25 @@ for (const [word, title] of [
         await expect(pages.filter({ hasText: title }).first()).toBeVisible({ timeout: 10_000 });
     });
 }
+
+for (const open of ['버튼', '단축키'] as const) {
+    test(`검색 틀이 늦게 와도 창이 열려 있으면 바로 칠 수 있다 (${open})`, async ({ page }) => {
+        let release = () => {};
+        const released = new Promise<void>((resolve) => (release = resolve));
+        await page.route('**/_astro/ui-core*.js', async (route) => {
+            await released;
+            await route.continue();
+        });
+        await page.goto('/docs/');
+        const button = page.locator('site-search button[data-open-modal]');
+        await expect(button).toBeEnabled();
+        if (open === '버튼') await button.click();
+        else await page.keyboard.press('ControlOrMeta+k');
+        await expect(page.locator('site-search dialog')).toBeVisible();
+        release();
+        const input = page.locator('.pagefind-ui__search-input');
+        await expect(input).toBeFocused();
+        await page.keyboard.type('주석', { delay: 30 });
+        await expect(input).toHaveValue('주석');
+    });
+}
