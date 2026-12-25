@@ -51,4 +51,12 @@ test.describe('소개 페이지 실행 상자', () => {
         await page.goto('/');
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     });
+
+    test('휴대폰 너비에서 머리글 링크가 한 줄에 놓인다', async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.goto('/');
+        const links = page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link');
+        const tops = await links.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+        expect(new Set(tops).size).toBe(1);
+    });
 });
