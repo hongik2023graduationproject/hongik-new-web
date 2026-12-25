@@ -23,13 +23,6 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
     { open: '"', close: '"', notIn: ["string"] },
     { open: "'", close: "'", notIn: ["string"] },
   ],
-  surroundingPairs: [
-    { open: "{", close: "}" },
-    { open: "[", close: "]" },
-    { open: "(", close: ")" },
-    { open: '"', close: '"' },
-    { open: "'", close: "'" },
-  ],
   indentationRules: {
     increaseIndentPattern: OPENS_BLOCK,
     // Monaco는 짝을 보지 않고 내어 쓴다. 짝에 맞추는 일은 align-clause.ts가 한다.
