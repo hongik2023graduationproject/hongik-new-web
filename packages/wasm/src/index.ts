@@ -127,6 +127,8 @@ function createPendingRequest<T>(): {
     return { promise, resolve, reject };
 }
 
+const WARM_UP_DELAY_MS = 500;
+
 export async function loadInterpreter(
     workerUrl: string = '/hongik-worker.js',
     wasmUrl?: string,
@@ -185,6 +187,11 @@ export async function loadInterpreter(
     }
 
     await send<WorkerResponse & { type: 'init' }>({ type: 'init', wasmUrl });
+
+    // Safari는 불러온 뒤 1초쯤 지나서 두 번째로 부를 때 1초를 멈춘다. 그 전에 두 번 불러 두면 멈추지 않는다.
+    setTimeout(() => {
+        for (let i = 0; i < 2; i++) send({ type: 'getTokens', code: '' }).catch(() => undefined);
+    }, WARM_UP_DELAY_MS);
 
     return {
         async execute(code: string, options?: ExecuteOptions): Promise<WasmExecutionResult> {
