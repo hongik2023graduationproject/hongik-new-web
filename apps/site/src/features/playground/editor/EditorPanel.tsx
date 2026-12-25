@@ -33,6 +33,7 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   bracketPairColorization: { enabled: true },
   automaticLayout: true,
   tabSize: 4,
+  autoIndent: "full",
   wordWrap: "on",
   glyphMargin: false,
   lineNumbersMinChars: 3,

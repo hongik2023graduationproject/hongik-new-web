@@ -29,6 +29,10 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
     { open: '"', close: '"' },
     { open: "'", close: "'" },
   ],
+  indentationRules: {
+    increaseIndentPattern: /:\s*(\/\/.*)?$/,
+    decreaseIndentPattern: /^\s*(아니면|실패|마침내)(\s.*)?:/,
+  },
 };
 
 export const hongikTokensProvider: languages.IMonarchLanguage = {
