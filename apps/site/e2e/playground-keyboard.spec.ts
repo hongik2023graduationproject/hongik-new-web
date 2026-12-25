@@ -342,6 +342,8 @@ test.describe('playground 자동 완성', () => {
     test('완성으로 넣은 자리에 따옴표와 괄호를 치면 닫는 짝이 남지 않는다', async ({ page }) => {
         for (const [value, call] of [
             ['"안녕"', '출력("안녕")'],
+            ['"안녕!")', '출력("안녕!")'],
+            ['"{이름}")', '출력("{이름}")'],
             ['[1, 2])', '출력([1, 2])'],
         ] as const) {
             await openEmpty(page);
@@ -355,12 +357,14 @@ test.describe('playground 자동 완성', () => {
     });
 });
 
-test.describe('playground 문자열 속의 중괄호', () => {
+test.describe('playground 문자열 속의 괄호와 따옴표', () => {
     for (const line of [
         '문자 설정 = "\\{\\"포트\\": 3000\\}"',
         '출력("{{ \\"키\\": 1 }}")',
         '"중괄호 \\{ 하나"를 출력',
         '"{이름}님"을 출력',
+        '출력("속상해요 :(")',
+        '출력("{학생["이름"]}: [{점수[0]}]")',
     ]) {
         test(`${line} 뒤에 짝이 남지 않는다`, async ({ page }) => {
             await openEmpty(page);
