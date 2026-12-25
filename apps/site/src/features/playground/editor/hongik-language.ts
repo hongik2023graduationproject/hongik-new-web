@@ -57,9 +57,7 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/\/\/.*$/, "comment"],
       [/\/\*/, "comment", "@comment"],
 
-      [/"([^"\\]|\\.)*$/, "string.invalid"],
       [/"/, "string", "@string_double"],
-      [/'([^'\\]|\\.)*$/, "string.invalid"],
       [/'/, "string", "@string_single"],
 
       // 앞말에 붙여 쓴 문법 낱말: 끝까지, 3까지, 명단에서, 회원이라면

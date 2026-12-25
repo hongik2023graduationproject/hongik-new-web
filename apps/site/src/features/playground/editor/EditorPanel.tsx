@@ -8,6 +8,7 @@ import { alignClauseOnColon } from "./align-clause";
 import { CodePreview } from "./CodePreview";
 import { HONGIK_LANGUAGE_ID } from "./hongik-language";
 import { leaveWithTabAfterEscape } from "./leave-with-tab";
+import { overtypeClosingQuote } from "./overtype-quote";
 import { registerHongik } from "./register-language";
 import { TabBar } from "./TabBar";
 import { useErrorLine } from "./use-error-line";
@@ -75,6 +76,7 @@ export function EditorPanel() {
     mountedEditor.onDidChangeModel(keepLineFeeds);
     leaveWithTabAfterEscape(mountedEditor, monaco);
     alignClauseOnColon(mountedEditor);
+    overtypeClosingQuote(mountedEditor, monaco);
     setEditorInstance(mountedEditor);
   };
 

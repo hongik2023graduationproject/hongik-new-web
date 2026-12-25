@@ -372,4 +372,18 @@ test.describe('playground 문자열 속의 괄호와 따옴표', () => {
             await expect.poll(() => shownLines(page)).toEqual([line]);
         });
     }
+
+    test('여러 줄 문자열을 닫으면 닫는 따옴표가 하나만 남는다', async ({ page }) => {
+        for (const quote of ['"', "'"]) {
+            await openEmpty(page);
+            await type(page, `문자 글 = ${quote}가`);
+            await page.keyboard.press('Enter');
+            await type(page, `{이름}(나!${quote}`);
+            await page.keyboard.press('Enter');
+            await type(page, `출력(${quote}끝!${quote})`);
+            await expect
+                .poll(() => shownLines(page))
+                .toEqual([`문자 글 = ${quote}가`, `{이름}(나!${quote}`, `출력(${quote}끝!${quote})`]);
+        }
+    });
 });
