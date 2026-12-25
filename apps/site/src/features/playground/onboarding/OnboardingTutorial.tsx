@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { useIsWide } from "../hooks/use-is-wide";
 import { Backdrop, TargetRing } from "./Spotlight";
 import { StepCard } from "./StepCard";
-import { steps } from "./steps";
+import { stepsFor } from "./steps";
 import { tooltipPosition, type Point } from "./tooltip-position";
 import { useTargetRect } from "./use-target-rect";
 
 const OFFSCREEN = -9999;
 
 export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
+  const steps = stepsFor(useIsWide());
   const [index, setIndex] = useState(0);
   const { target, side } = steps[index]!;
   const targetRect = useTargetRect(target);
@@ -64,7 +66,7 @@ export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
           pointerEvents: "auto",
         }}
       >
-        <StepCard index={index} onPrevious={goPrevious} onNext={goNext} onClose={onClose} />
+        <StepCard steps={steps} index={index} onPrevious={goPrevious} onNext={goNext} onClose={onClose} />
       </div>
     </div>
   );

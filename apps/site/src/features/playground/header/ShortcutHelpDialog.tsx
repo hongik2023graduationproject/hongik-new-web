@@ -1,6 +1,6 @@
-import { CircleQuestionMark, GraduationCap } from "lucide-react";
-import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { GraduationCap } from "lucide-react";
+import type { RefObject } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 
 const SHORTCUTS = [
   { keys: "Ctrl + Enter", description: "코드 실행" },
@@ -15,24 +15,19 @@ interface ShortcutHelpDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onReplayTutorial: () => void;
+  /** 도움말을 여는 버튼. 닫으면 초점을 돌려준다. */
+  openerRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function ShortcutHelpDialog({ open, onOpenChange, onReplayTutorial }: ShortcutHelpDialogProps) {
+export function ShortcutHelpDialog({ open, onOpenChange, onReplayTutorial, openerRef }: ShortcutHelpDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9"
-          title="단축키 도움말"
-          aria-label="단축키 도움말"
-          data-onboarding="help-button"
-        >
-          <CircleQuestionMark className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          openerRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>키보드 단축키</DialogTitle>
           <DialogDescription>홍익 플레이그라운드에서 사용할 수 있는 단축키 목록입니다.</DialogDescription>

@@ -73,7 +73,7 @@ function TabbedPanels() {
 
   return (
     <Tabs value={panel} onValueChange={setPanel} className="flex flex-1 flex-col overflow-hidden">
-      <TabsList className="mx-3 grid w-auto grid-cols-2">
+      <TabsList className="mx-3 grid w-auto grid-cols-2" data-onboarding="panel-tabs">
         <TabsTrigger value="editor">에디터</TabsTrigger>
         <TabsTrigger value="console">콘솔</TabsTrigger>
       </TabsList>

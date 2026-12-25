@@ -8,7 +8,7 @@ export interface TutorialStep {
   side: TooltipSide;
 }
 
-export const steps: TutorialStep[] = [
+const WIDE_STEPS: TutorialStep[] = [
   {
     target: "editor",
     title: "코드 에디터",
@@ -40,3 +40,24 @@ export const steps: TutorialStep[] = [
     side: "bottom",
   },
 ];
+
+/** 좁은 화면에서는 에디터가 콘솔에 가려 있을 수 있고 도움말 버튼이 메뉴 안에 있다. */
+const NARROW_STEPS: TutorialStep[] = [
+  {
+    target: "panel-tabs",
+    title: "에디터와 콘솔",
+    description: "에디터에 한글 코드를 작성하고, 콘솔에서 결과를 확인하세요",
+    side: "bottom",
+  },
+  ...WIDE_STEPS.slice(1, -1),
+  {
+    target: "menu-button",
+    title: "메뉴",
+    description: "코드 정리, 도움말, 화면 테마, 문서가 여기에 있어요",
+    side: "bottom",
+  },
+];
+
+export function stepsFor(isWide: boolean): TutorialStep[] {
+  return isWide ? WIDE_STEPS : NARROW_STEPS;
+}
