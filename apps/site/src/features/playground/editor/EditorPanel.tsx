@@ -64,8 +64,6 @@ export function EditorPanel() {
   useErrorLine(editorInstance);
 
   const handleMount: OnMount = (mountedEditor, monaco) => {
-    registerHongik(monaco);
-    monaco.editor.setTheme(theme);
     // 글꼴이 늦게 도착하면 Monaco가 처음 잰 글자 폭으로 커서를 그린다.
     void Promise.all([
       document.fonts.load("15px 'JetBrains Mono Variable'", "a"),
@@ -99,6 +97,7 @@ export function EditorPanel() {
             loading={<CodePreview code={code} />}
             value={code}
             onChange={(value) => dispatch(setActiveCode(value ?? ""))}
+            beforeMount={registerHongik}
             onMount={handleMount}
             options={options}
           />

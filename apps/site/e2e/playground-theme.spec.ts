@@ -35,6 +35,22 @@ test.describe('playground 테마', () => {
         expect(await stored(page, 'hongik-playground-theme')).toBeNull();
     });
 
+    test('에디터가 뜨는 사이에 테마가 바뀌어도 에디터가 새 테마를 따른다', async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem('starlight-theme', 'dark');
+            new MutationObserver((_, observer) => {
+                // 에디터 라이브러리가 자리를 만들고 아직 에디터를 띄우지 않은 때다.
+                if (!document.querySelector('section > div') || document.querySelector('.monaco-editor')) return;
+                observer.disconnect();
+                localStorage.setItem('starlight-theme', 'light');
+                window.dispatchEvent(new StorageEvent('storage'));
+            }).observe(document, { childList: true, subtree: true });
+        });
+        await openPlayground(page);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        await expect(page.locator('.monaco-editor').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    });
+
     test('앱을 받기 전에도 고른 테마로 보인다', async ({ page }) => {
         await page.addInitScript(() => localStorage.setItem('starlight-theme', 'dark'));
         await page.route('**/_astro/PlaygroundApp.*.js', () => undefined);
