@@ -10,6 +10,7 @@ const description =
   '한글 프로그래밍 언어 홍익(hong-ik)의 온라인 플레이그라운드. 브라우저에서 바로 한글로 코드를 작성하고 실행하세요.';
 const ogDescription = '한글 프로그래밍 언어 홍익의 온라인 플레이그라운드. 한글로 코드를 작성하고 즉시 실행해보세요.';
 const canonical = new URL('/playground/', Astro.site).href;
+const image = new URL('/og-image.png', Astro.site).href;
 ---
 
 <!doctype html>
@@ -27,8 +28,8 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta name="application-name" content={title} />
     <meta name="format-detection" content="telephone=no, address=no, email=no" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d2029" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -37,9 +38,11 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta property="og:site_name" content={title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={ogDescription} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content="한글 프로그래밍 언어 홍익의 온라인 플레이그라운드." />
+    <meta name="twitter:image" content={image} />
   </head>
   <body>
     <PlaygroundApp client:only="react">

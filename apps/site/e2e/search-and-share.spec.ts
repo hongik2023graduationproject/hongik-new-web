@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 
 // 검색 결과와 공유 미리보기가 읽는 머리말, 길을 잃은 방문자가 만나는 화면을 본다.
 
@@ -7,6 +7,8 @@ const sitePaths = async (request: APIRequestContext) => {
     const sitemap = await (await request.get('/sitemap-0.xml')).text();
     return Array.from(sitemap.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g), (match) => match[1]!);
 };
+
+const meta = (page: Page, name: string) => page.locator(`meta[name="${name}"], meta[property="${name}"]`);
 
 test('모든 페이지의 설명이 서로 다르다', async ({ request }) => {
     const paths = await sitePaths(request);
@@ -20,4 +22,28 @@ test('모든 페이지의 설명이 서로 다르다', async ({ request }) => {
     }
     expect(pathsByDescription.get('')).toBeUndefined();
     expect([...pathsByDescription.values()].filter((shared) => shared.length > 1)).toEqual([]);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+    test(`플레이그라운드의 주소창 색이 화면 바탕과 같다 (${colorScheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.goto('/playground/');
+        const { paper, declared } = await page.evaluate(() => ({
+            paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),
+            declared: Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'))
+                .filter((tag) => matchMedia(tag.media).matches)
+                .map((tag) => tag.content),
+        }));
+        expect(declared).toEqual([paper]);
+    });
+}
+
+test('플레이그라운드를 공유하면 큰 그림이 함께 보인다', async ({ page, request }) => {
+    await page.goto('/playground/');
+    await expect(meta(page, 'twitter:card')).toHaveAttribute('content', 'summary_large_image');
+    for (const name of ['og:image', 'twitter:image']) {
+        const image = new URL((await meta(page, name).getAttribute('content'))!);
+        expect(image.origin).toBe('https://hongik.tolelom.xyz');
+        expect((await request.get(image.pathname)).headers()['content-type']).toBe('image/png');
+    }
 });
