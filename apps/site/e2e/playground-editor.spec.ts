@@ -29,6 +29,64 @@ test.describe('playground 휴대폰의 에디터', () => {
         });
         expect(redPixels).toBe(0);
     });
+
+    const LONG = Array.from({ length: 60 }, (_, index) => `정수 값${index + 1} = ${index + 1}`);
+
+    async function visibleLines(page: Page): Promise<string[]> {
+        return page.locator('.monaco-editor').first().evaluate((editor) => {
+            const { top, bottom } = editor.getBoundingClientRect();
+            return Array.from(editor.querySelectorAll('.view-line'))
+                .map((line) => ({ box: line.getBoundingClientRect(), text: (line.textContent ?? '').replaceAll('\u00a0', ' ') }))
+                .filter(({ box }) => box.height > 0 && box.top >= top && box.bottom <= bottom)
+                .sort((first, second) => first.box.top - second.box.top)
+                .map(({ text }) => text);
+        });
+    }
+
+    async function goToLine(page: Page, line: number): Promise<void> {
+        await page.locator('.monaco-editor .view-lines').first().click();
+        await page.keyboard.press('Control+Home');
+        for (let current = 1; current < line; current += 1) await page.keyboard.press('ArrowDown');
+        await expect(page.getByText(`줄 ${line}, 열 1`, { exact: true })).toBeVisible();
+    }
+
+    test('실행하거나 콘솔을 보고 돌아와도 보던 자리와 되돌리기가 남는다', async ({ page }) => {
+        await open(page, LONG.join('\n'));
+        await goToLine(page, 40);
+        await page.keyboard.type('//', { delay: 30 });
+        await expect.poll(() => visibleLines(page)).toContain('//정수 값40 = 40');
+        const before = await visibleLines(page);
+
+        await page.getByRole('tab', { name: '콘솔' }).click();
+        await expect(page.getByRole('log')).toBeVisible();
+        await expect(page.locator('.monaco-editor').first()).toBeHidden();
+        await page.getByRole('tab', { name: '에디터' }).click();
+        await expect.poll(() => visibleLines(page)).toEqual(before);
+
+        await page.locator('[data-onboarding="run-button"]').click();
+        await expect(page.getByText('실행 완료 - 출력 없음')).toBeVisible({ timeout: 15_000 });
+        await page.getByRole('tab', { name: '에디터' }).click();
+        await expect.poll(() => visibleLines(page)).toEqual(before);
+        await expect(page.getByText('줄 40, 열 3', { exact: true })).toBeVisible();
+
+        await page.locator('.monaco-editor textarea, .monaco-editor .native-edit-context').first().focus();
+        await page.keyboard.press('Control+z');
+        await expect.poll(() => visibleLines(page)).toContain(LONG[39]);
+    });
+
+    test('실행이 실패하면 오류가 난 줄을 보여 주고, 다른 줄을 고치는 동안에는 화면을 옮기지 않는다', async ({ page }) => {
+        await open(page, LONG.with(49, '출럭(1)').join('\n'));
+        await page.locator('[data-onboarding="run-button"]').click();
+        await expect(page.getByRole('log')).toContainText('[에러] [줄 50]', { timeout: 15_000 });
+        await page.getByRole('tab', { name: '에디터' }).click();
+        await expect.poll(() => visibleLines(page)).toContain('출럭(1)');
+
+        await goToLine(page, 1);
+        await page.keyboard.press('Enter');
+        await expect(page.getByText('61줄', { exact: true })).toBeVisible();
+        await page.waitForTimeout(300);
+        expect(await visibleLines(page)).toContain(LONG[0]);
+    });
 });
 
 test.describe('playground 오류 줄 표시', () => {

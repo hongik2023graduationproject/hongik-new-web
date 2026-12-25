@@ -74,7 +74,7 @@ function TabbedPanels() {
         <TabsTrigger value="editor">에디터</TabsTrigger>
         <TabsTrigger value="console">콘솔</TabsTrigger>
       </TabsList>
-      <TabsContent value="editor" className="flex-1 overflow-hidden px-3 pb-3">
+      <TabsContent value="editor" forceMount className="flex-1 overflow-hidden px-3 pb-3 data-[state=inactive]:hidden">
         <EditorPanel />
       </TabsContent>
       <TabsContent value="console" className="flex-1 overflow-hidden px-3 pb-3">

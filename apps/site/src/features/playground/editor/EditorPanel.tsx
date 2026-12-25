@@ -52,7 +52,7 @@ export function EditorPanel() {
   const code = useAppSelector(selectActiveCode);
   const activeTabId = useAppSelector((state) => state.tabs.activeTabId);
   const theme = useAppSelector((state) => state.preferences.theme) === "dark" ? "hongik-dark" : "hongik-light";
-  // 휴대폰에서는 패널을 오갈 때마다 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
+  // 화면 폭이 바뀌면 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
   const [editorInstance, setEditorInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   useErrorLine(editorInstance);
