@@ -153,6 +153,31 @@ test.describe('문서 실행 예제의 키', () => {
         await expect(code).toHaveValue('    출력(1)\n    출력(2)');
     });
 
+    test('한 줄 안에서 글을 고르고 Tab을 눌러도 지우지 않고 그 줄을 들여쓴다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '출력(12)');
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('    출력(12)');
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('        출력(12)');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('    출력(12)');
+    });
+
+    test('주석과 문자열 속의 콜론 뒤에서는 들여쓰지 않는다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '// 합 구하기:');
+        await page.keyboard.press('Enter');
+        await type(page, '문자 주소 = "https://hongik.dev"');
+        await page.keyboard.press('Enter');
+        await type(page, '주소를 출력');
+        await expect(code).toHaveValue('// 합 구하기:\n문자 주소 = "https://hongik.dev"\n주소를 출력');
+    });
+
     test('넣은 들여쓰기를 되돌리고 다시 살린다', async ({ page }) => {
         const { code } = await openEmpty(page);
         await type(page, '시도:');
