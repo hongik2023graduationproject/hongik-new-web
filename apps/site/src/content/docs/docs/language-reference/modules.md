@@ -24,7 +24,7 @@ title: "모듈 & 가져오기"
 ```
 
 `메인.hik`:
-```hik
+```hik playground=false
 가져오기 "수학.hik"
 
 출력(제곱(5))      // 25
@@ -40,7 +40,7 @@ title: "모듈 & 가져오기"
 ```
 
 `메인.hik`:
-```hik
+```hik playground=false
 가져오기 "편지.hik"
 
 "안녕"을 "철수"에게 보내기    // 철수에게: 안녕
@@ -65,7 +65,7 @@ title: "모듈 & 가져오기"
 ```
 
 `메인.hik`:
-```hik
+```hik playground=false
 가져오기 "동물.hik"
 
 동물 강아지 = 동물("뽀삐", 3)
