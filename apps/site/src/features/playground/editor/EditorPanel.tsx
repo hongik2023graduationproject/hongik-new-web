@@ -69,6 +69,10 @@ export function EditorPanel() {
     mountedEditor.onDidChangeCursorPosition(({ position }) =>
       setCursor({ line: position.lineNumber, column: position.column }),
     );
+    // Monaco는 Windows와 iPhone에서 한 줄짜리 글의 줄바꿈을 CRLF로 정한다. 그러면 여러 줄 문자열의 길이가 달라진다.
+    const keepLineFeeds = () => mountedEditor.getModel()?.setEOL(monaco.editor.EndOfLineSequence.LF);
+    keepLineFeeds();
+    mountedEditor.onDidChangeModel(keepLineFeeds);
     leaveWithTabAfterEscape(mountedEditor, monaco);
     alignClauseOnColon(mountedEditor);
     setEditorInstance(mountedEditor);
