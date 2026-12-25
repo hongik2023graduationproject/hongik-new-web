@@ -100,6 +100,34 @@ test.describe('문서 실행 예제', () => {
     });
 });
 
+test.describe('조사로 부르기 튜토리얼', () => {
+    test('변수와 타입 다음에 읽고, 연산자로 이어진다', async ({ page }) => {
+        await page.goto('/docs/tutorials/basics-variables/');
+        await page.locator('a[rel="next"]').click();
+        await expect(page).toHaveURL(/\/docs\/tutorials\/basics-particles\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('조사로 부르기');
+        await expect(page.locator('a[rel="next"]')).toHaveAttribute('href', '/docs/tutorials/basics-operators/');
+    });
+
+    test('실행 예제가 본문에 적은 결과를 낸다', async ({ page }) => {
+        await page.goto('/docs/tutorials/basics-particles/');
+        const outputs = ['홍길동\n25', '[세종, 장영실]\n[세종, 장영실, 홍길동]', '모두 2명\n첫 이름은 2글자'];
+        await expect(page.locator('.inline-playground')).toHaveCount(outputs.length);
+        for (const [index, text] of outputs.entries()) {
+            const result = await runAndReadOutput(example(page, index));
+            expect(result.label).toBe('출력');
+            expect(result.text.trim()).toBe(text);
+        }
+    });
+
+    test('함수 작성하기의 조사 예제가 돈다', async ({ page }) => {
+        await page.goto('/docs/tutorials/intermediate-functions/');
+        const box = page.locator('.inline-playground').filter({ hasText: '보내기' });
+        const result = await runAndReadOutput(box);
+        expect(result.text.trim()).toBe('철수에게: 안녕\n영희에게: 생일 축하해');
+    });
+});
+
 test.describe('실행해보기 링크', () => {
     test('링크를 따라가면 플레이그라운드 편집기에 예제 코드가 들어간다', async ({ page }) => {
         await page.goto('/docs/getting-started/first-program/');

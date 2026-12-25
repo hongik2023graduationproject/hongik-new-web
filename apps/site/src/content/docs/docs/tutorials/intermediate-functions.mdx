@@ -55,6 +55,24 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 출력(인사("홍길동", "씨"))   // 홍길동씨
 ```
 
+## 조사로 부르는 함수
+
+인자가 하나인 함수는 그대로 `을/를`과 `의`로 부를 수 있습니다. 인자가 여럿이면 매개변수 이름 뒤에 한 칸 띄고 받을 조사를 적습니다:
+
+<InlinePlayground client:visible>
+
+```hik
+함수 보내기(문자 내용 을, 문자 사람 에게):
+    출력("{사람}에게: {내용}")
+
+"안녕"을 "철수"에게 보내기
+"영희"에게 "생일 축하해"를 보내기
+```
+
+</InlinePlayground>
+
+`보내기("안녕", "철수")`처럼 괄호로도 부를 수 있습니다. 쓸 수 있는 조사는 [조사로 부르기](/docs/language-reference/particles/#내-함수에-조사-정하기)에 있습니다.
+
 ## 재귀 함수
 
 함수가 자기 자신을 호출합니다:

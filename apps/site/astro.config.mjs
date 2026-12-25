@@ -130,6 +130,7 @@ export default defineConfig({
               label: '기초',
               items: [
                 { label: '변수와 타입', slug: 'docs/tutorials/basics-variables' },
+                { label: '조사로 부르기', slug: 'docs/tutorials/basics-particles' },
                 { label: '연산자', slug: 'docs/tutorials/basics-operators' },
                 { label: '조건문', slug: 'docs/tutorials/basics-conditionals' },
               ],
