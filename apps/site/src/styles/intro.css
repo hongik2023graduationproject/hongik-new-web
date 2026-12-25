@@ -134,6 +134,11 @@ h1 span {
   font-size: 1.0625rem;
 }
 
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
