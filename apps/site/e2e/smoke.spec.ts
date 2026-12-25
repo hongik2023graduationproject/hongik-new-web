@@ -88,6 +88,23 @@ test.describe('playground smoke', () => {
         await expect(page.getByRole('log')).not.toContainText(notice);
     });
 
+    test('조사로 부른 입력도 값을 적을 칸을 보여 준다', async ({ page }) => {
+        await page.goto('/playground/?code=1');
+        await page.locator('.monaco-editor .view-lines').first().click();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('문자 이름 = "이름? "을 입력', { delay: 30 });
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('"{이름}님"을 출력', { delay: 30 });
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByRole('log')).toContainText('입력할 값이 비어 있습니다', { timeout: 15_000 });
+
+        await page.getByLabel('입력할 값').click();
+        await page.keyboard.type('세종', { delay: 30 });
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByRole('log')).toContainText('세종님', { timeout: 15_000 });
+        await expect(page.getByRole('log')).not.toContainText('입력할 값이 비어 있습니다');
+    });
+
     test('외부 호스트(CDN)로 요청하지 않는다', async ({ page, baseURL }) => {
         const origin = new URL(baseURL!).origin;
         const external: string[] = [];
