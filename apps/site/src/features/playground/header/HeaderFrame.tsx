@@ -22,12 +22,14 @@ export function HeaderFrame({ start, children }: HeaderFrameProps) {
   );
 }
 
-/** 앱을 받기 전에 playground.astro가 먼저 그리는 머리글 */
+/** 앱을 받기 전에 playground.astro가 먼저 그리는 머리글. 글꼴을 받느라 앱이 늦어지지 않게 시스템 글꼴로 적는다. */
 export function LoadingHeader() {
   return (
-    <HeaderFrame start={<span className="text-sm text-muted-foreground">불러오는 중...</span>}>
-      <DocsLink />
-    </HeaderFrame>
+    <div className="contents [font-family:system-ui,sans-serif]">
+      <HeaderFrame start={<span className="text-sm text-muted-foreground">불러오는 중...</span>}>
+        <DocsLink />
+      </HeaderFrame>
+    </div>
   );
 }
 
