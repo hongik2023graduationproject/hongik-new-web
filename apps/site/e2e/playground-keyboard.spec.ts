@@ -317,3 +317,18 @@ test.describe('playground 자동 완성', () => {
         }
     });
 });
+
+test.describe('playground 문자열 속의 중괄호', () => {
+    for (const line of [
+        '문자 설정 = "\\{\\"포트\\": 3000\\}"',
+        '출력("{{ \\"키\\": 1 }}")',
+        '"중괄호 \\{ 하나"를 출력',
+        '"{이름}님"을 출력',
+    ]) {
+        test(`${line} 뒤에 짝이 남지 않는다`, async ({ page }) => {
+            await openEmpty(page);
+            await type(page, line);
+            await expect.poll(() => shownLines(page)).toEqual([line]);
+        });
+    }
+});

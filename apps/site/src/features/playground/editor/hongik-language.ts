@@ -17,7 +17,7 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
     ["(", ")"],
   ],
   autoClosingPairs: [
-    { open: "{", close: "}" },
+    { open: "{", close: "}", notIn: ["string"] },
     { open: "[", close: "]" },
     { open: "(", close: ")" },
     { open: '"', close: '"' },
