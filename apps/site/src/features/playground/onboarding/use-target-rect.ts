@@ -10,12 +10,17 @@ export function useTargetRect(target: string): DOMRect | null {
   }, [target]);
 
   useEffect(() => {
-    const firstMeasure = requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
+    let frame = requestAnimationFrame(measure);
+    // 폭에 따라 바뀌는 머리글은 resize 다음에 새로 그려진다.
+    const measureAfterRender = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    window.addEventListener("resize", measureAfterRender);
     window.addEventListener("scroll", measure, true);
     return () => {
-      cancelAnimationFrame(firstMeasure);
-      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measureAfterRender);
       window.removeEventListener("scroll", measure, true);
     };
   }, [measure]);

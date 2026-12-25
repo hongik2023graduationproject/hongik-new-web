@@ -2,13 +2,13 @@ import type { HongIkInterpreter, WasmExecutionResult } from "@hongik/wasm";
 import type { UnknownAction } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { runCode } from "./run-code";
-import { appendMessage, appendOutput, finishRun, setErrorLine } from "./store/execution";
+import { appendMessage, appendOutput, appendValue, finishRun, setErrorLine } from "./store/execution";
 
 function interpreterReturning(result: Partial<WasmExecutionResult> | Error): HongIkInterpreter {
   return {
     execute: vi.fn(async () => {
       if (result instanceof Error) throw result;
-      return { stdout: "", stderr: "", exitCode: 0, executionTime: 7, warnings: [], ...result };
+      return { stdout: "", stderr: "", value: null, exitCode: 0, executionTime: 7, warnings: [], ...result };
     }),
     getTokens: vi.fn(),
     reset: vi.fn(),
@@ -20,13 +20,13 @@ function interpreterReturning(result: Partial<WasmExecutionResult> | Error): Hon
   };
 }
 
-function setup(interpreter: HongIkInterpreter, options: { runtimeAvailable?: boolean } = {}) {
+function setup(interpreter: HongIkInterpreter, options: { runtimeAvailable?: boolean; code?: string } = {}) {
   const actions: UnknownAction[] = [];
   const slot = { acquire: vi.fn(async () => interpreter), discard: vi.fn() };
   const stopped = new AbortController();
   const run = () =>
     runCode({
-      code: "출력(1)",
+      code: options.code ?? "출력(1)",
       files: [{ path: "수학.hik", content: "정수 x = 1" }],
       input: "세종",
       slot,
@@ -42,6 +42,12 @@ describe("runCode", () => {
     const { actions, run } = setup(interpreterReturning({ stdout: "1" }));
     await run();
     expect(actions).toEqual([appendOutput("1"), finishRun({ executionTimeMs: 7 })]);
+  });
+
+  it("shows the value of the last expression after the output", async () => {
+    const { actions, run } = setup(interpreterReturning({ stdout: "1", value: "3" }), { code: "출력(1)\n1 + 2" });
+    await run();
+    expect(actions).toEqual([appendOutput("1"), appendValue("3"), finishRun({ executionTimeMs: 7 })]);
   });
 
   it("prints stderr with its marker and points at the error line", async () => {
@@ -98,7 +104,7 @@ describe("runCode", () => {
     const { actions, stopped, run } = setup(interpreter);
     vi.mocked(interpreter.execute).mockImplementation(async () => {
       stopped.abort();
-      return { stdout: "late", stderr: "", exitCode: 0, executionTime: 7, warnings: [] };
+      return { stdout: "late", stderr: "", value: null, exitCode: 0, executionTime: 7, warnings: [] };
     });
     await run();
     expect(actions).toEqual([]);

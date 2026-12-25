@@ -1,13 +1,14 @@
-import { steps } from "./steps";
+import type { TutorialStep } from "./steps";
 
 interface StepCardProps {
+  steps: TutorialStep[];
   index: number;
   onPrevious: () => void;
   onNext: () => void;
   onClose: () => void;
 }
 
-export function StepCard({ index, onPrevious, onNext, onClose }: StepCardProps) {
+export function StepCard({ steps, index, onPrevious, onNext, onClose }: StepCardProps) {
   return (
     <>
       <div className="mb-3">
@@ -17,12 +18,12 @@ export function StepCard({ index, onPrevious, onNext, onClose }: StepCardProps) 
         <h3 className="text-sm font-semibold text-foreground">
           {steps[index]?.title}
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm break-keep text-muted-foreground">
           {steps[index]?.description}
         </p>
       </div>
 
-      <ProgressDots current={index} />
+      <ProgressDots steps={steps} current={index} />
 
       <div className="flex items-center justify-between">
         <button
@@ -52,7 +53,7 @@ export function StepCard({ index, onPrevious, onNext, onClose }: StepCardProps) 
   );
 }
 
-function ProgressDots({ current }: { current: number }) {
+function ProgressDots({ steps, current }: { steps: TutorialStep[]; current: number }) {
   return (
     <div className="flex items-center justify-center gap-1.5 mb-3">
       {steps.map((step, index) => (

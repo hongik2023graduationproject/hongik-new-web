@@ -47,11 +47,3 @@
   background-color: color-mix(in srgb, var(--danger) 15%, transparent) !important;
   border-left: 3px solid var(--danger) !important;
 }
-.error-line-glyph {
-  background-color: var(--danger);
-  border-radius: 50%;
-  width: 8px !important;
-  height: 8px !important;
-  margin-left: 4px;
-  margin-top: 6px;
-}

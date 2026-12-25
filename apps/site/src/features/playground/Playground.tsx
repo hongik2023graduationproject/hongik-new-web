@@ -1,22 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ConsolePanel } from "./console/ConsolePanel";
 import { EditorPanel } from "./editor/EditorPanel";
 import { Header } from "./header/Header";
 import { useInitialCode } from "./hooks/use-initial-code";
 import { useIsWide } from "./hooks/use-is-wide";
+import { usePageTheme } from "./hooks/use-page-theme";
 import { MAX_RATIO, MIN_RATIO, usePanelRatio } from "./hooks/use-panel-ratio";
 import { useAppSelector } from "./store/hooks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
 export function Playground() {
-  const theme = useAppSelector((state) => state.preferences.theme);
   const isWide = useIsWide();
   useInitialCode();
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  usePageTheme();
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
@@ -74,7 +70,7 @@ function TabbedPanels() {
 
   return (
     <Tabs value={panel} onValueChange={setPanel} className="flex flex-1 flex-col overflow-hidden">
-      <TabsList className="mx-3 grid w-auto grid-cols-2">
+      <TabsList className="mx-3 grid w-auto grid-cols-2" data-onboarding="panel-tabs">
         <TabsTrigger value="editor">에디터</TabsTrigger>
         <TabsTrigger value="console">콘솔</TabsTrigger>
       </TabsList>

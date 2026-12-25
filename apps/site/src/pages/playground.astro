@@ -1,13 +1,16 @@
 ---
 // 플레이그라운드: 브라우저 WASM으로 코드를 실행하는 React 앱 하나를 통째로 띄운다.
-// 서버 렌더링할 내용이 없어 client:only로 섬을 마운트한다. Tailwind는 섬(PlaygroundApp)에서만 가져온다.
+// client:only라 앱을 받기 전에는 머리글의 틀만 보인다. 예제 코드는 공유 링크로 온 사람에게 엉뚱한 코드가 되므로 넣지 않는다. Tailwind는 섬(PlaygroundApp)에서만 가져온다.
+import { LoadingHeader } from '~/features/playground/header/HeaderFrame';
 import PlaygroundApp from '~/features/playground/PlaygroundApp';
+import { startingTheme } from '~/features/playground/store/starting-theme';
 
 const title = '홍익 플레이그라운드';
 const description =
   '한글 프로그래밍 언어 홍익(hong-ik)의 온라인 플레이그라운드. 브라우저에서 바로 한글로 코드를 작성하고 실행하세요.';
 const ogDescription = '한글 프로그래밍 언어 홍익의 온라인 플레이그라운드. 한글로 코드를 작성하고 즉시 실행해보세요.';
 const canonical = new URL('/playground/', Astro.site).href;
+const image = new URL('/og-image.png', Astro.site).href;
 ---
 
 <!doctype html>
@@ -16,6 +19,7 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <script is:inline set:html={`document.documentElement.dataset.theme = (${startingTheme})();`} />
     <meta name="description" content={description} />
     <meta
       name="keywords"
@@ -24,8 +28,8 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta name="application-name" content={title} />
     <meta name="format-detection" content="telephone=no, address=no, email=no" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4f8" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d2029" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -34,12 +38,19 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta property="og:site_name" content={title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={ogDescription} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content="한글 프로그래밍 언어 홍익의 온라인 플레이그라운드." />
+    <meta name="twitter:image" content={image} />
   </head>
   <body>
-    <PlaygroundApp client:only="react" />
-    <noscript>플레이그라운드는 브라우저에서 JavaScript와 WebAssembly로 실행됩니다. JavaScript를 켜 주세요.</noscript>
+    <PlaygroundApp client:only="react">
+      <LoadingHeader slot="fallback" />
+    </PlaygroundApp>
+    <noscript>
+      <style is:inline>[data-loading] { display: none; }</style>
+      <p class="px-3 text-sm break-keep">플레이그라운드는 브라우저에서 JavaScript와 WebAssembly로 실행됩니다. JavaScript를 켜 주세요.</p>
+    </noscript>
   </body>
 </html>

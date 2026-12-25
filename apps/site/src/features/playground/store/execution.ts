@@ -3,6 +3,8 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 export interface OutputLine {
   text: string;
   ts: number;
+  /** 출력이 아니라 마지막 식의 값 */
+  isValue?: boolean;
 }
 
 export interface ExecutionState {
@@ -70,6 +72,11 @@ const executionSlice = createSlice({
       const ts = Date.now();
       for (const text of action.payload.trimEnd().split("\n")) state.outputLines.push({ text, ts });
     },
+    appendValue(state, action: PayloadAction<string>) {
+      const ts = Date.now();
+      state.outputLines.push({ text: action.payload.slice(0, MAX_OUTPUT_LENGTH), ts, isValue: true });
+      if (action.payload.length > MAX_OUTPUT_LENGTH) state.outputLines.push({ text: TRUNCATION_NOTICE, ts });
+    },
     clearOutput: clear,
     setInput(state, action: PayloadAction<string>) {
       state.input = action.payload;
@@ -80,6 +87,6 @@ const executionSlice = createSlice({
   },
 });
 
-export const { startRun, finishRun, appendOutput, appendMessage, clearOutput, setErrorLine, setInput } = executionSlice.actions;
+export const { startRun, finishRun, appendOutput, appendMessage, appendValue, clearOutput, setErrorLine, setInput } = executionSlice.actions;
 
 export default executionSlice.reducer;

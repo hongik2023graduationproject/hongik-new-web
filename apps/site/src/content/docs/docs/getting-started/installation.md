@@ -1,5 +1,6 @@
 ---
 title: "설치 & 빌드"
+description: "Windows, macOS, Linux에서 홍익 소스를 받아 빌드하고 파일을 실행하는 방법을 안내합니다."
 ---
 
 :::tip[설치 없이 써 보기]

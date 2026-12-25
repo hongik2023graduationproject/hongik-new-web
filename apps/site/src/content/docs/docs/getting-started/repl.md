@@ -1,5 +1,6 @@
 ---
 title: "REPL 모드"
+description: "터미널에서 홍익 코드를 한 줄씩 입력하고 결과를 바로 보는 REPL의 사용법입니다."
 ---
 
 REPL(Read-Eval-Print Loop)은 대화형 쉘 환경입니다. 한 줄씩 코드를 입력하고 즉시 결과를 확인할 수 있습니다.

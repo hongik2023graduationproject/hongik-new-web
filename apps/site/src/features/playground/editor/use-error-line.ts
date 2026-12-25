@@ -14,7 +14,7 @@ export function useErrorLine(editorInstance: editor.IStandaloneCodeEditor | null
     const highlight = editorInstance.createDecorationsCollection([
       {
         range: { startLineNumber: errorLine, startColumn: 1, endLineNumber: errorLine, endColumn: 1 },
-        options: { isWholeLine: true, className: "error-line-highlight", glyphMarginClassName: "error-line-glyph" },
+        options: { isWholeLine: true, className: "error-line-highlight" },
       },
     ]);
     return () => highlight.clear();

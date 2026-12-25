@@ -5,6 +5,8 @@ export interface WasmExecutionResult {
     stderr: string;
     exitCode: number;
     executionTime: number;
+    /** 프로그램이 마지막에 남긴 값을 적은 글. 남긴 값이 없으면 `없음`이다. */
+    value: string | null;
     /** 실행 전 타입 검사에서 찾은 문제. 실행을 막지는 않는다. */
     warnings: TypeWarning[];
 }
@@ -203,6 +205,7 @@ export async function loadInterpreter(
                 stderr: parsed.error ? parsed.error.message : '',
                 exitCode: parsed.success ? 0 : 1,
                 executionTime,
+                value: parsed.result ?? null,
                 warnings: parsed.warnings ?? [],
             };
         },
