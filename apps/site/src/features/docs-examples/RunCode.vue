@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
 import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link'
-import { extractCode } from './extract-code'
 
-const wrapper = ref<HTMLElement>()
-const playgroundUrl = ref('')
-
-onMounted(() => {
-  if (!wrapper.value) return
-  const code = extractCode(wrapper.value)
-  if (code == null) return
-  playgroundUrl.value = buildShareUrl(code.trim(), PLAYGROUND_PATH)
-})
+const props = defineProps<{ code: string }>()
+const playgroundUrl = buildShareUrl(props.code, PLAYGROUND_PATH)
 </script>
 
 <template>
-  <div class="run-code-wrapper not-content" ref="wrapper">
+  <div class="run-code-wrapper not-content">
     <slot />
-    <div class="run-code-actions" v-if="playgroundUrl">
+    <div class="run-code-actions">
       <a :href="playgroundUrl" target="_blank" rel="noopener" class="run-code-button">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5v14l11-7z"/>

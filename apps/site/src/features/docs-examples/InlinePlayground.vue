@@ -202,6 +202,14 @@ const { onKeydown, stay } = useCodeKeys(runCode)
   font-family: inherit;
 }
 
+.action-btn[aria-busy] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.action-btn[aria-busy]::after {
+  content: '준비 중...';
+}
+
 .edit-btn {
   color: var(--sl-color-gray-2);
   background-color: transparent;

@@ -9,7 +9,6 @@ function example(page: Page, index: number): Locator {
 }
 
 async function hydrated(box: Locator): Promise<Locator> {
-    // client:visible 섬은 화면에 들어온 뒤 hydrate된다. 그 전의 클릭은 아무 일도 하지 않는다.
     await box.scrollIntoViewIfNeeded();
     await expect(box.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr', { timeout: 15_000 });
     return box;
@@ -98,6 +97,56 @@ test.describe('문서 실행 예제', () => {
         await box.getByRole('button', { name: /^실행/ }).click();
         await expect(live).toContainText('오류', { timeout: 15_000 });
         await expect(live).toContainText('0으로 나눌 수 없습니다');
+    });
+});
+
+test.describe('문서 실행 예제의 준비', () => {
+    async function holdScript(page: Page): Promise<() => void> {
+        let release = () => {};
+        const released = new Promise<void>((resolve) => (release = resolve));
+        await page.route('**/_astro/InlinePlayground*.js', async (route) => {
+            await released;
+            await route.continue();
+        });
+        return release;
+    }
+
+    test('준비되기 전에 누른 실행은 준비 중이라고 알리고, 준비되면 돈다', async ({ page }) => {
+        const release = await holdScript(page);
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 0);
+        const run = box.locator('.run-btn');
+        await run.click();
+        await run.click();
+        await expect(run).toHaveAccessibleName('실행 준비 중...');
+        release();
+        await expect(box.locator('.output-label')).toHaveText('출력', { timeout: 15_000 });
+        await expect(run).toHaveAccessibleName('실행');
+    });
+
+    test('준비되기 전에 누른 편집은 준비되면 편집 칸을 연다', async ({ page }) => {
+        const release = await holdScript(page);
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 0);
+        await box.locator('.edit-btn').click();
+        await expect(box.locator('.edit-btn')).toHaveAccessibleName('편집 준비 중...');
+        await expect(example(page, 1).locator('.edit-btn')).toHaveAccessibleName('편집');
+        release();
+        await expect(box.locator('textarea')).toBeFocused();
+        await expect(example(page, 1).locator('textarea')).toHaveCount(0);
+    });
+
+    test('화면 밖의 상자도 미리 준비하고, 인터프리터는 실행할 때 받는다', async ({ page }) => {
+        const requested: string[] = [];
+        page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = example(page, 1);
+        await expect(box.locator('xpath=ancestor::astro-island[1]')).not.toHaveAttribute('ssr');
+        await expect(box).not.toBeInViewport();
+        await page.waitForLoadState('networkidle');
+        expect(requested.filter((path) => path.startsWith('/hongik-w'))).toEqual([]);
+        await runAndReadOutput(box);
+        expect(requested).toContain('/hongik-wasm.js');
     });
 });
 
@@ -312,6 +361,12 @@ test.describe('연습 문제의 답', () => {
 });
 
 test.describe('실행해보기 링크', () => {
+    test('스크립트를 받기 전부터 누를 수 있다', async ({ request }) => {
+        const html = await (await request.get('/docs/getting-started/first-program/')).text();
+        const [, hash] = /<a href="\/playground\/(#code=[^"]*)"[^>]*class="run-code-button"/.exec(html)!;
+        expect(readSharedCode('', hash!)).toEqual({ kind: 'code', code: '출력("안녕하세요, hong-ik!")' });
+    });
+
     test('링크를 따라가면 플레이그라운드 편집기에 예제 코드가 들어간다', async ({ page }) => {
         await page.goto('/docs/getting-started/first-program/');
         const link = page.getByRole('link', { name: '실행해보기' }).first();
@@ -373,7 +428,7 @@ test.describe('플레이그라운드에서 열기 링크', () => {
                 examples.push({ path, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${hash}` });
             }
             for (const [link] of html.matchAll(/<a [^>]*href="\/playground\/[?#]code=[^>]*>/g)) {
-                if (!link.includes('class="open-in-playground"')) handwritten.push(`${path} ${link}`);
+                if (!/class="(open-in-playground|run-code-button)"/.test(link)) handwritten.push(`${path} ${link}`);
             }
         }
         expect(examples.length).toBeGreaterThan(250);
