@@ -71,7 +71,7 @@ export function TabBar() {
                     else setEditingId(null);
                   }}
                   aria-label="탭 이름"
-                  className="mx-3 my-1.5 w-20 border-b border-primary bg-transparent text-sm outline-hidden"
+                  className="mx-3 my-1.5 w-20 border-b border-primary bg-transparent text-sm outline-hidden pointer-coarse:text-base"
                 />
               ) : (
                 <button

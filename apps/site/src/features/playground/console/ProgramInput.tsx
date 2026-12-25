@@ -24,7 +24,7 @@ export function ProgramInput() {
         onChange={(event) => dispatch(setInput(event.target.value))}
         rows={3}
         spellCheck={false}
-        className="mt-2 w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-sm outline-hidden focus:ring-2 focus:ring-ring"
+        className="mt-2 w-full resize-y rounded-md border bg-background px-3 py-2 font-mono text-sm outline-hidden pointer-coarse:text-base focus:ring-2 focus:ring-ring"
       />
     </div>
   );

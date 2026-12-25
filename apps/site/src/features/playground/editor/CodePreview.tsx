@@ -4,7 +4,7 @@ export function CodePreview({ code }: { code: string }) {
     <pre
       role="region"
       aria-label="불러오는 중인 코드"
-      className="h-full w-full overflow-auto bg-card pt-4 font-mono text-[15px] leading-[26px] whitespace-pre-wrap"
+      className="h-full w-full overflow-auto bg-card pt-4 font-mono text-[15px] leading-[26px] whitespace-pre-wrap pointer-coarse:text-[16px] pointer-coarse:leading-[27px]"
     >
       {code.split("\n").map((line, index) => (
         <div key={index} className="grid grid-cols-[3ch_1fr] gap-x-[26px]">

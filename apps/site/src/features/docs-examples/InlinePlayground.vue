@@ -327,4 +327,11 @@ const { onKeydown, stay } = useCodeKeys(runCode)
     font-size: 12px;
   }
 }
+
+/* iPhone은 글자가 16px보다 작은 입력 칸을 누르면 화면을 확대하고 되돌리지 않는다. */
+@media (pointer: coarse) {
+  .code-editor textarea {
+    font-size: 16px;
+  }
+}
 </style>
