@@ -47,3 +47,19 @@ test('플레이그라운드를 공유하면 큰 그림이 함께 보인다', asy
         expect((await request.get(image.pathname)).headers()['content-type']).toBe('image/png');
     }
 });
+
+test('없는 주소로 오면 갈 곳을 알려 준다', async ({ page, request }) => {
+    const response = await page.goto('/docs/nope/');
+    expect(response!.status()).toBe(404);
+    const content = page.locator('main');
+    await expect(content).toContainText('페이지를 찾을 수 없습니다');
+    for (const [name, path] of [
+        ['홍익 소개', '/'],
+        ['문서 홈', '/docs/'],
+        ['조사로 부르기', '/docs/tutorials/basics-particles/'],
+        ['플레이그라운드', '/playground/'],
+    ] as const) {
+        await expect(content.getByRole('link', { name })).toHaveAttribute('href', path);
+        expect((await request.get(path)).ok()).toBe(true);
+    }
+});
