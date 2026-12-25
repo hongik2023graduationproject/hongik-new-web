@@ -130,8 +130,6 @@ hong-ik에서는 변수를 선언할 때 타입을 적고, 모든 값은 명확�
 출력(y)       // 10.0
 ```
 
-<a href="/playground/?code=%EB%AC%B8%EC%9E%90%20str%20%3D%20%2242%22%0A%EC%A0%95%EC%88%98%20num%20%3D%20%EC%A0%95%EC%88%98%EB%B3%80%ED%99%98(str)%0A%EC%B6%9C%EB%A0%A5(num)%0A%EC%B6%9C%EB%A0%A5(%ED%83%80%EC%9E%85(num))%0A%0A%EC%A0%95%EC%88%98%20n%20%3D%20100%0A%EB%AC%B8%EC%9E%90%20text%20%3D%20%EB%AC%B8%EC%9E%90%EB%B3%80%ED%99%98(n)%0A%EC%B6%9C%EB%A0%A5(text)%0A%EC%B6%9C%EB%A0%A5(%ED%83%80%EC%9E%85(text))" target="_blank">플레이그라운드에서 실행 →</a>
-
 ## 타입 확인
 
 `타입()` 함수는 값의 타입 이름을 문자열로 돌려줍니다:
@@ -143,8 +141,6 @@ hong-ik에서는 변수를 선언할 때 타입을 적고, 모든 값은 명확�
 문자 s = "hello"
 출력(타입(s))    // 문자
 ```
-
-<a href="/playground/?code=%EC%A0%95%EC%88%98%20x%20%3D%2010%0A%EC%B6%9C%EB%A0%A5(%ED%83%80%EC%9E%85(x))%0A%0A%EB%AC%B8%EC%9E%90%20s%20%3D%20%22hello%22%0A%EC%B6%9C%EB%A0%A5(%ED%83%80%EC%9E%85(s))%0A%0A%EB%B0%B0%EC%97%B4%20arr%20%3D%20%5B1%2C%202%2C%203%5D%0A%EC%B6%9C%EB%A0%A5(%ED%83%80%EC%9E%85(arr))" target="_blank">플레이그라운드에서 실행 →</a>
 
 ## 값 비교
 

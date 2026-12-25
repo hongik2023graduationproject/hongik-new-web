@@ -22,8 +22,6 @@ title: "함수 선언 & 호출"
 출력(결과)    // 10
 ```
 
-<a href="/playground/?code=%ED%95%A8%EC%88%98%20%EB%8D%94%ED%95%98%EA%B8%B0(%EC%A0%95%EC%88%98%20a%2C%20%EC%A0%95%EC%88%98%20b)%20-%3E%20%EC%A0%95%EC%88%98%3A%0A%20%20%20%20%EB%A6%AC%ED%84%B4%20a%20%2B%20b%0A%0A%EC%A0%95%EC%88%98%20%EA%B2%B0%EA%B3%BC%20%3D%20%EB%8D%94%ED%95%98%EA%B8%B0(3%2C%207)%0A%EC%B6%9C%EB%A0%A5(%EA%B2%B0%EA%B3%BC)" target="_blank">플레이그라운드에서 실행 →</a>
-
 `이름을 출력`, `명단에 "영희"를 추가`처럼 [조사로 부를](/docs/language-reference/particles/) 수도 있습니다.
 
 ## 반환값이 없는 함수
@@ -63,5 +61,3 @@ title: "함수 선언 & 호출"
 
 출력(팩토리얼(5))    // 120
 ```
-
-<a href="/playground/?code=%ED%95%A8%EC%88%98%20%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%96%BC(%EC%A0%95%EC%88%98%20n)%20-%3E%20%EC%A0%95%EC%88%98%3A%0A%20%20%20%20%EB%A7%8C%EC%95%BD%20n%20%3C%3D%201%20%EB%9D%BC%EB%A9%B4%3A%0A%20%20%20%20%20%20%20%20%EB%A6%AC%ED%84%B4%201%0A%20%20%20%20%EB%A6%AC%ED%84%B4%20n%20*%20%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%96%BC(n%20-%201)%0A%0A%EC%B6%9C%EB%A0%A5(%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%96%BC(5))%0A%EC%B6%9C%EB%A0%A5(%ED%8C%A9%ED%86%A0%EB%A6%AC%EC%96%BC(10))" target="_blank">플레이그라운드에서 실행 →</a>

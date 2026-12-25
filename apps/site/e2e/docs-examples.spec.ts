@@ -178,19 +178,24 @@ test.describe('플레이그라운드에서 열기 링크', () => {
         await expect(page.getByRole('link', { name: LINK })).toHaveCount(3);
     });
 
-    test('모든 문서의 링크가 오류 없이 도는 코드를 연다', async ({ page, request }) => {
+    test('모든 문서의 링크가 바로 위 코드에서 만들어지고, 오류 없이 도는 코드를 연다', async ({ page, request }) => {
         test.setTimeout(120_000);
         const sitemap = await (await request.get('/sitemap-0.xml')).text();
         const paths = Array.from(sitemap.matchAll(/<loc>[^<]*?(\/docs\/[^<]*)<\/loc>/g), (match) => match[1]!);
         const examples: { path: string; code: string }[] = [];
+        const handwritten: string[] = [];
         for (const path of paths) {
             const html = await (await request.get(path)).text();
             for (const [, hash] of html.matchAll(/<a class="open-in-playground" href="[^"#]*(#[^"]*)"/g)) {
                 const shared = readSharedCode('', hash!);
                 examples.push({ path, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${hash}` });
             }
+            for (const [link] of html.matchAll(/<a [^>]*href="\/playground\/[?#]code=[^>]*>/g)) {
+                if (!link.includes('class="open-in-playground"')) handwritten.push(`${path} ${link}`);
+            }
         }
         expect(examples.length).toBeGreaterThan(250);
+        expect(handwritten).toEqual([]);
 
         await page.goto('/docs/');
         const failures = await page.evaluate(async (all) => {

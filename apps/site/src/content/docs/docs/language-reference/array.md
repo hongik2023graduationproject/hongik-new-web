@@ -85,8 +85,6 @@ title: "배열 (Array)"
 출력(목록)    // [10, 2, 3]
 ```
 
-<a href="/playground/?code=%EB%B0%B0%EC%97%B4%20%EC%88%AB%EC%9E%90%EB%93%A4%20%3D%20%5B1%2C%202%2C%203%2C%204%2C%205%5D%0A%EC%B6%9C%EB%A0%A5(%EC%88%AB%EC%9E%90%EB%93%A4%5B0%5D)%0A%EC%B6%9C%EB%A0%A5(%EC%88%AB%EC%9E%90%EB%93%A4%5B-1%5D)%0A%EC%B6%9C%EB%A0%A5(%EA%B8%B8%EC%9D%B4(%EC%88%AB%EC%9E%90%EB%93%A4))%0A%0A%EC%B6%94%EA%B0%80(%EC%88%AB%EC%9E%90%EB%93%A4%2C%206)%0A%EC%B6%9C%EB%A0%A5(%EC%88%AB%EC%9E%90%EB%93%A4)" target="_blank">플레이그라운드에서 실행 →</a>
-
 ## 관련 내장 함수
 
 - [`길이(배열)`](/docs/builtin-functions/array/) - 배열 길이
