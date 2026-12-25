@@ -83,6 +83,26 @@ h1#_top {
   border: 1px solid var(--line);
 }
 
+.expressive-code .open-in-playground {
+  display: block;
+  width: fit-content;
+  margin: 0.25rem 0 0 auto;
+  padding: 0.25rem 0;
+  color: var(--text-soft);
+  font-size: var(--sl-text-sm);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+
+.expressive-code .open-in-playground:hover {
+  color: var(--ink);
+}
+
+/* 실행 상자에는 실행 버튼이 따로 있다 */
+:is(.inline-playground, .run-code-wrapper) .open-in-playground {
+  display: none;
+}
+
 /* 구획은 여백으로 나눈다 */
 .content-panel + .content-panel,
 .right-sidebar {

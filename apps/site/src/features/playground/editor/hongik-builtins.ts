@@ -18,6 +18,12 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     documentation: '사용자로부터 입력을 받습니다.\n\n예시: 입력("이름: ")',
     insertText: '입력(${1:"프롬프트"})',
   },
+  {
+    label: "오류내기",
+    detail: "오류 내기",
+    documentation: '오류를 내고 멈춥니다. 시도/실패로 잡을 수 있습니다.\n\n예시: 오류내기("잔액이 부족합니다")',
+    insertText: '오류내기(${1:"문장"})',
+  },
 
   {
     label: "길이",
@@ -257,9 +263,15 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     insertText: "파이()",
   },
   {
-    label: "자연수e",
+    label: "자연상수",
     detail: "자연상수 (e)",
-    documentation: "자연상수 e 값을 반환합니다 (2.71828...).\n\n예시: 자연수e() → 2.71828...",
+    documentation: "자연상수 e 값을 반환합니다 (2.71828...).\n\n예시: 자연상수() → 2.71828...",
+    insertText: "자연상수()",
+  },
+  {
+    label: "자연수e",
+    detail: "자연상수의 옛 이름",
+    documentation: "자연상수()와 같습니다.\n\n예시: 자연수e() → 2.71828...",
     insertText: "자연수e()",
   },
 

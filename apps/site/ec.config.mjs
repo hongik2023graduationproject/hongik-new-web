@@ -1,6 +1,7 @@
 // @ts-check
 import { defineEcConfig, ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
 import fs from 'node:fs';
+import { openInPlayground } from './src/features/docs-examples/open-in-playground.ts';
 import { darkPalette, lightPalette } from './src/lib/code-palette.ts';
 
 const grammar = JSON.parse(fs.readFileSync(new URL('./src/components/docs/hongik.tmLanguage.json', import.meta.url), 'utf-8'));
@@ -25,6 +26,7 @@ function themeOf(name, palette) {
 }
 
 export default defineEcConfig({
+  plugins: [openInPlayground],
   shiki: { langs: [{ ...grammar, name: 'hik', aliases: ['hongik', '홍익'] }] },
   themes: [themeOf('hongik-dark', darkPalette), themeOf('hongik-light', lightPalette)],
   useStarlightUiThemeColors: false,

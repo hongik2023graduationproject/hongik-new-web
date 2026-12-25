@@ -90,11 +90,10 @@ export function formatCode(code: string): string {
   return formatted.join("\n");
 }
 
-/** 언어는 들여쓰기를 네 칸 단위로 내려서 센다. 네 칸보다 좁게 쓴 코드는 폭 그대로 견준다. */
+/** 바깥 블록에서 반 단계 이상 들어간 줄은 블록에 남긴다. 네 칸 본문 아래의 세 칸 줄은 본문이다. */
 function leavesBlock(width: number, block: Block, parent: Block): boolean {
-  if (width >= block.width) return false;
-  const level = (spaces: number) => Math.floor(spaces / INDENT.length);
-  return width <= parent.width || (level(width) <= level(parent.width) && level(parent.width) < level(block.width));
+  const step = Math.min(block.width - parent.width, INDENT.length);
+  return width - parent.width < step / 2;
 }
 
 function closeGuessedSibling(blocks: Block[], content: string): void {

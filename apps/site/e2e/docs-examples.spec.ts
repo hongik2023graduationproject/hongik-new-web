@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { readSharedCode } from '../src/lib/share-link';
 
 // 문서 페이지의 실행 예제(InlinePlayground)와 "실행해보기" 링크(RunCode)를 실제 페이지에서 본다.
 // 실행 전 WASM 산출물이 public/에 있어야 한다(WASM_DEST=apps/site/public ./scripts/sync-wasm.sh).
@@ -100,6 +101,51 @@ test.describe('문서 실행 예제', () => {
     });
 });
 
+test.describe('직접 낸 오류', () => {
+    test('예외 처리 튜토리얼의 계좌가 음수 입금을 거절하고 잔액을 지킨다', async ({ page }) => {
+        await page.goto('/docs/tutorials/advanced-exceptions/');
+        const box = page.locator('.inline-playground').filter({ hasText: '오류내기' });
+        const result = await runAndReadOutput(box);
+        expect(result.label).toBe('출력');
+        expect(result.text.trim()).toBe('입금 실패: 입금할 금액은 0보다 커야 합니다\n15000');
+    });
+
+    test('오류 함수 문서를 사이드바에서 연다', async ({ page }) => {
+        await page.goto('/docs/builtin-functions/io/');
+        await page.locator('#starlight__sidebar').getByRole('link', { name: '오류 함수' }).click();
+        await expect(page).toHaveURL(/\/docs\/builtin-functions\/error\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('오류 함수');
+    });
+});
+
+test.describe('조사로 부르기 튜토리얼', () => {
+    test('변수와 타입 다음에 읽고, 연산자로 이어진다', async ({ page }) => {
+        await page.goto('/docs/tutorials/basics-variables/');
+        await page.locator('a[rel="next"]').click();
+        await expect(page).toHaveURL(/\/docs\/tutorials\/basics-particles\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('조사로 부르기');
+        await expect(page.locator('a[rel="next"]')).toHaveAttribute('href', '/docs/tutorials/basics-operators/');
+    });
+
+    test('실행 예제가 본문에 적은 결과를 낸다', async ({ page }) => {
+        await page.goto('/docs/tutorials/basics-particles/');
+        const outputs = ['홍길동\n25', '[세종, 장영실]\n[세종, 장영실, 홍길동]', '모두 2명\n첫 이름은 2글자'];
+        await expect(page.locator('.inline-playground')).toHaveCount(outputs.length);
+        for (const [index, text] of outputs.entries()) {
+            const result = await runAndReadOutput(example(page, index));
+            expect(result.label).toBe('출력');
+            expect(result.text.trim()).toBe(text);
+        }
+    });
+
+    test('함수 작성하기의 조사 예제가 돈다', async ({ page }) => {
+        await page.goto('/docs/tutorials/intermediate-functions/');
+        const box = page.locator('.inline-playground').filter({ hasText: '보내기' });
+        const result = await runAndReadOutput(box);
+        expect(result.text.trim()).toBe('철수에게: 안녕\n영희에게: 생일 축하해');
+    });
+});
+
 test.describe('실행해보기 링크', () => {
     test('링크를 따라가면 플레이그라운드 편집기에 예제 코드가 들어간다', async ({ page }) => {
         await page.goto('/docs/getting-started/first-program/');
@@ -108,5 +154,86 @@ test.describe('실행해보기 링크', () => {
         expect(href).toMatch(/^\/playground\/#code=/);
         await page.goto(href!);
         await expect(page.locator('.monaco-editor .view-lines').first()).toContainText('안녕하세요, hong-ik!', { timeout: 15_000 });
+    });
+});
+
+test.describe('플레이그라운드에서 열기 링크', () => {
+    const LINK = '플레이그라운드에서 열기';
+
+    test('조사로 부르기의 첫 예제는 바로 돌고, 나머지 예제에는 링크가 하나씩 있다', async ({ page }) => {
+        await page.goto('/docs/language-reference/particles/');
+        const box = page.locator('.inline-playground');
+        await expect(box).toHaveCount(1);
+        expect((await runAndReadOutput(box)).text.trim()).toBe('홍길동\n[철수, 영희, 민수]');
+        await expect(box.getByRole('link', { name: LINK })).toHaveCount(0);
+
+        const frames = page.locator('.expressive-code').filter({ visible: true });
+        await expect(frames).toHaveCount(8);
+        await expect(page.getByRole('link', { name: LINK })).toHaveCount(7);
+    });
+
+    test('실행해보기 링크가 있는 예제에는 겹치지 않는다', async ({ page }) => {
+        await page.goto('/docs/getting-started/first-program/');
+        const box = page.locator('.run-code-wrapper');
+        await expect(box.getByRole('link', { name: '실행해보기' })).toHaveCount(1);
+        await expect(box.getByRole('link', { name: LINK })).toHaveCount(0);
+    });
+
+    test('누르면 새 창의 플레이그라운드에 그 예제가 열린다', async ({ page }) => {
+        await page.goto('/docs/language-reference/particles/');
+        const opened = page.waitForEvent('popup');
+        await page.getByRole('link', { name: LINK }).first().click();
+        const playground = await opened;
+        await expect(playground.locator('.monaco-editor .view-lines').first()).toContainText('점수들의 합계', { timeout: 15_000 });
+    });
+
+    test('다른 파일이 있어야 도는 조각에는 링크가 없다', async ({ page }) => {
+        await page.goto('/docs/language-reference/modules/');
+        const imports = page.locator('.expressive-code').filter({ hasText: /^가져오기/ });
+        await expect(imports).toHaveCount(4);
+        await expect(imports.getByRole('link', { name: LINK })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: LINK })).toHaveCount(3);
+    });
+
+    test('모든 문서의 링크가 바로 위 코드에서 만들어지고, 오류 없이 도는 코드를 연다', async ({ page, request }) => {
+        test.setTimeout(120_000);
+        const sitemap = await (await request.get('/sitemap-0.xml')).text();
+        const paths = Array.from(sitemap.matchAll(/<loc>[^<]*?(\/docs\/[^<]*)<\/loc>/g), (match) => match[1]!);
+        const examples: { path: string; code: string }[] = [];
+        const handwritten: string[] = [];
+        for (const path of paths) {
+            const html = await (await request.get(path)).text();
+            for (const [, hash] of html.matchAll(/<a class="open-in-playground" href="[^"#]*(#[^"]*)"/g)) {
+                const shared = readSharedCode('', hash!);
+                examples.push({ path, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${hash}` });
+            }
+            for (const [link] of html.matchAll(/<a [^>]*href="\/playground\/[?#]code=[^>]*>/g)) {
+                if (!link.includes('class="open-in-playground"')) handwritten.push(`${path} ${link}`);
+            }
+        }
+        expect(examples.length).toBeGreaterThan(250);
+        expect(handwritten).toEqual([]);
+
+        await page.goto('/docs/');
+        const failures = await page.evaluate(async (all) => {
+            const worker = new Worker('/hongik-worker.js');
+            let id = 0;
+            const send = (message: object) =>
+                new Promise<{ type: string; message?: string; result?: string }>((resolve) => {
+                    worker.onmessage = (event) => resolve(event.data);
+                    worker.postMessage({ id: ++id, ...message });
+                });
+            await send({ type: 'init', wasmUrl: '/hongik-wasm.js' });
+            const failed: string[] = [];
+            for (const { path, code } of all) {
+                await send({ type: 'reset' });
+                const response = await send({ type: 'execute', code, input: '1\n2', timeoutMs: 5_000 });
+                const raw = response.result ?? response.message ?? '';
+                if (response.type !== 'execute' || !JSON.parse(raw).success) failed.push(`${path}\n${code}\n${raw}`);
+            }
+            worker.terminate();
+            return failed;
+        }, examples);
+        expect(failures).toEqual([]);
     });
 });

@@ -12,7 +12,18 @@ export interface TabsState {
   activeTabId: string;
 }
 
-const DEFAULT_CODE = `// 홍익 플레이그라운드에 오신 것을 환영합니다!
+const DEFAULT_CODE = `// 고쳐서 실행해 보세요
+배열 명단 = ["세종", "장영실"]
+명단에 "홍길동"을 추가
+
+각각 문자 이름 명단에서:
+    "{이름}님, 반갑습니다"를 출력
+
+"모두 {명단의 길이}명입니다"를 출력
+`;
+
+/** 전에 기본 코드였던 글. 브라우저에 저장된 채로 다시 오는 방문자가 있다. */
+const PREVIOUS_DEFAULT_CODE = `// 홍익 플레이그라운드에 오신 것을 환영합니다!
 // 예제를 선택하거나 직접 코드를 작성해보세요.
 
 함수 인사(문자 이름) -> 문자:
@@ -20,6 +31,10 @@ const DEFAULT_CODE = `// 홍익 플레이그라운드에 오신 것을 환영합
 
 출력(인사("세계"))
 `;
+
+function isUntouched(code: string): boolean {
+  return code === DEFAULT_CODE || code === PREVIOUS_DEFAULT_CODE || code.trim() === "";
+}
 
 export function createDefaultTab(): Tab {
   return { id: nanoid(), name: "메인", code: DEFAULT_CODE };
@@ -62,7 +77,7 @@ const tabsSlice = createSlice({
       const active = state.tabs.find((tab) => tab.id === state.activeTabId);
       if (same) {
         state.activeTabId = same.id;
-      } else if (active && (active.code === DEFAULT_CODE || active.code.trim() === "")) {
+      } else if (active && isUntouched(active.code)) {
         active.code = action.payload;
       } else {
         const added: Tab = { id: nanoid(), name: uniqueTabName("공유 코드", state.tabs), code: action.payload };

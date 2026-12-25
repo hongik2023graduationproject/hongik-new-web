@@ -121,6 +121,7 @@ export default defineConfig({
             { label: '시각 함수', slug: 'docs/builtin-functions/time' },
             { label: 'JSON 함수', slug: 'docs/builtin-functions/json' },
             { label: '파일 I/O', slug: 'docs/builtin-functions/file-io' },
+            { label: '오류 함수', slug: 'docs/builtin-functions/error' },
           ],
         },
         {
@@ -130,6 +131,7 @@ export default defineConfig({
               label: '기초',
               items: [
                 { label: '변수와 타입', slug: 'docs/tutorials/basics-variables' },
+                { label: '조사로 부르기', slug: 'docs/tutorials/basics-particles' },
                 { label: '연산자', slug: 'docs/tutorials/basics-operators' },
                 { label: '조건문', slug: 'docs/tutorials/basics-conditionals' },
               ],
