@@ -135,4 +135,51 @@ test.describe('playground 휴대폰', () => {
         }
         await expect(card).toHaveCount(0);
     });
+
+    test('초점이 메뉴 밖으로 나가면 메뉴를 닫는다', async ({ page }) => {
+        await open(page);
+        const menuButton = page.getByRole('button', { name: '메뉴' });
+        const docsLink = page.getByRole('link', { name: '문서' });
+
+        await menuButton.click();
+        await page.keyboard.press('?');
+        await expect(page.getByRole('dialog', { name: '키보드 단축키' })).toBeVisible();
+        await expect(page.locator('#header-menu')).toBeHidden();
+        await page.keyboard.press('Escape');
+        await expect(menuButton).toBeFocused();
+
+        await menuButton.click();
+        await docsLink.focus();
+        await expect(docsLink).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(docsLink).toBeHidden();
+    });
+
+    test('튜토리얼 중에 화면을 돌려도 대상을 가리킨다', async ({ page }) => {
+        await open(page);
+        await page.getByRole('button', { name: '메뉴' }).click();
+        await page.getByRole('button', { name: '단축키 도움말' }).click();
+        await page.getByRole('button', { name: '튜토리얼 다시 보기' }).click();
+        await page.getByRole('dialog', { name: '온보딩 튜토리얼' }).getByRole('button', { name: '다음' }).click();
+        const distance = () =>
+            page.evaluate(() => {
+                const button = document.querySelector('[data-onboarding="run-button"]')!.getBoundingClientRect();
+                const hole = document.querySelector('#onboarding-mask rect[fill="black"]')!;
+                const holeCenter = Number(hole.getAttribute('x')) + Number(hole.getAttribute('width')) / 2;
+                return Math.abs(button.left + button.width / 2 - holeCenter);
+            });
+        await expect.poll(distance).toBeLessThanOrEqual(1);
+        for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
+            await page.setViewportSize(viewport);
+            await expect.poll(distance).toBeLessThanOrEqual(1);
+        }
+    });
+
+    test('띄어쓰기 없는 긴 값도 콘솔 폭에서 줄을 바꾼다', async ({ page }) => {
+        await open(page, `"${'a'.repeat(300)}"`);
+        await page.locator('[data-onboarding="run-button"]').click();
+        const log = page.getByRole('log', { name: '콘솔 출력' });
+        await expect(log).toContainText('실행 시간:', { timeout: 15_000 });
+        expect(await log.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    });
 });

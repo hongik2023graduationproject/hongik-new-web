@@ -1,5 +1,5 @@
 import { BookOpen, CircleQuestionMark, CodeXml, Ellipsis } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { useRef, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { Button } from "../ui/button";
 import { useThemeSwitch } from "./use-theme-switch";
 
@@ -15,9 +15,14 @@ interface HeaderMenuProps {
 /** 좁은 화면에서 실행과 공유가 아닌 도구를 모은 메뉴 */
 export function HeaderMenu({ buttonRef, onFormat, onOpenHelp }: HeaderMenuProps) {
   const { label, Icon, toggle } = useThemeSwitch();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const closeWhenFocusLeaves = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) menuRef.current?.hidePopover();
+  };
 
   return (
-    <>
+    <div onBlur={closeWhenFocusLeaves}>
       <Button
         ref={buttonRef}
         variant="ghost"
@@ -31,6 +36,7 @@ export function HeaderMenu({ buttonRef, onFormat, onOpenHelp }: HeaderMenuProps)
         <Ellipsis className="h-4 w-4" />
       </Button>
       <div
+        ref={menuRef}
         id={MENU_ID}
         popover="auto"
         onClick={(event) => event.currentTarget.hidePopover()}
@@ -50,7 +56,7 @@ export function HeaderMenu({ buttonRef, onFormat, onOpenHelp }: HeaderMenuProps)
           문서
         </a>
       </div>
-    </>
+    </div>
   );
 }
 

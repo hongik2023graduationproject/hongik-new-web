@@ -18,7 +18,7 @@ export function StepCard({ steps, index, onPrevious, onNext, onClose }: StepCard
         <h3 className="text-sm font-semibold text-foreground">
           {steps[index]?.title}
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm break-keep text-muted-foreground">
           {steps[index]?.description}
         </p>
       </div>

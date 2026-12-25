@@ -37,7 +37,7 @@ export function ConsoleOutput({ lines, query, showTimestamp }: ConsoleOutputProp
 
   return (
     <div ref={scrollRef} role="log" aria-label="콘솔 출력" className="flex-1 overflow-auto px-5 py-3">
-      <pre className="font-mono text-[15px] leading-relaxed whitespace-pre-wrap">
+      <pre className="font-mono text-[15px] leading-relaxed break-words whitespace-pre-wrap">
         {lines.map((line) => (
           <OutputRow key={line.number} line={line} query={query} showTimestamp={showTimestamp} />
         ))}
