@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { readSharedCode } from '../src/lib/share-link';
 
 // 문서 페이지의 실행 예제(InlinePlayground)와 "실행해보기" 링크(RunCode)를 실제 페이지에서 본다.
 // 실행 전 WASM 산출물이 public/에 있어야 한다(WASM_DEST=apps/site/public ./scripts/sync-wasm.sh).
@@ -136,5 +137,81 @@ test.describe('실행해보기 링크', () => {
         expect(href).toMatch(/^\/playground\/#code=/);
         await page.goto(href!);
         await expect(page.locator('.monaco-editor .view-lines').first()).toContainText('안녕하세요, hong-ik!', { timeout: 15_000 });
+    });
+});
+
+test.describe('플레이그라운드에서 열기 링크', () => {
+    const LINK = '플레이그라운드에서 열기';
+
+    test('조사로 부르기의 첫 예제는 바로 돌고, 나머지 예제에는 링크가 하나씩 있다', async ({ page }) => {
+        await page.goto('/docs/language-reference/particles/');
+        const box = page.locator('.inline-playground');
+        await expect(box).toHaveCount(1);
+        expect((await runAndReadOutput(box)).text.trim()).toBe('홍길동\n[철수, 영희, 민수]');
+        await expect(box.getByRole('link', { name: LINK })).toHaveCount(0);
+
+        const frames = page.locator('.expressive-code').filter({ visible: true });
+        await expect(frames).toHaveCount(7);
+        await expect(page.getByRole('link', { name: LINK })).toHaveCount(6);
+    });
+
+    test('실행해보기 링크가 있는 예제에는 겹치지 않는다', async ({ page }) => {
+        await page.goto('/docs/getting-started/first-program/');
+        const box = page.locator('.run-code-wrapper');
+        await expect(box.getByRole('link', { name: '실행해보기' })).toHaveCount(1);
+        await expect(box.getByRole('link', { name: LINK })).toHaveCount(0);
+    });
+
+    test('누르면 새 창의 플레이그라운드에 그 예제가 열린다', async ({ page }) => {
+        await page.goto('/docs/language-reference/particles/');
+        const opened = page.waitForEvent('popup');
+        await page.getByRole('link', { name: LINK }).first().click();
+        const playground = await opened;
+        await expect(playground.locator('.monaco-editor .view-lines').first()).toContainText('점수들의 합계', { timeout: 15_000 });
+    });
+
+    test('다른 파일이 있어야 도는 조각에는 링크가 없다', async ({ page }) => {
+        await page.goto('/docs/language-reference/modules/');
+        const imports = page.locator('.expressive-code').filter({ hasText: /^가져오기/ });
+        await expect(imports).toHaveCount(4);
+        await expect(imports.getByRole('link', { name: LINK })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: LINK })).toHaveCount(3);
+    });
+
+    test('모든 문서의 링크가 오류 없이 도는 코드를 연다', async ({ page, request }) => {
+        test.setTimeout(120_000);
+        const sitemap = await (await request.get('/sitemap-0.xml')).text();
+        const paths = Array.from(sitemap.matchAll(/<loc>[^<]*?(\/docs\/[^<]*)<\/loc>/g), (match) => match[1]!);
+        const examples: { path: string; code: string }[] = [];
+        for (const path of paths) {
+            const html = await (await request.get(path)).text();
+            for (const [, hash] of html.matchAll(/<a class="open-in-playground" href="[^"#]*(#[^"]*)"/g)) {
+                const shared = readSharedCode('', hash!);
+                examples.push({ path, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${hash}` });
+            }
+        }
+        expect(examples.length).toBeGreaterThan(250);
+
+        await page.goto('/docs/');
+        const failures = await page.evaluate(async (all) => {
+            const worker = new Worker('/hongik-worker.js');
+            let id = 0;
+            const send = (message: object) =>
+                new Promise<{ type: string; message?: string; result?: string }>((resolve) => {
+                    worker.onmessage = (event) => resolve(event.data);
+                    worker.postMessage({ id: ++id, ...message });
+                });
+            await send({ type: 'init', wasmUrl: '/hongik-wasm.js' });
+            const failed: string[] = [];
+            for (const { path, code } of all) {
+                await send({ type: 'reset' });
+                const response = await send({ type: 'execute', code, input: '1\n2', timeoutMs: 5_000 });
+                const raw = response.result ?? response.message ?? '';
+                if (response.type !== 'execute' || !JSON.parse(raw).success) failed.push(`${path}\n${code}\n${raw}`);
+            }
+            worker.terminate();
+            return failed;
+        }, examples);
+        expect(failures).toEqual([]);
     });
 });
