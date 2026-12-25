@@ -101,6 +101,23 @@ test.describe('문서 실행 예제', () => {
     });
 });
 
+test.describe('직접 낸 오류', () => {
+    test('예외 처리 튜토리얼의 계좌가 음수 입금을 거절하고 잔액을 지킨다', async ({ page }) => {
+        await page.goto('/docs/tutorials/advanced-exceptions/');
+        const box = page.locator('.inline-playground').filter({ hasText: '오류내기' });
+        const result = await runAndReadOutput(box);
+        expect(result.label).toBe('출력');
+        expect(result.text.trim()).toBe('입금 실패: 입금할 금액은 0보다 커야 합니다\n15000');
+    });
+
+    test('오류 함수 문서를 사이드바에서 연다', async ({ page }) => {
+        await page.goto('/docs/builtin-functions/io/');
+        await page.locator('#starlight__sidebar').getByRole('link', { name: '오류 함수' }).click();
+        await expect(page).toHaveURL(/\/docs\/builtin-functions\/error\/$/);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('오류 함수');
+    });
+});
+
 test.describe('조사로 부르기 튜토리얼', () => {
     test('변수와 타입 다음에 읽고, 연산자로 이어진다', async ({ page }) => {
         await page.goto('/docs/tutorials/basics-variables/');

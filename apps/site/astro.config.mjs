@@ -121,6 +121,7 @@ export default defineConfig({
             { label: '시각 함수', slug: 'docs/builtin-functions/time' },
             { label: 'JSON 함수', slug: 'docs/builtin-functions/json' },
             { label: '파일 I/O', slug: 'docs/builtin-functions/file-io' },
+            { label: '오류 함수', slug: 'docs/builtin-functions/error' },
           ],
         },
         {
