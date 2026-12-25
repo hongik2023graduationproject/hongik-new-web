@@ -307,9 +307,15 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
   },
   {
     label: "채우기",
-    detail: "길이 맞추기",
-    documentation: '문자열이 정한 길이가 될 때까지 뒤를 채웁니다.\n\n예시: 채우기("7", 3, "0") → "700"',
+    detail: "뒤를 채워 길이 맞추기",
+    documentation: '문자열이 정한 길이가 될 때까지 뒤를 채웁니다.\n\n예시: 채우기("사과", 5, ".") → "사과..."',
     insertText: '채우기(${1:문자열}, ${2:길이}, ${3:" "})',
+  },
+  {
+    label: "앞채우기",
+    detail: "앞을 채워 길이 맞추기",
+    documentation: '문자열이 정한 길이가 될 때까지 앞을 채웁니다.\n\n예시: 앞채우기("7", 3, "0") → "007"',
+    insertText: '앞채우기(${1:문자열}, ${2:길이}, ${3:"0"})',
   },
   {
     label: "부분문자",
