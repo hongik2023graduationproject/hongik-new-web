@@ -11,3 +11,7 @@ export function indentationAfter(line: string): string {
 export function indentLines(lines: string): string {
   return lines.replace(/^(?=.)/gm, INDENT);
 }
+
+export function outdentLines(lines: string): string {
+  return lines.replace(/^((?: {4})*) {1,4}(?! )/gm, "$1");
+}

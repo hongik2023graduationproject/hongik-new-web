@@ -217,6 +217,68 @@ test.describe('문서 실행 예제의 키', () => {
         await expect(code).toHaveValue('    출력(12)');
     });
 
+    test('줄 앞의 빈칸에서 Backspace를 누르면 한 단계를 지우고, 되돌리면 살아난다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '반복 정수 i = 0 부터 2 까지:');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(i)');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Backspace');
+        await type(page, '출력(9)');
+        await expect(code).toHaveValue('반복 정수 i = 0 부터 2 까지:\n    출력(i)\n출력(9)');
+
+        for (const _ of '출력(9)') await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Tab');
+        await type(page, '  ');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue(/\n {4}출력\(9\)$/);
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue(/\n {6}출력\(9\)$/);
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue(/\n {4}출력\(9\)$/);
+    });
+
+    test('글자 뒤나 고른 글에서는 Backspace가 하나만 지운다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '     가  ');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue('     가 ');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Backspace');
+        await expect(code).toHaveValue('     ');
+    });
+
+    test('Shift+Tab은 한 단계를 내어 쓰고, 커서와 고른 줄을 지킨다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '만약 참 라면:');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(1)');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('만약 참 라면:\n출력(1)');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toBeFocused();
+        await type(page, ' ');
+        await expect(code).toHaveValue('만약 참 라면:\n출력(1) ');
+
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('    만약 참 라면:\n    출력(1) ');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('        만약 참 라면:\n        출력(1) ');
+    });
+
+    test('Esc 다음 Shift+Tab은 칸에서 나간다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).not.toBeFocused();
+        await expect(code).toHaveValue('    ');
+    });
+
     test('주석과 문자열 속의 콜론 뒤에서는 들여쓰지 않는다', async ({ page }) => {
         const { code } = await openEmpty(page);
         await type(page, '// 합 구하기:');
