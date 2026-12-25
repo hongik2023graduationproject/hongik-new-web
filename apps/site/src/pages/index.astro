@@ -12,17 +12,17 @@ const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Cod
 
 const title = '홍익 — 한글로 쓰는 프로그래밍 언어';
 const description =
-  '만약, 반복, 함수. 한글 키워드로 쓰는 프로그래밍 언어 홍익(hong-ik)입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
+  '홍익(hong-ik)은 ‘명단에 "홍길동"을 추가’처럼 함수를 조사로 부르는 프로그래밍 언어입니다. 키워드도 오류 메시지도 한국어입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
 const site = 'https://hongik.tolelom.xyz';
 const repository = 'https://github.com/hongik2023graduationproject/hong-ik';
 
 /** 대괄호로 묶은 낱말이 문장의 뼈대다. 화면에는 라임색으로 나온다. */
 const phrases = [
+  { hik: '명단[에] "영희"[를 추가]', python: 'roster.append("영희")', topic: '조사로 부르기', link: '/docs/language-reference/particles/' },
   { hik: '[만약] 나이 >= 19 [그리고] 회원[이라면]:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
   { hik: '[반복] 남은횟수 > 0 [동안]:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/while/' },
   { hik: '[반복] 정수 i = 0[부터] 10[까지]:', python: 'for i in range(0, 10):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
   { hik: '[각각] 문자 이름 명단[에서]:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
-  { hik: '명단[에] "영희"[를 추가]', python: 'roster.append("영희")', topic: '조사로 부르기', link: '/docs/language-reference/particles/' },
   { hik: '[함수] 제곱(정수 x) -> 정수:', python: 'def square(x: int) -> int:', topic: '함수', link: '/docs/language-reference/functions/' },
   { hik: '[클래스] 고양이 < 동물:', python: 'class Cat(Animal):', topic: '클래스와 상속', link: '/docs/language-reference/classes/' },
   { hik: '[시도]: … [실패] 오류:', python: 'try: … except Exception as e:', topic: '예외 처리', link: '/docs/language-reference/exception-handling/' },
@@ -89,8 +89,8 @@ const mistakes = [
           <h1><b>한글로</b> 쓰는 <span>프로그래밍 언어</span></h1>
           <div>
             <p class="lead">
-              홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로
-              실행해 볼 수 있습니다.
+              홍익은 <strong>명단에 "홍길동"을 추가</strong>처럼 함수를 조사로 부르는 프로그래밍 언어입니다. 키워드도 오류
+              메시지도 한국어입니다. 설치하지 않고 브라우저에서 바로 실행해 볼 수 있습니다.
             </p>
             <div class="actions">
               <a class="button primary" href="/playground/">플레이그라운드 열기</a>

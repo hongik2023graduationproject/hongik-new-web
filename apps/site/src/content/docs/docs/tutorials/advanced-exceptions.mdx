@@ -5,11 +5,11 @@ description: "0으로 나누기와 타입 변환에서 나는 오류를 잡아 �
 
 import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-이 튜토리얼에서는 오류를 안전하게 처리하는 방법을 배웁니다.
+실행하다가 오류가 나면 프로그램이 멈춥니다. 이런 오류를 예외라고도 합니다. 이 튜토리얼에서는 오류가 나도 멈추지 않게 하는 법을 배웁니다.
 
 ## 시도/실패 기본
 
-`시도`/`실패`로 오류를 처리합니다:
+오류가 날 수 있는 코드를 `시도` 아래에 적습니다. 오류가 나면 `실패` 아래로 넘어갑니다. 이때 `실패` 뒤에 적은 `오류`에 오류 문장이 담깁니다:
 
 <InlinePlayground client:visible>
 
@@ -49,7 +49,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 0
 ```
 
-함수 안에서 `시도` 블록이 `리턴`으로 끝나도, 오류가 나면 `실패` 블록이 실행됩니다.
+`리턴`에 적은 계산에서 오류가 나도 `실패`로 넘어갑니다. `[줄 3]`은 오류가 난 줄의 번호입니다.
 
 ### 타입 변환 오류
 
@@ -74,6 +74,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ### 파일 처리
 
+`파일읽기`는 파일에 적힌 글을 가져옵니다. 파일이 없으면 오류가 납니다:
+
 ```hik
 시도:
     문자 내용 = 파일읽기("설정.txt")
@@ -83,7 +85,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
     // 기본값 사용
 ```
 
-웹 플레이그라운드에서는 미리 준비된 파일이 없으므로 항상 `실패` 블록이 실행됩니다.
+플레이그라운드에는 `설정.txt`가 없으므로 `실패` 아래가 실행됩니다.
 
 ## 오류 직접 내기
 
@@ -122,9 +124,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 15000
 ```
 
-`오류내기`를 만나면 함수가 그 자리에서 멈추므로 잔액은 바뀌지 않습니다. `실패`는 적은 문장을 그대로 받습니다.
+`오류내기`를 만나면 함수가 그 자리에서 멈추므로 잔액은 바뀌지 않습니다. 적은 문장은 `실패` 뒤의 `오류`에 그대로 담깁니다.
 
 ## 실전 예제: 안전한 계산기
+
+`"10 + 5"`를 빈칸마다 나누면 `"10"`, `"+"`, `"5"`가 됩니다. 이 값들로 계산합니다:
 
 ```hik
 함수 계산(문자 식):
@@ -161,4 +165,4 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 다음 단계
 
-- [프로젝트 예제](/docs/tutorials/advanced-projects/) - 종합 프로젝트
+- [프로젝트 예제](/docs/tutorials/advanced-projects/) - 배운 것을 모아 쓰기

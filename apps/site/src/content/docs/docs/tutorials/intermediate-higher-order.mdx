@@ -5,11 +5,11 @@ description: "배열의 값을 한꺼번에 바꾸고, 골라내고, 하나로 �
 
 import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-이 튜토리얼에서는 함수를 인자로 전달하여 배열을 변환하는 방법을 배웁니다.
+고차 함수는 다른 함수를 인자로 받는 함수입니다. 이 튜토리얼에서는 고차 함수로 배열을 다루는 법을 배웁니다.
 
 ## 매핑 - 배열 변환
 
-배열의 각 요소에 함수를 적용합니다:
+`매핑`은 배열의 값마다 함수를 부르고 그 결과를 새 배열에 담습니다. 함수를 넘길 때는 `두배`처럼 괄호 없이 이름만 적습니다:
 
 <InlinePlayground client:visible>
 
@@ -26,7 +26,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 걸러내기 - 조건 필터
 
-조건에 맞는 요소만 선택합니다:
+`걸러내기`는 함수가 `참`을 돌려준 값만 모읍니다:
 
 <InlinePlayground client:visible>
 
@@ -43,7 +43,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 줄이기 - 값 축약
 
-배열을 하나의 값으로 합칩니다:
+`줄이기`는 배열을 하나의 값으로 합칩니다. 마지막 `0`은 시작 값입니다. 여기에 배열의 값을 차례로 더합니다:
 
 <InlinePlayground client:visible>
 
@@ -59,7 +59,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 조합하기
 
-고차 함수를 연결하면 강력한 데이터 처리가 가능합니다:
+한 함수의 결과를 다음 함수에 넘겨 이어서 처리합니다:
 
 <InlinePlayground client:visible>
 
@@ -75,7 +75,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 배열 데이터 = [-3, -1, 0, 2, 5]
 
-// 양수만 골라서 제곱하고 합산
+// 양수만 골라 제곱하고 모두 더하기
 배열 양수들 = 걸러내기(데이터, 양수)      // [2, 5]
 배열 제곱들 = 매핑(양수들, 제곱)           // [4, 25]
 정수 결과 = 줄이기(제곱들, 합, 0)         // 29
@@ -87,7 +87,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 직접 만들어 보기
 
-내장 고차 함수가 하는 일은 `각각` 반복문과 `함수` 타입 매개변수만으로 만들 수 있습니다. 안에서 무슨 일이 일어나는지 볼 때 좋은 연습입니다:
+`매핑`과 `걸러내기`를 직접 만들어 봅니다. 매개변수의 타입을 `함수`로 적으면 함수를 받을 수 있습니다:
 
 <InlinePlayground client:visible>
 
@@ -125,6 +125,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 실전 예제: 단어 분석
 
+세 글자 이상인 단어만 고릅니다. `분리`는 문자열을 빈칸마다 나누어 배열로 만듭니다:
+
 ```hik
 함수 긴단어(문자 단어) -> 논리:
     리턴 길이(단어) >= 3
@@ -147,4 +149,4 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 다음 단계
 
-- [클래스와 상속](/docs/tutorials/advanced-oop/) - 객체 지향 프로그래밍
+- [클래스와 상속](/docs/tutorials/advanced-oop/) - 값과 함수를 한데 묶기

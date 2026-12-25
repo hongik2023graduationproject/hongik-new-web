@@ -1,6 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { samples } from '../src/features/landing/samples';
 
+test('첫 화면과 검색 결과가 조사로 부르는 언어라고 말한다', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hero .lead')).toContainText('명단에 "홍길동"을 추가');
+    await expect(page.locator('.hero .lead')).toContainText('함수를 조사로 부르는');
+    for (const name of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+        await expect(page.locator(`meta[${name}]`)).toHaveAttribute('content', /함수를 조사로 부르는/);
+    }
+    await expect(page.locator('.phrases li').first()).toContainText('조사로 부르기');
+});
+
 test.describe('소개 페이지 실행 상자', () => {
     for (const sample of samples) {
         test(`${sample.label} 예제를 실행하면 미리 보여 준 결과와 같다`, async ({ page }) => {

@@ -70,3 +70,22 @@ test('소개 페이지의 머리글에서 영어 안내로 갈 수 있다', asyn
     await expect(english).toHaveAttribute('href', 'https://github.com/hongik2023graduationproject/hong-ik/blob/main/README_EN.md');
     await expect(english).toHaveAttribute('lang', 'en');
 });
+
+for (const [word, title] of [
+    ['break', '반복 … 동안 (while)'],
+    ['continue', '반복 … 동안 (while)'],
+    ['딕셔너리', '사전 (Dictionary)'],
+    ['무작위', '수학 함수'],
+    ['형변환', '타입 변환'],
+    ['리스트', '배열 (Array)'],
+    ['len', '배열 & 컬렉션 함수'],
+    ['주석', '첫 프로그램'],
+] as const) {
+    test(`문서 검색: ${word} → ${title}`, async ({ page }) => {
+        await page.goto('/docs/');
+        await page.locator('site-search button[data-open-modal]').click();
+        await page.locator('.pagefind-ui__search-input').fill(word);
+        const pages = page.locator('.pagefind-ui__result-title:not(.pagefind-ui__result-nested *)');
+        await expect(pages.filter({ hasText: title }).first()).toBeVisible({ timeout: 10_000 });
+    });
+}

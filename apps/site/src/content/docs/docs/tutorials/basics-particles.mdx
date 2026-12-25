@@ -59,7 +59,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 의
 
-`명단의 길이`는 `길이(명단)`과 같습니다. 문자열 안의 `{}`에도 쓸 수 있습니다:
+`명단의 길이`는 `길이(명단)`과 같습니다. `길이`는 배열에 값이 몇 개 있는지, 문자열이 몇 글자인지 셉니다.
+
+문자열 안에 중괄호 `{}`를 쓰면 그 자리에 값이 들어갑니다. 이것을 문자열 보간이라고 합니다. `{}` 안에서도 `명단의 길이`를 쓸 수 있습니다.
+
+`명단[0]`은 명단의 첫 값입니다. 번호는 0부터 셉니다:
 
 <InlinePlayground client:visible>
 
@@ -74,9 +78,9 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 괄호로 부를 때
 
-괄호로 부르는 것도 정식 문법입니다. 읽기 쉬운 쪽을 고르세요.
+괄호로 불러도 됩니다. 읽기 쉬운 쪽을 고르세요.
 
-`최대`처럼 조사를 받지 않는 함수는 괄호로 부릅니다. 배열에서 값을 지우는 `삭제`도 괄호로 부르고, 지울 자리의 번호를 적습니다. 번호는 0부터 셉니다:
+괄호로만 부르는 함수도 있습니다. `최대(3, 5)`는 두 수 가운데 큰 수를 구합니다. 배열에서 값을 지우는 `삭제`도 괄호로 부르고, 지울 자리의 번호를 적습니다:
 
 ```hik
 출력(최대(3, 5))    // 5
@@ -88,7 +92,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 연습 문제
 
-괄호로 쓴 세 줄을 조사로 바꿔 보세요:
+괄호로 쓴 세 줄을 조사로 바꿔 보세요. **플레이그라운드에서 열기**를 누르면 이 코드를 고칠 수 있습니다:
 
 ```hik
 배열 장보기 = ["우유"]
@@ -98,7 +102,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 출력(길이(장보기))
 ```
 
-이렇게 쓸 수 있습니다:
+<details>
+<summary>답 보기</summary>
 
 ```hik
 배열 장보기 = ["우유"]
@@ -107,6 +112,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 장보기를 출력           // [우유, 달걀]
 장보기의 길이를 출력    // 2
 ```
+
+</details>
 
 ## 다음 단계
 

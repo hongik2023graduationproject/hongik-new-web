@@ -288,6 +288,29 @@ test.describe('조사로 부르기 튜토리얼', () => {
     });
 });
 
+test.describe('연습 문제의 답', () => {
+    for (const [path, count] of [
+        ['basics-variables', 3],
+        ['basics-particles', 1],
+        ['basics-operators', 1],
+        ['basics-conditionals', 1],
+        ['intermediate-arrays', 1],
+    ] as const) {
+        test(`${path}의 답은 접혀 있고, 펼치면 플레이그라운드에서 열 수 있다`, async ({ page }) => {
+            await page.goto(`/docs/tutorials/${path}/`);
+            const answers = page.locator('details').filter({ has: page.locator('summary', { hasText: '답 보기' }) });
+            await expect(answers).toHaveCount(count);
+            for (const answer of await answers.all()) {
+                const link = answer.getByRole('link', { name: '플레이그라운드에서 열기' });
+                await expect(answer.locator('pre')).toBeHidden();
+                await answer.locator('summary').click();
+                await expect(answer.locator('pre')).toBeVisible();
+                await expect(link).toBeVisible();
+            }
+        });
+    }
+});
+
 test.describe('실행해보기 링크', () => {
     test('링크를 따라가면 플레이그라운드 편집기에 예제 코드가 들어간다', async ({ page }) => {
         await page.goto('/docs/getting-started/first-program/');
@@ -377,5 +400,55 @@ test.describe('플레이그라운드에서 열기 링크', () => {
             return failed;
         }, examples);
         expect(failures).toEqual([]);
+    });
+
+    test('코드 아래에 적은 출력이 실제 출력과 같다', async ({ page, request }) => {
+        test.setTimeout(120_000);
+        const sitemap = await (await request.get('/sitemap-0.xml')).text();
+        const paths = Array.from(sitemap.matchAll(/<loc>[^<]*?(\/docs\/[^<]*)<\/loc>/g), (match) => match[1]!);
+        await page.goto('/docs/');
+        const shown = await page.evaluate(async (all) => {
+            const found: { path: string; href: string; expected: string }[] = [];
+            for (const path of all) {
+                const html = await (await fetch(path)).text();
+                const content = new DOMParser().parseFromString(html, 'text/html').querySelector('.sl-markdown-content');
+                for (const label of content?.querySelectorAll('p') ?? []) {
+                    if (!/^(출력|실행 결과):$/.test(label.textContent!.trim())) continue;
+                    const href = label.previousElementSibling?.querySelector('a.open-in-playground')?.getAttribute('href');
+                    const lines = label.nextElementSibling?.querySelectorAll('.ec-line');
+                    if (!href || !lines) continue;
+                    found.push({ path, href, expected: Array.from(lines, (line) => line.textContent!.trimEnd()).join('\n') });
+                }
+            }
+            return found;
+        }, paths);
+        expect(shown.length).toBeGreaterThan(30);
+
+        const examples = shown.map(({ path, href, expected }) => {
+            const shared = readSharedCode('', href.slice(href.indexOf('#')));
+            return { path, expected, code: shared.kind === 'code' ? shared.code : `읽을 수 없는 링크 ${href}` };
+        });
+        const different = await page.evaluate(async (all) => {
+            const worker = new Worker('/hongik-worker.js');
+            let id = 0;
+            const send = (message: object) =>
+                new Promise<{ message?: string; result?: string }>((resolve) => {
+                    worker.onmessage = (event) => resolve(event.data);
+                    worker.postMessage({ id: ++id, ...message });
+                });
+            await send({ type: 'init', wasmUrl: '/hongik-wasm.js' });
+            const failed: string[] = [];
+            for (const { path, code, expected } of all) {
+                await send({ type: 'reset' });
+                const response = await send({ type: 'execute', code, input: '1\n2', timeoutMs: 5_000 });
+                const raw = response.result ?? response.message ?? '';
+                if (!raw.startsWith('{') || String(JSON.parse(raw).output).trimEnd() !== expected.trimEnd()) {
+                    failed.push(`${path}\n${code}\n적은 출력:\n${expected}\n실제:\n${raw}`);
+                }
+            }
+            worker.terminate();
+            return failed;
+        }, examples);
+        expect(different).toEqual([]);
     });
 });
