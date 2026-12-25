@@ -70,6 +70,41 @@ test.describe('playground smoke', () => {
         await expect(page.locator('pre').filter({ hasText: '세종님, 안녕하세요' })).toContainText('이름: 세종', { timeout: 15_000 });
     });
 
+    test('입력할 값을 비우고 실행하면 결과 끝에서 적을 자리를 알려 준다', async ({ page }) => {
+        const notice = '입력할 값이 비어 있습니다. 아래 칸에 한 줄씩 적고 다시 실행하세요.';
+        const code = '정수 나이 = 정수변환(입력("나이? "))\n출력(나이 + 1)';
+        await page.goto(`/playground/?code=${encodeURIComponent(code)}`);
+        await page.locator('.monaco-editor .view-lines').first().click();
+        await page.keyboard.press('Control+Enter');
+        const lines = page.getByRole('log').locator('pre > span');
+        await expect(lines.last()).toContainText(notice, { timeout: 15_000 });
+        await expect(page.getByRole('log')).toContainText('[에러]');
+        await expect(page.getByLabel('입력할 값')).not.toBeFocused();
+
+        await page.getByLabel('입력할 값').click();
+        await page.keyboard.type('20', { delay: 30 });
+        await page.locator('[data-onboarding="run-button"]').click();
+        await expect(page.getByRole('log')).toContainText('21', { timeout: 15_000 });
+        await expect(page.getByRole('log')).not.toContainText(notice);
+    });
+
+    test('조사로 부른 입력도 값을 적을 칸을 보여 준다', async ({ page }) => {
+        await page.goto('/playground/?code=1');
+        await page.locator('.monaco-editor .view-lines').first().click();
+        await page.keyboard.press('Control+A');
+        await page.keyboard.type('문자 이름 = "이름? "을 입력', { delay: 30 });
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('"{이름}님"을 출력', { delay: 30 });
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByRole('log')).toContainText('입력할 값이 비어 있습니다', { timeout: 15_000 });
+
+        await page.getByLabel('입력할 값').click();
+        await page.keyboard.type('세종', { delay: 30 });
+        await page.keyboard.press('Control+Enter');
+        await expect(page.getByRole('log')).toContainText('세종님', { timeout: 15_000 });
+        await expect(page.getByRole('log')).not.toContainText('입력할 값이 비어 있습니다');
+    });
+
     test('외부 호스트(CDN)로 요청하지 않는다', async ({ page, baseURL }) => {
         const origin = new URL(baseURL!).origin;
         const external: string[] = [];

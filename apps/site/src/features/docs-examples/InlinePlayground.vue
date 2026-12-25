@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
 import { extractCode } from './extract-code'
+import { indentNewLine, useCodeKeys } from './use-code-keys'
 import { runExample } from '~/lib/shared-interpreter'
 
 const wrapper = ref<HTMLElement>()
@@ -46,9 +47,11 @@ function onInput(e: Event) {
   const target = e.target as HTMLTextAreaElement
   editableCode.value = target.value
   autoResize(target)
+  if ((e as InputEvent).inputType === 'insertLineBreak') indentNewLine(target)
 }
 
 async function runCode() {
+  if (isRunning.value) return
   isRunning.value = true
   output.value = ''
   hasError.value = false
@@ -57,6 +60,8 @@ async function runCode() {
   hasError.value = result.isError
   isRunning.value = false
 }
+
+const { onKeydown, stay } = useCodeKeys(runCode)
 </script>
 
 <template>
@@ -70,7 +75,10 @@ async function runCode() {
         ref="textareaEl"
         :value="editableCode"
         @input="onInput($event)"
-        aria-label="코드 편집"
+        @keydown="onKeydown"
+        @mousedown="stay"
+        @blur="stay"
+        aria-label="코드 편집. 나가려면 Esc를 누른 다음 Tab을 누르세요."
         spellcheck="false"
         autocomplete="off"
         autocorrect="off"
@@ -79,46 +87,42 @@ async function runCode() {
     </div>
 
     <div class="playground-actions">
-      <div class="actions-left">
-        <button
-          v-if="!isEditing"
-          class="action-btn edit-btn"
-          @click="startEdit"
-          title="코드 편집"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          편집
-        </button>
-        <button
-          v-if="isEditing"
-          class="action-btn reset-btn"
-          @click="resetCode"
-          title="원래 코드로 복원"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1 4 1 10 7 10"/>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-          </svg>
-          복원
-        </button>
-      </div>
-      <div class="actions-right">
-        <button
-          class="action-btn run-btn"
-          :class="{ running: isRunning }"
-          :disabled="isRunning"
-          @click="runCode"
-        >
-          <svg v-if="!isRunning" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          <span v-if="isRunning" class="spinner" />
-          {{ isRunning ? '실행 중...' : '실행' }}
-        </button>
-      </div>
+      <button
+        v-if="!isEditing"
+        class="action-btn edit-btn"
+        @click="startEdit"
+        title="코드 편집"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        편집
+      </button>
+      <button
+        class="action-btn run-btn"
+        :class="{ running: isRunning }"
+        :disabled="isRunning"
+        @click="runCode"
+      >
+        <svg v-if="!isRunning" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <span v-if="isRunning" class="spinner" />
+        {{ isRunning ? '실행 중...' : '실행' }}
+      </button>
+      <button
+        v-if="isEditing"
+        class="action-btn reset-btn"
+        @click="resetCode"
+        title="원래 코드로 복원"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        복원
+      </button>
     </div>
 
     <div aria-live="polite">
@@ -184,12 +188,6 @@ async function runCode() {
   background-color: var(--hik-code-bg);
 }
 
-.actions-left,
-.actions-right {
-  display: flex;
-  gap: 8px;
-}
-
 .action-btn {
   display: inline-flex;
   align-items: center;
@@ -214,6 +212,7 @@ async function runCode() {
 }
 
 .reset-btn {
+  order: -1;
   color: var(--sl-color-gray-2);
   background-color: transparent;
 }

@@ -101,6 +101,139 @@ test.describe('문서 실행 예제', () => {
     });
 });
 
+test.describe('문서 실행 예제의 키', () => {
+    async function openEmpty(page: Page): Promise<{ box: Locator; code: Locator }> {
+        await page.goto('/docs/tutorials/basics-conditionals/');
+        const box = await hydrated(example(page, 0));
+        await box.getByRole('button', { name: '편집' }).click();
+        const code = box.locator('textarea');
+        await expect(code).toBeFocused();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Delete');
+        return { box, code };
+    }
+
+    const type = (page: Page, text: string) => page.keyboard.type(text, { delay: 30 });
+
+    test('콜론 뒤에서 네 칸 들여쓰고, 다음 줄은 앞줄을 따르고, Ctrl+Enter로 실행한다', async ({ page }) => {
+        const { box, code } = await openEmpty(page);
+        await type(page, '만약 참 라면: // 늘');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(1)');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(2)');
+        await expect(code).toHaveValue('만약 참 라면: // 늘\n    출력(1)\n    출력(2)');
+        await page.keyboard.press('Control+Enter');
+        await expect(box.locator('.output-content')).toHaveText(/^1\n2\s*$/, { timeout: 15_000 });
+        await expect(code).toBeFocused();
+        await expect(code).toHaveValue('만약 참 라면: // 늘\n    출력(1)\n    출력(2)');
+    });
+
+    test('Tab은 빈칸 네 개를 넣고, 이어 빈칸을 쳐도 쓴 코드가 남는다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '정수 x = 1');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Space');
+        await expect(code).toBeFocused();
+        await expect(code).toHaveValue('정수 x = 1\n     ');
+    });
+
+    test('여러 줄을 고르고 Tab을 누르면 지우지 않고 들여쓴다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '출력(1)');
+        await page.keyboard.press('Enter');
+        await type(page, '출력(2)');
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('    출력(1)\n    출력(2)');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('        출력(1)\n        출력(2)');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('    출력(1)\n    출력(2)');
+    });
+
+    test('한 줄 안에서 글을 고르고 Tab을 눌러도 지우지 않고 그 줄을 들여쓴다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '출력(12)');
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Shift+ArrowLeft');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('    출력(12)');
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('        출력(12)');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('    출력(12)');
+    });
+
+    test('주석과 문자열 속의 콜론 뒤에서는 들여쓰지 않는다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '// 합 구하기:');
+        await page.keyboard.press('Enter');
+        await type(page, '문자 주소 = "https://hongik.dev"');
+        await page.keyboard.press('Enter');
+        await type(page, '주소를 출력');
+        await expect(code).toHaveValue('// 합 구하기:\n문자 주소 = "https://hongik.dev"\n주소를 출력');
+    });
+
+    test('넣은 들여쓰기를 되돌리고 다시 살린다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '시도:');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        await expect(code).toHaveValue('시도:\n        ');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue(/^시도:?$/);
+        await page.keyboard.press('ControlOrMeta+Shift+Z');
+        await expect(code).toHaveValue('시도:\n        ');
+    });
+
+    test('Esc 다음 Tab으로 실행을 거쳐 복원으로 나간다', async ({ page }) => {
+        const { box, code } = await openEmpty(page);
+        await expect(code).toHaveAccessibleName(/Esc.*Tab/);
+        await type(page, '출력(1)');
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Tab');
+        await expect(box.getByRole('button', { name: '실행' })).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(box.getByRole('button', { name: '복원' })).toBeFocused();
+        await expect(code).toHaveValue('출력(1)');
+    });
+
+    test('Esc 뒤에 다른 키를 치면 Tab이 다시 들여쓴다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await page.keyboard.press('Escape');
+        await type(page, '1');
+        await page.keyboard.press('Tab');
+        await expect(code).toBeFocused();
+        await expect(code).toHaveValue('1    ');
+    });
+
+    test('한글을 조합하는 동안의 키는 가로채지 않고, 조합을 끝낸 Enter 뒤에도 들여쓴다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '시도:');
+        await page.keyboard.press('Enter');
+        // 입력기의 Enter: 조합 중인 keydown, 글자 확정, 줄바꿈 순서로 온다. 줄바꿈에는 keydown이 따로 없다.
+        const client = await page.context().newCDPSession(page);
+        await client.send('Input.imeSetComposition', { text: '가', selectionStart: 1, selectionEnd: 1 });
+        const intercepted = await code.evaluate((element) =>
+            ['Tab', 'Enter'].map((key) => {
+                const event = new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true });
+                element.dispatchEvent(event);
+                return event.defaultPrevented;
+            }),
+        );
+        expect(intercepted).toEqual([false, false]);
+        await client.send('Input.insertText', { text: '가' });
+        await client.send('Input.dispatchKeyEvent', { type: 'char', text: '\r' });
+        await expect(code).toHaveValue('시도:\n    가\n    ');
+        await type(page, '나');
+        await expect(code).toHaveValue('시도:\n    가\n    나');
+    });
+});
+
 test.describe('직접 낸 오류', () => {
     test('예외 처리 튜토리얼의 계좌가 음수 입금을 거절하고 잔액을 지킨다', async ({ page }) => {
         await page.goto('/docs/tutorials/advanced-exceptions/');
