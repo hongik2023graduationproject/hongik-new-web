@@ -167,3 +167,65 @@ async function openAsMac(browser: Browser): Promise<Page> {
     await context.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }));
     return context.newPage();
 }
+
+test.describe('playground 자동 들여쓰기', () => {
+    // Monaco는 앞 글자의 낱말 분석이 끝나야 들여쓰므로 사람처럼 사이를 두고 친다.
+    async function type(page: Page, lines: string[]): Promise<void> {
+        await openWith(page, '1');
+        await focusEditor(page);
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Delete');
+        for (const [index, line] of lines.entries()) {
+            if (index > 0) await page.keyboard.press('Enter');
+            for (const character of line) {
+                await page.keyboard.insertText(character);
+                await page.waitForTimeout(30);
+            }
+        }
+    }
+
+    const shownLines = (page: Page) =>
+        page.locator('.monaco-editor .view-line').evaluateAll((elements) =>
+            elements
+                .map((element) => ({ top: parseFloat((element as HTMLElement).style.top), text: element.textContent ?? '' }))
+                .sort((first, second) => first.top - second.top)
+                .map(({ text }) => text.replaceAll('\u00a0', ' ')),
+        );
+
+    async function expectTyped(page: Page, lines: string[], indented: string[]): Promise<void> {
+        await type(page, lines);
+        await expect.poll(() => shownLines(page)).toEqual(indented);
+    }
+
+    test('콜론으로 끝난 줄 다음은 한 단계 들여쓴다', async ({ page }) => {
+        await expectTyped(page, ['함수 인사():', '만약 참 라면: // 늘', '출력(1)', '출력(2)'], [
+            '함수 인사():',
+            '    만약 참 라면: // 늘',
+            '        출력(1)',
+            '        출력(2)',
+        ]);
+    });
+
+    test('아니면과 실패는 짝이 되는 줄에 맞춘다', async ({ page }) => {
+        await expectTyped(page, ['만약 참 라면:', '출력(1)', '아니면:', '출력(2)'], [
+            '만약 참 라면:',
+            '    출력(1)',
+            '아니면:',
+            '    출력(2)',
+        ]);
+        await expectTyped(page, ['시도:', '출력(1)', '실패 이유:', '이유를 출력'], [
+            '시도:',
+            '    출력(1)',
+            '실패 이유:',
+            '    이유를 출력',
+        ]);
+    });
+
+    test('경우는 비교 안에 두고, 실패로 시작하는 이름은 내어 쓰지 않는다', async ({ page }) => {
+        await expectTyped(page, ['비교 1:', '경우 1:', '실패횟수 = 1'], [
+            '비교 1:',
+            '    경우 1:',
+            '        실패횟수 = 1',
+        ]);
+    });
+});
