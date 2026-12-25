@@ -5,9 +5,11 @@ description: "학생 성적 관리, 숫자 맞추기 게임, 피보나치 수열
 
 import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-지금까지 배운 내용을 종합하는 실전 프로젝트입니다.
+지금까지 배운 것을 모아 프로그램 네 개를 만듭니다.
 
 ## 프로젝트 1: 학생 성적 관리
+
+사전은 값마다 이름표를 붙여 담습니다. 이 이름표를 키라고 합니다. `{}`는 빈 사전입니다. `학생에 "이름"을 이름으로 설정`은 `"이름"`이라는 키로 값을 담습니다. 꺼낼 때는 `학생["이름"]`이라고 씁니다:
 
 ```hik
 클래스 성적관리:
@@ -38,11 +40,13 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 점수: [95, 88, 91]
 ```
 
-보간 식 안의 따옴표는 `{학생["이름"]}`처럼 그대로 씁니다.
+문자열의 `{}` 안에서도 `{학생["이름"]}`처럼 따옴표를 그대로 씁니다.
 
 ## 프로젝트 2: 숫자 맞추기 게임
 
-힌트를 보면서 이어서 입력하는 게임이라 CLI(`HongIk`)에 어울립니다. [플레이그라운드](/playground/)에서는 **입력할 값** 칸에 추측할 숫자를 여러 줄 미리 적어 두고 실행합니다.
+`난수(1, 100)`은 1부터 100까지의 수 가운데 하나를 아무렇게나 고릅니다. 정답을 맞힐 때까지 되풀이합니다. `중단`은 반복문을 바로 빠져나갑니다.
+
+[플레이그라운드](/playground/)에서는 **입력할 값** 칸에 추측할 숫자를 한 줄에 하나씩 미리 적고 실행합니다. 힌트를 보며 하나씩 입력하려면 [홍익을 설치](/docs/getting-started/installation/)해 실행하세요:
 
 ```hik
 정수 정답 = 난수(1, 100)
@@ -70,6 +74,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 ```
 
 ## 프로젝트 3: 피보나치 수열
+
+피보나치 수열은 앞의 두 수를 더해 다음 수를 만듭니다. 0과 1로 시작합니다:
 
 <InlinePlayground client:visible>
 

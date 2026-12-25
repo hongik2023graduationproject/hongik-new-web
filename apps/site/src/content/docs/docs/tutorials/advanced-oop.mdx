@@ -5,7 +5,7 @@ description: "학생 클래스에서 시작해 상속을 배우고 은행 계좌
 
 import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-이 튜토리얼에서는 객체 지향 프로그래밍을 배웁니다.
+이 튜토리얼에서는 클래스를 만들고 물려받는 법을 배웁니다. 이렇게 값과 함수를 묶어 프로그램을 짜는 방식을 객체 지향이라고 합니다.
 
 ## 클래스 정의와 사용
 
@@ -54,11 +54,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 이름과 나이는 학생마다 다르므로 `생성`에서 받습니다. 성적은 누구나 빈 배열로 시작하므로 필드에 `= []`로 처음 값을 적습니다. 배열은 학생마다 따로 만들어집니다.
 
-`평균`은 `-> 실수`로 선언했으므로 정수인 `총점`을 `실수변환()`으로 바꾼 뒤 나눕니다. 정수끼리 나누면 결과가 정수가 되어 `함수 반환 타입과 실제 반환의 타입이 일치하지 않습니다. (실수 필요, 정수 반환)` 오류가 납니다.
+`평균`은 `-> 실수`라고 적었으므로 실수를 돌려줘야 합니다. 그래서 정수인 `총점`을 `실수변환`으로 바꾼 뒤 나눕니다. 바꾸지 않으면 결과가 정수라서 오류가 납니다.
 
 ## 상속
 
-`<` 기호로 부모 클래스를 상속합니다:
+상속은 다른 클래스의 필드와 메서드를 물려받는 것입니다. `클래스 강아지 < 동물`이라고 쓰면 강아지가 동물의 필드와 메서드를 물려받습니다. `생성`도 물려받으므로 다시 적지 않습니다:
 
 ```hik
 클래스 동물:
@@ -128,4 +128,4 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 다음 단계
 
-- [예외 처리](/docs/tutorials/advanced-exceptions/) - 오류 처리
+- [예외 처리](/docs/tutorials/advanced-exceptions/) - 오류가 나도 멈추지 않게 하기

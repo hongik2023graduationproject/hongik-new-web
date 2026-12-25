@@ -1,13 +1,15 @@
 ---
 title: "연산자"
-description: "수를 계산하고, 값을 견주고, 조건을 잇는 예제를 실행해 보며 연산자를 처음 배웁니다."
+description: "수를 계산하고, 값을 비교하고, 조건을 잇는 예제를 실행해 보며 연산자를 처음 배웁니다."
 ---
 
 import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
-이 튜토리얼에서는 hong-ik의 연산자를 배웁니다.
+연산자는 값을 계산하거나 비교하는 기호입니다. 이 튜토리얼에서는 자주 쓰는 연산자를 배웁니다.
 
 ## 산술 연산자
+
+정수끼리 나누면 결과도 정수입니다. 소수점 아래는 버립니다:
 
 <InlinePlayground client:visible>
 
@@ -27,7 +29,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 비교 연산자
 
-비교 결과는 `참` 또는 `거짓`입니다:
+비교 결과는 `참` 또는 `거짓`입니다. 같은지 비교할 때는 등호를 두 번 씁니다. 등호 하나(`=`)는 변수에 값을 담는 기호입니다:
 
 ```hik
 출력(10 == 10)    // 참  (같다)
@@ -40,6 +42,8 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 논리 연산자
 
+`참`과 `거짓`을 이어 하나의 답을 냅니다. `&&`는 `그리고`, `||`는 `또는`으로 써도 됩니다:
+
 ```hik
 출력(참 && 참)     // 참   (AND: 둘 다 참)
 출력(참 || 거짓)    // 참   (OR: 하나라도 참)
@@ -48,18 +52,18 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## 복합 대입 연산자
 
-변수의 값을 갱신하는 축약 표현입니다:
+`x = x + 5`는 `x += 5`로 줄여 쓸 수 있습니다. `x++`는 `x`에 1을 더합니다:
 
 <InlinePlayground client:visible>
 
 ```hik
 정수 x = 10
-x += 5     // x = x + 5 = 15
-x -= 3     // x = x - 3 = 12
-x *= 2     // x = x * 2 = 24
-x /= 4     // x = x / 4 = 6
+x += 5     // 15
+x -= 3     // 12
+x *= 2     // 24
+x /= 4     // 6
 출력(x)    // 6
-x++        // x = x + 1 = 7
+x++
 출력(x)    // 7
 ```
 
@@ -96,4 +100,4 @@ x++        // x = x + 1 = 7
 
 ## 다음 단계
 
-- [조건문](/docs/tutorials/basics-conditionals/) - if/else 조건 분기
+- [조건문](/docs/tutorials/basics-conditionals/) - 조건에 따라 다른 코드 실행하기
