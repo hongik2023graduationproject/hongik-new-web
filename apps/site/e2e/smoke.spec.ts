@@ -91,7 +91,7 @@ test.describe('playground smoke', () => {
     test('조사로 부른 입력도 값을 적을 칸을 보여 준다', async ({ page }) => {
         await page.goto('/playground/?code=1');
         await page.locator('.monaco-editor .view-lines').first().click();
-        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Control+A');
         await page.keyboard.type('문자 이름 = "이름? "을 입력', { delay: 30 });
         await page.keyboard.press('Enter');
         await page.keyboard.type('"{이름}님"을 출력', { delay: 30 });

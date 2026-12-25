@@ -237,7 +237,7 @@ test.describe('playground 자동 들여쓰기', () => {
         await expect.poll(async () => (await shownLines(page)).slice(3)).toEqual(['아니면:', '    출력(2)']);
 
         await expectTyped(page, ['시도:', '출력(1)', '실패 이유:'], ['시도:', '    출력(1)', '실패 이유:']);
-        await page.keyboard.press('ControlOrMeta+Z');
+        await page.keyboard.press('Control+Z');
         await expect.poll(async () => (await shownLines(page))[2]).toBe('    실패 이유:');
     });
 
