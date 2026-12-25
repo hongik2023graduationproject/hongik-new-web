@@ -23,7 +23,6 @@ const MonacoEditor = lazy(() =>
 
 const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   ariaLabel: "코드 에디터. 나가려면 Esc를 누른 다음 Tab을 누르세요.",
-  fontSize: 15,
   lineHeight: 1.7,
   fontFamily: "'JetBrains Mono Variable', 'Pretendard Variable', Consolas, monospace",
   fontLigatures: false,
@@ -48,6 +47,11 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   },
 };
 
+/** iPhone은 글자가 16px보다 작은 입력 칸을 누르면 화면을 확대하고 되돌리지 않는다. */
+function editorOptions(): editor.IStandaloneEditorConstructionOptions {
+  return { ...EDITOR_OPTIONS, fontSize: window.matchMedia("(pointer: coarse)").matches ? 16 : 15 };
+}
+
 export function EditorPanel() {
   const dispatch = useAppDispatch();
   const code = useAppSelector(selectActiveCode);
@@ -55,6 +59,7 @@ export function EditorPanel() {
   const theme = useAppSelector((state) => state.preferences.theme) === "dark" ? "hongik-dark" : "hongik-light";
   // 화면 폭이 바뀌면 에디터를 새로 만든다. 준비되면 오류 줄을 다시 칠하도록 상태로 둔다.
   const [editorInstance, setEditorInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const [options] = useState(editorOptions);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   useErrorLine(editorInstance);
 
@@ -95,7 +100,7 @@ export function EditorPanel() {
             value={code}
             onChange={(value) => dispatch(setActiveCode(value ?? ""))}
             onMount={handleMount}
-            options={EDITOR_OPTIONS}
+            options={options}
           />
         </Suspense>
       </div>
