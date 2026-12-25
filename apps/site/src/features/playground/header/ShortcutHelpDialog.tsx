@@ -7,6 +7,7 @@ const SHORTCUTS = [
   { keys: "Ctrl + S", description: "코드 로컬 저장" },
   { keys: "Ctrl + /", description: "주석 토글" },
   { keys: "Ctrl + Shift + F", description: "코드 정리 (포맷)" },
+  { keys: "Esc 다음 Tab", description: "에디터에서 나가기" },
   { keys: "?", description: "단축키 도움말 열기/닫기" },
 ];
 

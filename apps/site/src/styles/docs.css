@@ -28,6 +28,13 @@
   --hik-code-bg: var(--paper-raised);
 }
 
+/* 연산자는 치는 글자 그대로 보인다 */
+code,
+pre,
+textarea {
+  font-variant-ligatures: none;
+}
+
 .site-title {
   gap: 10px;
   color: var(--text);
@@ -74,7 +81,6 @@ h1#_top {
 
 .expressive-code .frame pre {
   border: 1px solid var(--line);
-  font-variant-ligatures: none;
 }
 
 /* 구획은 여백으로 나눈다 */
@@ -116,9 +122,7 @@ h1#_top {
 }
 
 /* 한글 줄바꿈: 어절 단위 */
-.sl-markdown-content p,
-.sl-markdown-content li,
-.sl-markdown-content td {
+body {
   word-break: keep-all;
   overflow-wrap: break-word;
 }

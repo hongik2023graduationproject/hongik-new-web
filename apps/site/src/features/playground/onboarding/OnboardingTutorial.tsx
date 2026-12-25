@@ -33,8 +33,9 @@ export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
       if (event.key === "ArrowRight" || event.key === "Enter") goNext();
       if (event.key === "ArrowLeft") goPrevious();
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    // 에디터에 초점이 있으면 Monaco가 Esc를 가로채므로 먼저 받는다.
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
   });
 
   const shown = targetRect ? position : null;

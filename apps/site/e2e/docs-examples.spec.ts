@@ -82,6 +82,22 @@ test.describe('문서 실행 예제', () => {
         expect(result.label).toBe('출력');
         expect(result.text).toBe('(실행 완료 - 출력 없음)');
     });
+
+    test('실행 전부터 있던 라이브 영역에 결과와 오류가 들어간다', async ({ page }) => {
+        await page.goto('/docs/tutorials/advanced-exceptions/');
+        const box = await hydrated(example(page, 0));
+        const live = box.locator('> [aria-live="polite"]');
+        await expect(live).toHaveCount(1);
+        await expect(live).toBeEmpty();
+        await replaceCode(box, '출력("안녕")');
+        await box.getByRole('button', { name: /^실행/ }).click();
+        await expect(live).toContainText('안녕', { timeout: 15_000 });
+
+        await box.getByRole('textbox', { name: '코드 편집' }).fill('출력(1 / 0)');
+        await box.getByRole('button', { name: /^실행/ }).click();
+        await expect(live).toContainText('오류', { timeout: 15_000 });
+        await expect(live).toContainText('0으로 나눌 수 없습니다');
+    });
 });
 
 test.describe('실행해보기 링크', () => {
