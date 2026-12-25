@@ -52,12 +52,15 @@ export function ConsoleOutput({ lines, query, showTimestamp }: ConsoleOutputProp
 
 function OutputRow({ line, query, showTimestamp }: { line: ConsoleLine; query: string; showTimestamp: boolean }) {
   return (
-    <span className={lineClassName(line.text)}>
+    <span className={lineClassName(line)} data-last-value={line.isValue}>
       <span aria-hidden="true" className="inline-block w-8 text-right mr-3 text-muted-foreground select-none text-xs leading-5">
         {line.number}
       </span>
       {showTimestamp && (
         <span className="mr-2 text-muted-foreground select-none text-xs">{TIME_FORMATTER.format(line.ts)}</span>
+      )}
+      {line.isValue && (
+        <span className="mr-2 rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground select-none">마지막 값</span>
       )}
       {splitByQuery(line.text, query).map((part) =>
         part.matched ? (

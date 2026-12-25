@@ -20,12 +20,22 @@ describe("selectLines", () => {
 
 describe("lineClassName", () => {
   it("colors errors, warnings and hints", () => {
-    expect(["[에러] 가", "[경고] 가", "[도움말] 가", "가"].map(lineClassName)).toEqual([
+    expect(["[에러] 가", "[경고] 가", "[도움말] 가", "가"].map((text) => lineClassName({ text, ts: 0 }))).toEqual([
       "text-destructive",
       "text-warning",
       "text-muted-foreground",
       "",
     ]);
+  });
+});
+
+describe("a value that looks like an error", () => {
+  const value = { text: "[에러] 가", ts: 0, isValue: true };
+
+  it("is neither coloured nor listed as one", () => {
+    expect(lineClassName(value)).toBe("");
+    expect(selectLines([value], "error", "")).toEqual([]);
+    expect(selectLines([value], "output", "")).toHaveLength(1);
   });
 });
 

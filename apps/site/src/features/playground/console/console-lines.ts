@@ -10,19 +10,20 @@ export function selectLines(lines: OutputLine[], filter: LineFilter, query: stri
   const lowerQuery = query.toLowerCase();
   return lines
     .map((line, index) => ({ ...line, number: index + 1 }))
-    .filter((line) => filter === "all" || (filter === "error") === isErrorLine(line.text))
+    .filter((line) => filter === "all" || (filter === "error") === isErrorLine(line))
     .filter((line) => line.text.toLowerCase().includes(lowerQuery));
 }
 
-export function lineClassName(text: string): string {
-  if (isErrorLine(text)) return "text-destructive";
-  if (text.startsWith("[경고]")) return "text-warning";
-  if (text.startsWith("[도움말]")) return "text-muted-foreground";
+export function lineClassName(line: OutputLine): string {
+  if (line.isValue) return "";
+  if (isErrorLine(line)) return "text-destructive";
+  if (line.text.startsWith("[경고]")) return "text-warning";
+  if (line.text.startsWith("[도움말]")) return "text-muted-foreground";
   return "";
 }
 
-function isErrorLine(text: string): boolean {
-  return text.startsWith("[에러]") || text.startsWith("[시스템 에러]");
+function isErrorLine({ text, isValue }: OutputLine): boolean {
+  return !isValue && (text.startsWith("[에러]") || text.startsWith("[시스템 에러]"));
 }
 
 export interface TextPart {
