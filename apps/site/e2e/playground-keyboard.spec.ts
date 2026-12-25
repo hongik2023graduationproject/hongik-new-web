@@ -153,6 +153,43 @@ test.describe('playground 키보드', () => {
         await expect(tutorial).toHaveCount(0);
     });
 
+    test('다시 연 튜토리얼에서 Enter는 다음 단계로만 넘기고, 고른 버튼이 있으면 그 버튼을 누른다', async ({ page }) => {
+        await openWith(page, '출력(1)');
+        const tutorial = page.getByRole('dialog', { name: '온보딩 튜토리얼' });
+        const help = page.getByRole('dialog', { name: '키보드 단축키' });
+        const replay = async () => {
+            await page.getByRole('button', { name: '단축키 도움말' }).click();
+            await page.getByRole('button', { name: '튜토리얼 다시 보기' }).click();
+            await expect(tutorial).toContainText('1 / 5');
+            await expect(help).toHaveCount(0);
+        };
+
+        await replay();
+        for (const step of [2, 3, 4, 5]) {
+            await page.keyboard.press('Enter');
+            await expect(tutorial).toContainText(`${step} / 5`);
+            await expect(help).toHaveCount(0);
+        }
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toHaveCount(0);
+        await expect(help).toHaveCount(0);
+
+        await replay();
+        await editorInput(page).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('2 / 5');
+        expect(await codeLength(page)).toBe('5자');
+        await tutorial.getByRole('button', { name: '다음' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('3 / 5');
+        await tutorial.getByRole('button', { name: '이전' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toContainText('2 / 5');
+        await tutorial.getByRole('button', { name: '건너뛰기' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(tutorial).toHaveCount(0);
+    });
+
     test('에디터의 이름과 도움말에 나가는 키를 적는다', async ({ page }) => {
         await openWith(page, '출력(1)');
         await expect(editorInput(page)).toHaveAccessibleName(/Esc.*Tab/);
