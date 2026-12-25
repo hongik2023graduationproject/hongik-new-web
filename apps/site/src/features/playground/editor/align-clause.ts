@@ -1,5 +1,5 @@
 import type { editor } from "monaco-editor";
-import { clauseIndentation, indentationOf } from "./clause-indentation";
+import { clauseIndentation, indentationOf } from "~/lib/clause-indentation";
 
 /** `아니면:`이나 `실패 오류:`의 콜론을 치면 짝이 되는 줄에 맞춘다. */
 export function alignClauseOnColon(editorInstance: editor.IStandaloneCodeEditor): void {

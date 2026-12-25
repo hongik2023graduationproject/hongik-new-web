@@ -217,6 +217,20 @@ test.describe('문서 실행 예제의 키', () => {
         await expect(code).toHaveValue('    출력(12)');
     });
 
+    test('아니면과 실패는 콜론을 치면 짝이 되는 줄에 맞추고, 되돌리기로 푼다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await type(page, '만약 참 라면:\n출력(1)\n아니면:');
+        await expect(code).toHaveValue('만약 참 라면:\n    출력(1)\n아니면:');
+        await page.keyboard.press('ControlOrMeta+Z');
+        await expect(code).toHaveValue('만약 참 라면:\n    출력(1)\n    아니면:');
+
+        await page.keyboard.press('ControlOrMeta+A');
+        await type(page, '시도:\n만약 참 라면:\n출력(1)\n아니면:\n출력(2)\n실패 이유:\n이유를 출력');
+        await expect(code).toHaveValue(
+            '시도:\n    만약 참 라면:\n        출력(1)\n    아니면:\n        출력(2)\n실패 이유:\n    이유를 출력',
+        );
+    });
+
     test('줄 앞의 빈칸에서 Backspace를 누르면 한 단계를 지우고, 되돌리면 살아난다', async ({ page }) => {
         const { code } = await openEmpty(page);
         await type(page, '반복 정수 i = 0 부터 2 까지:');
@@ -268,6 +282,15 @@ test.describe('문서 실행 예제의 키', () => {
         await expect(code).toHaveValue('    만약 참 라면:\n    출력(1) ');
         await page.keyboard.press('ControlOrMeta+Z');
         await expect(code).toHaveValue('        만약 참 라면:\n        출력(1) ');
+    });
+
+    test('빈 줄에서 Shift+Tab을 눌러도 아랫줄은 그대로다', async ({ page }) => {
+        const { code } = await openEmpty(page);
+        await page.keyboard.press('Tab');
+        await type(page, '\n가');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('Shift+Tab');
+        await expect(code).toHaveValue('\n    가');
     });
 
     test('Esc 다음 Shift+Tab은 칸에서 나간다', async ({ page }) => {

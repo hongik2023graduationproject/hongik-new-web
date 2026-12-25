@@ -48,7 +48,7 @@ function onInput(e: Event) {
   const codeBefore = editableCode.value
   editableCode.value = target.value
   autoResize(target)
-  adjustIndentation(target, (e as InputEvent).inputType, codeBefore)
+  adjustIndentation(target, e as InputEvent, codeBefore)
 }
 
 async function runCode() {

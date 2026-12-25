@@ -1,3 +1,4 @@
+import { clauseIndentation, indentationOf } from "~/lib/clause-indentation";
 import { INDENT, indentationAfter, indentLines, outdentLines } from "./indentation";
 
 const KEEPS_LEAVING = ["Escape", "Tab", "Shift", "Control", "Alt", "Meta"];
@@ -37,16 +38,26 @@ export function useCodeKeys(run: () => void): CodeKeys {
 }
 
 /** 브라우저가 글을 바꾼 뒤에 부른다. 키를 가로채지 않아 한글 조합을 끝낸 Enter와 화면 키보드에서도 듣는다. */
-export function adjustIndentation(textarea: HTMLTextAreaElement, inputType: string, valueBefore: string): void {
+export function adjustIndentation(textarea: HTMLTextAreaElement, event: InputEvent, valueBefore: string): void {
   if (deleting) return;
-  if (inputType === "insertLineBreak") indentNewLine(textarea);
-  else if (inputType === "deleteContentBackward") finishLevel(textarea, valueBefore);
+  if (event.inputType === "insertLineBreak") indentNewLine(textarea);
+  else if (event.inputType === "deleteContentBackward") finishLevel(textarea, valueBefore);
+  // Safari는 글자를 넣는 도중에 다른 자리를 고치면 되돌리기 기록이 깨진다. 넣기를 마친 뒤에 고친다.
+  else if (event.inputType === "insertText" && event.data === ":") setTimeout(() => alignClause(textarea));
 }
 
 function indentNewLine(textarea: HTMLTextAreaElement): void {
   const lineBefore = textarea.value.slice(0, textarea.selectionStart).split("\n").at(-2) ?? "";
   const indentation = indentationAfter(lineBefore);
   if (indentation) insert(indentation);
+}
+
+/** `아니면:`이나 `실패 오류:`의 콜론을 치면 짝이 되는 줄에 맞춘다. */
+function alignClause(textarea: HTMLTextAreaElement): void {
+  const lines = textarea.value.slice(0, textarea.selectionStart).split("\n");
+  const line = lines.pop()!;
+  const indentation = clauseIndentation(lines, line);
+  if (indentation !== null) removeIndentation(textarea, indentationOf(line).length - indentation.length);
 }
 
 /** Backspace가 줄 앞의 빈칸 하나를 지웠으면 그 단계의 나머지 빈칸도 지운다. */
@@ -68,9 +79,16 @@ function outdent(textarea: HTMLTextAreaElement): void {
     return;
   }
   const start = lineStart(value, selectionStart);
-  const spaces = /^ */.exec(value.slice(start))![0];
-  const count = spaces.length - outdentLines(spaces).length;
-  textarea.setSelectionRange(start + spaces.length, start + spaces.length);
+  const end = indentationEnd(value, start);
+  removeIndentation(textarea, end - start - outdentLines(value.slice(start, end)).length);
+}
+
+/** 커서가 있는 줄의 들여쓰기를 줄이고, 커서는 보던 글자 옆에 둔다. */
+function removeIndentation(textarea: HTMLTextAreaElement, count: number): void {
+  const { value, selectionStart } = textarea;
+  const start = lineStart(value, selectionStart);
+  const end = indentationEnd(value, start);
+  textarea.setSelectionRange(end, end);
   deleteBackward(count);
   const caret = Math.max(start, selectionStart - count);
   textarea.setSelectionRange(caret, caret);
@@ -89,6 +107,10 @@ function replaceLines(textarea: HTMLTextAreaElement, change: (lines: string) => 
 
 function lineStart(value: string, position: number): number {
   return value.slice(0, position).lastIndexOf("\n") + 1;
+}
+
+function indentationEnd(value: string, start: number): number {
+  return start + /^[ \t]*/.exec(value.slice(start))![0].length;
 }
 
 /** value를 바꾸면 브라우저의 되돌리기 기록이 사라진다. execCommand로 넣은 글은 기록에 남는다. */
