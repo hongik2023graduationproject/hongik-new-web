@@ -1,21 +1,18 @@
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import { ConsolePanel } from "./console/ConsolePanel";
 import { EditorPanel } from "./editor/EditorPanel";
 import { Header } from "./header/Header";
 import { useInitialCode } from "./hooks/use-initial-code";
 import { useIsWide } from "./hooks/use-is-wide";
+import { usePageTheme } from "./hooks/use-page-theme";
 import { MAX_RATIO, MIN_RATIO, usePanelRatio } from "./hooks/use-panel-ratio";
 import { useAppSelector } from "./store/hooks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
 export function Playground() {
-  const theme = useAppSelector((state) => state.preferences.theme);
   const isWide = useIsWide();
   useInitialCode();
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  usePageTheme();
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">

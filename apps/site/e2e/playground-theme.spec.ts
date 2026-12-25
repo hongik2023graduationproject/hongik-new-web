@@ -42,4 +42,23 @@ test.describe('playground 테마', () => {
         await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 11, 12)');
         expect(await theme(page)).toBe('dark');
     });
+
+    test('열어 둔 플레이그라운드가 다른 탭에서 고른 테마와 시스템 설정을 따라간다', async ({ page, context }) => {
+        await openPlayground(page);
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+        const docs = await context.newPage();
+        await docs.goto('/docs/');
+        await docs.locator('starlight-theme-select select').first().selectOption('light');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        await docs.locator('starlight-theme-select select').first().selectOption('auto');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    });
+
+    test('시스템과 다른 테마를 골라도 주소창 색이 화면 바탕과 같다', async ({ page }) => {
+        await openPlayground(page);
+        await page.getByRole('button', { name: '다크 모드' }).click();
+        for (const tag of await page.locator('meta[name="theme-color"]').all()) await expect(tag).toHaveAttribute('content', '#0b0b0c');
+    });
 });
