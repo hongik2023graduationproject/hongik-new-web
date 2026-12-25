@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { selectActiveCode } from "../store/selectors";
 import { setActiveCode } from "../store/tabs";
+import { CodePreview } from "./CodePreview";
 import { HONGIK_LANGUAGE_ID } from "./hongik-language";
 import { leaveWithTabAfterEscape } from "./leave-with-tab";
 import { registerHongik } from "./register-language";
@@ -33,7 +34,9 @@ const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   automaticLayout: true,
   tabSize: 4,
   wordWrap: "on",
-  glyphMargin: true,
+  glyphMargin: false,
+  lineNumbersMinChars: 3,
+  hideCursorInOverviewRuler: true,
   suggest: {
     showKeywords: true,
     showSnippets: true,
@@ -70,13 +73,14 @@ export function EditorPanel() {
     <div className="flex h-full flex-col overflow-hidden rounded-lg border bg-card" data-onboarding="editor">
       <TabBar />
       <div className="flex-1 min-h-0">
-        <Suspense fallback={<EditorLoading />}>
+        <Suspense fallback={<CodePreview code={code} />}>
           <MonacoEditor
             height="100%"
             // 탭마다 모델을 따로 두어야 되돌리기가 다른 탭의 코드를 불러오지 않는다.
             path={activeTabId}
             language={HONGIK_LANGUAGE_ID}
             theme={theme}
+            loading={<CodePreview code={code} />}
             value={code}
             onChange={(value) => dispatch(setActiveCode(value ?? ""))}
             onMount={handleMount}
@@ -86,21 +90,13 @@ export function EditorPanel() {
       </div>
       <div className="flex items-center justify-between px-5 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
-          <span>줄 {cursor.line}, 열 {cursor.column}</span>
+          <span>{editorInstance ? `줄 ${cursor.line}, 열 ${cursor.column}` : "에디터를 불러오는 중..."}</span>
         </div>
         <div className="flex items-center gap-3">
           <span>{code.split("\n").length}줄</span>
           <span>{code.length}자</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-function EditorLoading() {
-  return (
-    <div className="flex h-full items-center justify-center bg-card">
-      <p className="text-muted-foreground">에디터 로딩 중...</p>
     </div>
   );
 }

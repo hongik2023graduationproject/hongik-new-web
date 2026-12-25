@@ -1,6 +1,7 @@
 ---
 // 플레이그라운드: 브라우저 WASM으로 코드를 실행하는 React 앱 하나를 통째로 띄운다.
-// 서버 렌더링할 내용이 없어 client:only로 섬을 마운트한다. Tailwind는 섬(PlaygroundApp)에서만 가져온다.
+// client:only라 앱을 받기 전에는 머리글의 틀만 보인다. 예제 코드는 공유 링크로 온 사람에게 엉뚱한 코드가 되므로 넣지 않는다. Tailwind는 섬(PlaygroundApp)에서만 가져온다.
+import { LoadingHeader } from '~/features/playground/header/HeaderFrame';
 import PlaygroundApp from '~/features/playground/PlaygroundApp';
 import { startingTheme } from '~/features/playground/store/starting-theme';
 
@@ -41,7 +42,9 @@ const canonical = new URL('/playground/', Astro.site).href;
     <meta name="twitter:description" content="한글 프로그래밍 언어 홍익의 온라인 플레이그라운드." />
   </head>
   <body>
-    <PlaygroundApp client:only="react" />
+    <PlaygroundApp client:only="react">
+      <LoadingHeader slot="fallback" />
+    </PlaygroundApp>
     <noscript>플레이그라운드는 브라우저에서 JavaScript와 WebAssembly로 실행됩니다. JavaScript를 켜 주세요.</noscript>
   </body>
 </html>

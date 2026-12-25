@@ -34,6 +34,7 @@ const config: Config = {
           foreground: "var(--destructive-foreground)",
         },
         warning: "var(--code-number)",
+        "code-comment": "var(--code-comment)",
         muted: {
           DEFAULT: "var(--muted)",
           foreground: "var(--muted-foreground)",
