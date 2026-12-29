@@ -20,7 +20,7 @@ export function ExampleSelect() {
 
   return (
     <Select value={selectedId} onValueChange={selectExample}>
-      <SelectTrigger className="w-[140px] sm:w-[180px] h-9" data-onboarding="example-selector" aria-label="예제 선택">
+      <SelectTrigger className="h-9 max-w-[180px]" data-onboarding="example-selector" aria-label="예제 선택">
         <SelectValue placeholder="예제 선택..." />
       </SelectTrigger>
       <SelectContent>

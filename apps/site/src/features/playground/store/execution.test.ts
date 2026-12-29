@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import execution, { appendMessage, appendOutput, clearOutput, finishRun, setErrorLine, startRun } from "./execution";
+import execution, { appendMessage, appendOutput, appendValue, clearOutput, finishRun, setErrorLine, startRun } from "./execution";
 
 const initial = execution(undefined, { type: "init" });
 
@@ -46,5 +46,17 @@ describe("execution slice", () => {
     const cut = execution(execution(undefined, appendOutput("가".repeat(100_001))), appendOutput("더"));
     const state = execution(cut, appendMessage("[에러] 0으로 나눌 수 없습니다.\n"));
     expect(state.outputLines.at(-1)!.text).toBe("[에러] 0으로 나눌 수 없습니다.");
+  });
+
+  it("keeps a value apart from output, in one line even when it spans several", () => {
+    const state = execution(execution(initial, appendOutput("a")), appendValue("가\n나"));
+    expect(state.outputLines.map(({ text, isValue }) => [text, isValue])).toEqual([["a", undefined], ["가\n나", true]]);
+  });
+
+  it("cuts a value longer than 100,000 characters and shows it even after the output was cut", () => {
+    const long = execution(initial, appendValue("가".repeat(100_001)));
+    expect(long.outputLines.map((line) => line.text)).toEqual(["가".repeat(100_000), "[출력이 100,000자를 초과하여 잘렸습니다]"]);
+    const full = execution(initial, appendOutput("가".repeat(100_000)));
+    expect(execution(full, appendValue("1")).outputLines.at(-1)!.text).toBe("1");
   });
 });

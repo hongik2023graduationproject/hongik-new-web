@@ -3,8 +3,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import execution from "./execution";
 import { persistMiddleware } from "./persistMiddleware";
-import { ACTIVE_TAB_STORAGE_KEY, LEGACY_CODE_STORAGE_KEY, TABS_STORAGE_KEY, THEME_STORAGE_KEY } from "./persisted-state";
-import preferences, { toggleTheme } from "./preferences";
+import { ACTIVE_TAB_STORAGE_KEY, LEGACY_CODE_STORAGE_KEY, TABS_STORAGE_KEY } from "./persisted-state";
+import preferences, { setTheme, toggleTheme } from "./preferences";
 import tabs, { addTab, setActiveCode } from "./tabs";
 
 function createStore() {
@@ -39,12 +39,21 @@ describe("persistMiddleware", () => {
     expect(localStorage.getItem(LEGACY_CODE_STORAGE_KEY)).toBeNull();
   });
 
+  it("saves the theme at once, but only when the user switches it", () => {
+    const store = createStore();
+    store.dispatch(setTheme("light"));
+    vi.advanceTimersByTime(300);
+    expect(localStorage.getItem("starlight-theme")).toBeNull();
+    store.dispatch(toggleTheme());
+    expect(localStorage.getItem("starlight-theme")).toBe("dark");
+  });
+
   it("keeps a tab change when the theme changes within the same 300ms", () => {
     const store = createStore();
     store.dispatch(addTab());
     store.dispatch(toggleTheme());
     vi.advanceTimersByTime(300);
     expect(JSON.parse(localStorage.getItem(TABS_STORAGE_KEY)!)).toHaveLength(2);
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+    expect(localStorage.getItem("starlight-theme")).toBe("light");
   });
 });

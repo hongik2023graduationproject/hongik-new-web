@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
 import { extractCode } from './extract-code'
+import { adjustIndentation, useCodeKeys } from './use-code-keys'
 import { runExample } from '~/lib/shared-interpreter'
 
 const wrapper = ref<HTMLElement>()
@@ -44,11 +45,14 @@ function autoResize(el: HTMLTextAreaElement) {
 
 function onInput(e: Event) {
   const target = e.target as HTMLTextAreaElement
+  const codeBefore = editableCode.value
   editableCode.value = target.value
   autoResize(target)
+  adjustIndentation(target, e as InputEvent, codeBefore)
 }
 
 async function runCode() {
+  if (isRunning.value) return
   isRunning.value = true
   output.value = ''
   hasError.value = false
@@ -57,6 +61,8 @@ async function runCode() {
   hasError.value = result.isError
   isRunning.value = false
 }
+
+const { onKeydown, stay } = useCodeKeys(runCode)
 </script>
 
 <template>
@@ -70,6 +76,10 @@ async function runCode() {
         ref="textareaEl"
         :value="editableCode"
         @input="onInput($event)"
+        @keydown="onKeydown"
+        @mousedown="stay"
+        @blur="stay"
+        aria-label="코드 편집. 나가려면 Esc를 누른 다음 Tab을 누르세요."
         spellcheck="false"
         autocomplete="off"
         autocorrect="off"
@@ -78,54 +88,52 @@ async function runCode() {
     </div>
 
     <div class="playground-actions">
-      <div class="actions-left">
-        <button
-          v-if="!isEditing"
-          class="action-btn edit-btn"
-          @click="startEdit"
-          title="코드 편집"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          편집
-        </button>
-        <button
-          v-if="isEditing"
-          class="action-btn reset-btn"
-          @click="resetCode"
-          title="원래 코드로 복원"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1 4 1 10 7 10"/>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-          </svg>
-          복원
-        </button>
-      </div>
-      <div class="actions-right">
-        <button
-          class="action-btn run-btn"
-          :class="{ running: isRunning }"
-          :disabled="isRunning"
-          @click="runCode"
-        >
-          <svg v-if="!isRunning" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          <span v-if="isRunning" class="spinner" />
-          {{ isRunning ? '실행 중...' : '실행' }}
-        </button>
-      </div>
+      <button
+        v-if="!isEditing"
+        class="action-btn edit-btn"
+        @click="startEdit"
+        title="코드 편집"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        편집
+      </button>
+      <button
+        class="action-btn run-btn"
+        :class="{ running: isRunning }"
+        :disabled="isRunning"
+        @click="runCode"
+      >
+        <svg v-if="!isRunning" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        <span v-if="isRunning" class="spinner" />
+        {{ isRunning ? '실행 중...' : '실행' }}
+      </button>
+      <button
+        v-if="isEditing"
+        class="action-btn reset-btn"
+        @click="resetCode"
+        title="원래 코드로 복원"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        복원
+      </button>
     </div>
 
-    <div v-if="output" class="playground-output" :class="{ error: hasError }">
-      <div class="output-header">
-        <span class="output-label">{{ hasError ? '오류' : '출력' }}</span>
-        <button class="output-close" @click="output = ''" title="닫기">&times;</button>
+    <div aria-live="polite">
+      <div v-if="output" class="playground-output" :class="{ error: hasError }">
+        <div class="output-header">
+          <span class="output-label">{{ hasError ? '오류' : '출력' }}</span>
+          <button class="output-close" @click="output = ''" title="닫기" aria-label="닫기">&times;</button>
+        </div>
+        <pre class="output-content">{{ output }}</pre>
       </div>
-      <pre class="output-content">{{ output }}</pre>
     </div>
   </div>
 </template>
@@ -134,22 +142,23 @@ async function runCode() {
 .inline-playground {
   position: relative;
   margin: 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.inline-playground :deep(.expressive-code .frame),
+.inline-playground :deep(.expressive-code pre) {
+  border: 0;
+  border-radius: 0;
 }
 
 .inline-playground :deep(.expressive-code) {
   margin: 0;
 }
 
-.inline-playground :deep(.expressive-code .frame),
-.inline-playground :deep(.expressive-code pre) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
 .code-editor {
   background-color: var(--hik-code-bg);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
 }
 
 .code-editor textarea {
@@ -178,19 +187,6 @@ async function runCode() {
   align-items: center;
   padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
-}
-
-.inline-playground:has(.playground-output) .playground-actions {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.actions-left,
-.actions-right {
-  display: flex;
-  gap: 8px;
 }
 
 .action-btn {
@@ -199,12 +195,20 @@ async function runCode() {
   gap: 5px;
   padding: 6px 16px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   border: none;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
   font-family: inherit;
+}
+
+.action-btn[aria-busy] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.action-btn[aria-busy]::after {
+  content: '준비 중...';
 }
 
 .edit-btn {
@@ -217,6 +221,7 @@ async function runCode() {
 }
 
 .reset-btn {
+  order: -1;
   color: var(--sl-color-gray-2);
   background-color: transparent;
 }
@@ -253,8 +258,6 @@ async function runCode() {
 
 .playground-output {
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
 }
 
 .output-header {
@@ -267,7 +270,7 @@ async function runCode() {
 
 .output-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-soft);
 }
 
@@ -322,6 +325,13 @@ async function runCode() {
   .output-content {
     padding: 10px 16px 14px;
     font-size: 12px;
+  }
+}
+
+/* iPhone은 글자가 16px보다 작은 입력 칸을 누르면 화면을 확대하고 되돌리지 않는다. */
+@media (pointer: coarse) {
+  .code-editor textarea {
+    font-size: 16px;
   }
 }
 </style>

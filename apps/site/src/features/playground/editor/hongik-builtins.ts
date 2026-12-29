@@ -18,6 +18,12 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     documentation: '사용자로부터 입력을 받습니다.\n\n예시: 입력("이름: ")',
     insertText: '입력(${1:"프롬프트"})',
   },
+  {
+    label: "오류내기",
+    detail: "오류 내기",
+    documentation: '오류를 내고 멈춥니다. 시도/실패로 잡을 수 있습니다.\n\n예시: 오류내기("잔액이 부족합니다")',
+    insertText: '오류내기(${1:"문장"})',
+  },
 
   {
     label: "길이",
@@ -136,6 +142,12 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     insertText: "자르기(${1:문자열})",
   },
 
+  {
+    label: "파일존재",
+    detail: "파일 존재 여부",
+    documentation: '파일이 있으면 참을 반환합니다. 웹에서는 메모리 파일만 확인합니다.\n\n예시: 파일존재("메모.txt")',
+    insertText: '파일존재(${1:"경로"})',
+  },
   {
     label: "파일읽기",
     detail: "파일 읽기",
@@ -257,9 +269,15 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     insertText: "파이()",
   },
   {
-    label: "자연수e",
+    label: "자연상수",
     detail: "자연상수 (e)",
-    documentation: "자연상수 e 값을 반환합니다 (2.71828...).\n\n예시: 자연수e() → 2.71828...",
+    documentation: "자연상수 e 값을 반환합니다 (2.71828...).\n\n예시: 자연상수() → 2.71828...",
+    insertText: "자연상수()",
+  },
+  {
+    label: "자연수e",
+    detail: "자연상수의 옛 이름",
+    documentation: "자연상수()와 같습니다.\n\n예시: 자연수e() → 2.71828...",
     insertText: "자연수e()",
   },
 
@@ -295,9 +313,15 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
   },
   {
     label: "채우기",
-    detail: "길이 맞추기",
-    documentation: '문자열이 정한 길이가 될 때까지 뒤를 채웁니다.\n\n예시: 채우기("7", 3, "0") → "700"',
+    detail: "뒤를 채워 길이 맞추기",
+    documentation: '문자열이 정한 길이가 될 때까지 뒤를 채웁니다.\n\n예시: 채우기("사과", 5, ".") → "사과..."',
     insertText: '채우기(${1:문자열}, ${2:길이}, ${3:" "})',
+  },
+  {
+    label: "앞채우기",
+    detail: "앞을 채워 길이 맞추기",
+    documentation: '문자열이 정한 길이가 될 때까지 앞을 채웁니다.\n\n예시: 앞채우기("7", 3, "0") → "007"',
+    insertText: '앞채우기(${1:문자열}, ${2:길이}, ${3:"0"})',
   },
   {
     label: "부분문자",
@@ -341,4 +365,15 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     documentation: '문자열을 정한 횟수만큼 이어 붙입니다.\n\n예시: 되풀이("가", 3) → "가가가"',
     insertText: "되풀이(${1:문자열}, ${2:횟수})",
   },
+];
+
+// 문장 끝에서 활용하는 내장 함수: 출력한다, 추가하고, 걸러낸 결과
+export const CONJUGATED_BUILTINS: readonly string[] = [
+  ...["출력", "추가", "정렬", "매핑", "분리", "치환", "삭제", "설정", "반올림", "올림", "내림", "정수변환", "실수변환", "문자변환"]
+    .flatMap((stem) => [`${stem}한다`, `${stem}하고`, `${stem}한`]),
+  "걸러낸다", "걸러내고", "걸러낸",
+  "뒤집는다", "뒤집고", "뒤집은",
+  "합친다", "합치고", "합친",
+  "찾는다", "찾고", "찾은",
+  "자른다", "자르고", "자른",
 ];

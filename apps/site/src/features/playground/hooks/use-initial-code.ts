@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { readSharedCode } from "~/lib/share-link";
 import { appendOutput } from "../store/execution";
 import { useAppDispatch } from "../store/hooks";
@@ -12,7 +12,8 @@ const SERVER_LINK_NOTICE = "[알림] 서버 공유 링크(?share=)는 더 이상
 export function useInitialCode(): void {
   const dispatch = useAppDispatch();
 
-  useEffect(() => {
+  // 그리기 전에 바꿔야 기본 코드와 어두운 화면이 잠깐 보이지 않는다.
+  useLayoutEffect(() => {
     const persisted = loadPersistedState();
     dispatch(initTabs({ tabs: persisted.tabs, activeTabId: persisted.activeTabId }));
     dispatch(setTheme(persisted.theme));

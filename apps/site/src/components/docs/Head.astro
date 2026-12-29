@@ -1,0 +1,22 @@
+---
+// Starlight 기본 머리말에, 실행 상자가 준비되기 전에 누른 버튼을 기억하는 스크립트를 덧붙인다.
+import Default from '@astrojs/starlight/components/Head.astro';
+---
+
+<Default />
+<script is:inline>
+  document.addEventListener('click', ({ target }) => {
+    const button = target.closest('.playground-actions button');
+    const island = button?.closest('astro-island[ssr]');
+    if (!island || button.ariaBusy) return;
+    button.ariaBusy = 'true';
+    island.addEventListener(
+      'astro:hydrate',
+      () => {
+        button.ariaBusy = null;
+        button.click();
+      },
+      { once: true },
+    );
+  });
+</script>

@@ -31,5 +31,11 @@ describe("selectors", () => {
     expect(reads('문자 이름 = 입력("이름: ")')).toBe(true);
     expect(reads("출력(1)")).toBe(false);
     expect(reads('가져오기 "B.hik"')).toBe(true);
+    expect(reads('문자 이름 = "이름? "을 입력')).toBe(true);
+    expect(reads('출력(정수변환((질문을 입력)))')).toBe(true);
+    expect(reads('// 이름을 입력')).toBe(false);
+    expect(reads('// 입력("이름")은 나중에')).toBe(false);
+    expect(reads('출력("값을 입력 하세요")')).toBe(false);
+    expect(reads('이름을 입력값에 추가')).toBe(false);
   });
 });

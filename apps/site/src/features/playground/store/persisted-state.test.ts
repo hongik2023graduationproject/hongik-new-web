@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ACTIVE_TAB_STORAGE_KEY,
   LEGACY_CODE_STORAGE_KEY,
   loadPersistedState,
   TABS_STORAGE_KEY,
-  THEME_STORAGE_KEY,
 } from "./persisted-state";
 
 const savedTabs = [
@@ -19,7 +18,7 @@ describe("loadPersistedState", () => {
   it("restores saved tabs, the active tab and the theme", () => {
     localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(savedTabs));
     localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, "b");
-    localStorage.setItem(THEME_STORAGE_KEY, "light");
+    localStorage.setItem("starlight-theme", "light");
     expect(loadPersistedState()).toEqual({ tabs: savedTabs, activeTabId: "b", theme: "light" });
   });
 
@@ -43,6 +42,34 @@ describe("loadPersistedState", () => {
     matchMedia.mockReturnValue({ matches: false } as MediaQueryList);
     expect(loadPersistedState().theme).toBe("light");
     matchMedia.mockRestore();
+  });
+
+  describe("with a theme saved before it was shared with the docs", () => {
+    const systemIsLight = () => vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([null, ""])("moves a dark choice to the shared setting when that is %j", (shared) => {
+      systemIsLight();
+      if (shared !== null) localStorage.setItem("starlight-theme", shared);
+      localStorage.setItem("hongik-playground-theme", "dark");
+      expect(loadPersistedState().theme).toBe("dark");
+      expect(localStorage.getItem("starlight-theme")).toBe("dark");
+      expect(localStorage.getItem("hongik-playground-theme")).toBeNull();
+    });
+
+    it("prefers the shared setting", () => {
+      localStorage.setItem("starlight-theme", "light");
+      localStorage.setItem("hongik-playground-theme", "dark");
+      expect(loadPersistedState().theme).toBe("light");
+      expect(localStorage.getItem("starlight-theme")).toBe("light");
+    });
+
+    it("ignores light, which was saved without a choice", () => {
+      vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+      localStorage.setItem("hongik-playground-theme", "light");
+      expect(loadPersistedState().theme).toBe("dark");
+      expect(localStorage.getItem("starlight-theme")).toBeNull();
+    });
   });
 
   it("moves code saved under the legacy single-code key into the default tab", () => {

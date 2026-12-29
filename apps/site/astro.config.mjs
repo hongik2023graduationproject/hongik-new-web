@@ -13,19 +13,22 @@ export default defineConfig({
     // 문서(/docs/) — 옛 hongik-docs(VitePress)의 사이드바·메타를 옮긴 것.
     starlight({
       title: '홍익',
-      description: '한국어로 작성하는 직관적인 프로그래밍 언어. 한글 문법, 바이트코드 VM, OOP를 지원합니다.',
       logo: { src: './src/assets/logo.svg' },
       favicon: '/logo.svg',
       locales: { root: { label: '한국어', lang: 'ko' } },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/hongik2023graduationproject/hong-ik' }],
       // 글꼴은 자체 호스팅하고, 글자 묶음별로 필요할 때만 받는다.
       customCss: [
-        'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css',
+        'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css',
         '@fontsource-variable/jetbrains-mono',
         './src/styles/tokens.css',
         './src/styles/docs.css',
       ],
-      components: { Footer: './src/components/docs/Footer.astro' },
+      components: {
+        Head: './src/components/docs/Head.astro',
+        Search: './src/components/docs/Search.astro',
+        Footer: './src/components/docs/Footer.astro',
+      },
       head: [
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://hongik.tolelom.xyz/og-image.png' } },
@@ -72,6 +75,8 @@ export default defineConfig({
               items: [
                 { label: '함수 선언 & 호출', slug: 'docs/language-reference/functions' },
                 { label: '매개변수 & 반환값', slug: 'docs/language-reference/parameters' },
+                { label: '문장으로 코딩하기', slug: 'docs/language-reference/sentences' },
+                { label: '조사로 부르기', slug: 'docs/language-reference/particles' },
                 { label: '고차 함수', slug: 'docs/language-reference/higher-order-functions' },
               ],
             },
@@ -120,6 +125,7 @@ export default defineConfig({
             { label: '시각 함수', slug: 'docs/builtin-functions/time' },
             { label: 'JSON 함수', slug: 'docs/builtin-functions/json' },
             { label: '파일 I/O', slug: 'docs/builtin-functions/file-io' },
+            { label: '오류 함수', slug: 'docs/builtin-functions/error' },
           ],
         },
         {
@@ -129,6 +135,7 @@ export default defineConfig({
               label: '기초',
               items: [
                 { label: '변수와 타입', slug: 'docs/tutorials/basics-variables' },
+                { label: '조사로 부르기', slug: 'docs/tutorials/basics-particles' },
                 { label: '연산자', slug: 'docs/tutorials/basics-operators' },
                 { label: '조건문', slug: 'docs/tutorials/basics-conditionals' },
               ],

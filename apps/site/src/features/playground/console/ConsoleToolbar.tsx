@@ -111,7 +111,7 @@ function SearchInput({ value, onChange, focusOnMount }: SearchInputProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="검색..."
-        className="h-6 w-32 rounded-md border bg-background px-2 pr-6 text-xs outline-hidden focus:ring-1 focus:ring-ring sm:w-40"
+        className="h-6 w-32 rounded-md border bg-background px-2 pr-6 text-xs outline-hidden pointer-coarse:text-base focus:ring-1 focus:ring-ring sm:w-40"
       />
       {value && (
         <button

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <!-- ㅎ. 글꼴에 기대지 않도록 도형으로 그린다. -->
-  <rect width="64" height="64" rx="18" fill="#2b44ff"/>
-  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+  <rect width="64" height="64" rx="18" fill="#c4e46e"/>
+  <g fill="none" stroke="#0b0b0c" stroke-width="7" stroke-linecap="round">
     <path d="M26 13.5h12M15.5 25h33"/>
     <circle cx="32" cy="42" r="9"/>
   </g>

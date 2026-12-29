@@ -1,7 +1,8 @@
 import type { UnknownAction } from "@reduxjs/toolkit";
 import type { InterpreterSlot } from "./interpreter-slot";
+import { lastValue } from "./last-value";
 import { parseErrorLine } from "./parse-error-line";
-import { appendMessage, appendOutput, finishRun, setErrorLine } from "./store/execution";
+import { appendMessage, appendOutput, appendValue, finishRun, setErrorLine } from "./store/execution";
 import type { SourceFile } from "./tab-files";
 
 interface RunCodeInput {
@@ -10,13 +11,15 @@ interface RunCodeInput {
   files: SourceFile[];
   /** `입력`이 한 줄씩 읽을 글 */
   input: string;
+  /** 코드가 `입력`을 부르는지 */
+  readsInput: boolean;
   slot: Pick<InterpreterSlot, "acquire" | "discard">;
   stopped: AbortSignal;
   runtimeAvailable: boolean;
   dispatch: (action: UnknownAction) => void;
 }
 
-export async function runCode({ code, files, input, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
+export async function runCode({ code, files, input, readsInput, slot, stopped, runtimeAvailable, dispatch }: RunCodeInput): Promise<void> {
   let executionTimeMs: number | null = null;
   try {
     if (!runtimeAvailable) {
@@ -37,9 +40,14 @@ export async function runCode({ code, files, input, slot, stopped, runtimeAvaila
       if (warning.line !== errorLine) dispatch(appendMessage(`[경고] [줄 ${warning.line}] ${warning.message}`));
     }
     if (result.stdout) dispatch(appendOutput(result.stdout));
+    const value = lastValue(code, result.value);
+    if (value !== null) dispatch(appendValue(value));
     if (result.stderr) {
       dispatch(appendMessage(`[에러] ${result.stderr}`));
       dispatch(setErrorLine(errorLine));
+    }
+    if (readsInput && input === "") {
+      dispatch(appendMessage("[도움말] 입력할 값이 비어 있습니다. 아래 칸에 한 줄씩 적고 다시 실행하세요."));
     }
     executionTimeMs = result.executionTime;
   } catch (error) {

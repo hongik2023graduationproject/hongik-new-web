@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { useIsWide } from "../hooks/use-is-wide";
 import { Backdrop, TargetRing } from "./Spotlight";
 import { StepCard } from "./StepCard";
-import { steps } from "./steps";
+import { stepsFor } from "./steps";
 import { tooltipPosition, type Point } from "./tooltip-position";
 import { useTargetRect } from "./use-target-rect";
 
 const OFFSCREEN = -9999;
 
 export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
+  const steps = stepsFor(useIsWide());
   const [index, setIndex] = useState(0);
   const { target, side } = steps[index]!;
   const targetRect = useTargetRect(target);
   const [position, setPosition] = useState<Point | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   const goPrevious = () => setIndex((current) => Math.max(0, current - 1));
@@ -30,17 +33,25 @@ export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight" || event.key === "Enter") goNext();
+      if (event.key === "ArrowRight") goNext();
       if (event.key === "ArrowLeft") goPrevious();
+      const withModifier = event.ctrlKey || event.metaKey;
+      if (event.key === "Enter" && !withModifier && !overlayRef.current?.contains(event.target as Node)) {
+        // 초점은 튜토리얼 뒤의 버튼이나 에디터에 남아 있다. 거기까지 가면 도움말이 열리거나 줄이 바뀐다.
+        event.preventDefault();
+        event.stopPropagation();
+        goNext();
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    // 에디터에 초점이 있으면 Monaco가 Esc를 가로채므로 먼저 받는다.
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
   });
 
   const shown = targetRect ? position : null;
 
   return (
-    <div className="fixed inset-0 z-[9999]" aria-modal="true" role="dialog">
+    <div ref={overlayRef} className="fixed inset-0 z-[9999]" aria-modal="true" role="dialog">
       <Backdrop target={targetRect} />
       <button
         type="button"
@@ -63,7 +74,7 @@ export function OnboardingTutorial({ onClose }: { onClose: () => void }) {
           pointerEvents: "auto",
         }}
       >
-        <StepCard index={index} onPrevious={goPrevious} onNext={goNext} onClose={onClose} />
+        <StepCard steps={steps} index={index} onPrevious={goPrevious} onNext={goNext} onClose={onClose} />
       </div>
     </div>
   );

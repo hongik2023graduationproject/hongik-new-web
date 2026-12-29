@@ -1,8 +1,9 @@
 import type { Theme } from "./preferences";
+import { startingTheme } from "./starting-theme";
 import { createDefaultTab, uniqueTabName, type Tab } from "./tabs";
 
 export const LEGACY_CODE_STORAGE_KEY = "hongik-playground-code";
-export const THEME_STORAGE_KEY = "hongik-playground-theme";
+export const THEME_STORAGE_KEY = "starlight-theme";
 export const TABS_STORAGE_KEY = "hongik-playground-tabs";
 export const ACTIVE_TAB_STORAGE_KEY = "hongik-playground-active-tab";
 
@@ -16,16 +17,7 @@ export function loadPersistedState(): PersistedState {
   const tabs = readSavedTabs() ?? [tabFromLegacyCode()];
   const savedActive = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
   const activeTabId = savedActive && tabs.some((tab) => tab.id === savedActive) ? savedActive : tabs[0]!.id;
-  return { tabs, activeTabId, theme: readSavedTheme() ?? systemTheme() };
-}
-
-function readSavedTheme(): Theme | null {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
-  return saved === "light" || saved === "dark" ? saved : null;
-}
-
-function systemTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return { tabs, activeTabId, theme: startingTheme() };
 }
 
 function readSavedTabs(): Tab[] | null {

@@ -1,23 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
 import { buildShareUrl, PLAYGROUND_PATH } from '~/lib/share-link'
-import { extractCode } from './extract-code'
 
-const wrapper = ref<HTMLElement>()
-const playgroundUrl = ref('')
-
-onMounted(() => {
-  if (!wrapper.value) return
-  const code = extractCode(wrapper.value)
-  if (code == null) return
-  playgroundUrl.value = buildShareUrl(code.trim(), PLAYGROUND_PATH)
-})
+const props = defineProps<{ code: string }>()
+const playgroundUrl = buildShareUrl(props.code, PLAYGROUND_PATH)
 </script>
 
 <template>
-  <div class="run-code-wrapper not-content" ref="wrapper">
+  <div class="run-code-wrapper not-content">
     <slot />
-    <div class="run-code-actions" v-if="playgroundUrl">
+    <div class="run-code-actions">
       <a :href="playgroundUrl" target="_blank" rel="noopener" class="run-code-button">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5v14l11-7z"/>
@@ -32,16 +23,19 @@ onMounted(() => {
 .run-code-wrapper {
   position: relative;
   margin: 16px 0;
-}
-
-.run-code-wrapper :deep(.expressive-code) {
-  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
 .run-code-wrapper :deep(.expressive-code .frame),
 .run-code-wrapper :deep(.expressive-code pre) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.run-code-wrapper :deep(.expressive-code) {
+  margin: 0;
 }
 
 .run-code-actions {
@@ -49,8 +43,6 @@ onMounted(() => {
   justify-content: flex-end;
   padding: 4px 14px 14px;
   background-color: var(--hik-code-bg);
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
 }
 
 .run-code-button {
@@ -59,7 +51,7 @@ onMounted(() => {
   gap: 6px;
   padding: 6px 16px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--on-ink);
   background-color: var(--ink);
   border-radius: 999px;

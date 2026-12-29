@@ -5,6 +5,8 @@ export interface WasmExecutionResult {
     stderr: string;
     exitCode: number;
     executionTime: number;
+    /** 프로그램이 마지막에 남긴 값을 적은 글. 남긴 값이 없으면 `없음`이다. */
+    value: string | null;
     /** 실행 전 타입 검사에서 찾은 문제. 실행을 막지는 않는다. */
     warnings: TypeWarning[];
 }
@@ -125,6 +127,8 @@ function createPendingRequest<T>(): {
     return { promise, resolve, reject };
 }
 
+const WARM_UP_DELAY_MS = 500;
+
 export async function loadInterpreter(
     workerUrl: string = '/hongik-worker.js',
     wasmUrl?: string,
@@ -184,6 +188,11 @@ export async function loadInterpreter(
 
     await send<WorkerResponse & { type: 'init' }>({ type: 'init', wasmUrl });
 
+    // Safari는 불러온 뒤 1초쯤 지나서 두 번째로 부를 때 1초를 멈춘다. 그 전에 두 번 불러 두면 멈추지 않는다.
+    setTimeout(() => {
+        for (let i = 0; i < 2; i++) send({ type: 'getTokens', code: '' }).catch(() => undefined);
+    }, WARM_UP_DELAY_MS);
+
     return {
         async execute(code: string, options?: ExecuteOptions): Promise<WasmExecutionResult> {
             const startTime = performance.now();
@@ -203,6 +212,7 @@ export async function loadInterpreter(
                 stderr: parsed.error ? parsed.error.message : '',
                 exitCode: parsed.success ? 0 : 1,
                 executionTime,
+                value: parsed.result ?? null,
                 warnings: parsed.warnings ?? [],
             };
         },

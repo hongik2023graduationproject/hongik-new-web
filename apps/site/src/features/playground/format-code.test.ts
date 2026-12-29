@@ -72,4 +72,17 @@ describe("formatCode", () => {
       "만약 x 라면:\n    출력(1)\n    출력(2)\n출력(3)",
     );
   });
+
+  it("moves a line with odd indentation to the nearer block", () => {
+    expect(formatCode("만약 x 라면:\n    출력(1)\n   출력(2)\n출력(3)")).toBe(
+      "만약 x 라면:\n    출력(1)\n    출력(2)\n출력(3)",
+    );
+    expect(formatCode("만약 x 라면:\n    만약 y 라면:\n        출력(1)\n       출력(2)\n     출력(3)")).toBe(
+      "만약 x 라면:\n    만약 y 라면:\n        출력(1)\n        출력(2)\n    출력(3)",
+    );
+    expect(formatCode("만약 x 라면:\n            출력(1)\n    출력(2)\n출력(3)")).toBe(
+      "만약 x 라면:\n    출력(1)\n    출력(2)\n출력(3)",
+    );
+    expect(formatCode("만약 x 라면:\n    출력(1)\n 출력(2)")).toBe("만약 x 라면:\n    출력(1)\n출력(2)");
+  });
 });

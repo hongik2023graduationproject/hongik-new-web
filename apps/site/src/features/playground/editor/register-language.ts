@@ -19,6 +19,12 @@ export function registerHongik(monaco: Monaco): void {
   monaco.languages.setLanguageConfiguration(HONGIK_LANGUAGE_ID, hongikLanguageConfig);
   monaco.languages.setMonarchTokensProvider(HONGIK_LANGUAGE_ID, hongikTokensProvider);
   registerHongikCompletions(monaco, HONGIK_LANGUAGE_ID);
+  // Mac의 Monaco는 Cmd+/만 받는다. 도움말에 적힌 Ctrl+/도 받게 한다.
+  monaco.editor.addKeybindingRule({
+    keybinding: monaco.KeyMod.WinCtrl | monaco.KeyCode.Slash,
+    command: "editor.action.commentLine",
+    when: "editorTextFocus",
+  });
   monaco.editor.defineTheme("hongik-dark", hongikDarkTheme);
   monaco.editor.defineTheme("hongik-light", hongikLightTheme);
 }

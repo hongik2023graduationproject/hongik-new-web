@@ -1,0 +1,17 @@
+---
+// Starlight는 검색 창을 열 때 한 번만 입력 칸에 초점을 둔다. 창을 연 뒤에 입력 칸이 생기면 그때 초점을 둔다.
+import Default from '@astrojs/starlight/components/Search.astro';
+---
+
+<Default />
+<script>
+  const search = document.querySelector('#starlight__search');
+  if (search) {
+    new MutationObserver((_, observer) => {
+      const input = search.querySelector('input');
+      if (!input) return;
+      observer.disconnect();
+      if (search.closest('dialog')?.open) input.focus();
+    }).observe(search, { childList: true, subtree: true });
+  }
+</script>

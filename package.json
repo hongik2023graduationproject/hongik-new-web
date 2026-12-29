@@ -15,11 +15,11 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "prettier": "^3.10.2",
-    "turbo": "^2.11.13",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
     "typescript": "^6.0.3"
   }
 }

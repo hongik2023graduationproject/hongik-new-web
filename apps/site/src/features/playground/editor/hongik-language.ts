@@ -1,6 +1,7 @@
 import type { editor, languages } from "monaco-editor";
 import { darkPalette, lightPalette, type CodePalette } from "~/lib/code-palette";
-import { BUILTIN_FUNCTIONS } from "./hongik-builtins";
+import { OPENS_BLOCK } from "~/lib/opens-block";
+import { BUILTIN_FUNCTIONS, CONJUGATED_BUILTINS } from "./hongik-builtins";
 import { wordsIn } from "./hongik-keywords";
 
 export const HONGIK_LANGUAGE_ID = "hongik";
@@ -16,19 +17,17 @@ export const hongikLanguageConfig: languages.LanguageConfiguration = {
     ["(", ")"],
   ],
   autoClosingPairs: [
-    { open: "{", close: "}" },
-    { open: "[", close: "]" },
-    { open: "(", close: ")" },
-    { open: '"', close: '"' },
-    { open: "'", close: "'" },
+    { open: "{", close: "}", notIn: ["string"] },
+    { open: "[", close: "]", notIn: ["string"] },
+    { open: "(", close: ")", notIn: ["string"] },
+    { open: '"', close: '"', notIn: ["string"] },
+    { open: "'", close: "'", notIn: ["string"] },
   ],
-  surroundingPairs: [
-    { open: "{", close: "}" },
-    { open: "[", close: "]" },
-    { open: "(", close: ")" },
-    { open: '"', close: '"' },
-    { open: "'", close: "'" },
-  ],
+  indentationRules: {
+    increaseIndentPattern: OPENS_BLOCK,
+    // Monaco는 짝을 보지 않고 내어 쓴다. 짝에 맞추는 일은 align-clause.ts가 한다.
+    decreaseIndentPattern: /(?!)/,
+  },
 };
 
 export const hongikTokensProvider: languages.IMonarchLanguage = {
@@ -44,6 +43,10 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
 
   builtinFunctions: BUILTIN_FUNCTIONS.map((builtin) => builtin.label),
 
+  conjugatedBuiltins: CONJUGATED_BUILTINS,
+
+  controlVerbs: ["돌려준다", "생산한다", "중단한다", "계속한다"],
+
   operators: [
     "=", ">", "<", "!", "~",
     "==", "!=", "<=", ">=",
@@ -58,10 +61,14 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/\/\/.*$/, "comment"],
       [/\/\*/, "comment", "@comment"],
 
-      [/"([^"\\]|\\.)*$/, "string.invalid"],
       [/"/, "string", "@string_double"],
-      [/'([^'\\]|\\.)*$/, "string.invalid"],
       [/'/, "string", "@string_single"],
+
+      [/(전)(까지)(?=\s*:|\s+[^\s=])/, ["keyword.control", "keyword.control"]],
+
+      // 앞말에 붙여 쓴 문법 낱말: 끝까지, 3까지, 명단에서, 회원이라면
+      [/(\d+|[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*?)(까지)(\s+)(포함)(?![가-힣a-zA-Z0-9_]|\s*\()/, [{ cases: { "\\d+": "number", "@default": "identifier" } }, "keyword.control", "white", "keyword.control"]],
+      [/(\d+|[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*?)(이라면|라면|동안|부터|까지|에서)(?=\s*:|\s+[^\s=])/, [{ cases: { "\\d+": "number", "@default": "identifier" } }, "keyword.control"]],
 
       [/\d*\.\d+([eE][-+]?\d+)?/, "number.float"],
       [/\d+/, "number"],
@@ -72,11 +79,13 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*/, {
         cases: {
           "@controlKeywords": "keyword.control",
+          "@controlVerbs": "keyword.control",
           "@typeKeywords": "keyword.type",
           "@declarationKeywords": "keyword.declaration",
           "@selfKeywords": "keyword.self",
           "@constantLiterals": "constant.language",
           "@builtinFunctions": "support.function",
+          "@conjugatedBuiltins": "support.function",
           "@default": "identifier",
         },
       }],

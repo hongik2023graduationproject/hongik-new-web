@@ -12,16 +12,17 @@ const language = { ...grammar, name: 'hik' } as unknown as Parameters<typeof Cod
 
 const title = '홍익 — 한글로 쓰는 프로그래밍 언어';
 const description =
-  '만약, 반복, 함수. 한글 키워드로 쓰는 프로그래밍 언어 홍익(hong-ik)입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
+  '홍익(hong-ik)은 ‘명단에 "홍길동"을 추가한다’처럼 함수를 조사로 부르는 프로그래밍 언어입니다. 키워드도 오류 메시지도 한국어입니다. 설치하지 않고 브라우저에서 바로 실행할 수 있습니다.';
 const site = 'https://hongik.tolelom.xyz';
 const repository = 'https://github.com/hongik2023graduationproject/hong-ik';
 
-/** 대괄호로 묶은 낱말이 문장의 뼈대다. 화면에는 색 조각으로 나온다. */
+/** 대괄호로 묶은 낱말이 문장의 뼈대다. 화면에는 라임색으로 나온다. */
 const phrases = [
-  { hik: '[만약] 나이 >= 19 [그리고] 회원 [라면]:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/if-else/' },
-  { hik: '[반복] 남은횟수 > 0 [동안]:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/while/' },
-  { hik: '[반복] 정수 i = 0 [부터] 10 [까지]:', python: 'for i in range(0, 10):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
-  { hik: '[각각] 문자 이름 명단 [에서]:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
+  { hik: '명단[에] "영희"[를 추가]', python: 'roster.append("영희")', topic: '조사로 부르기', link: '/docs/language-reference/particles/' },
+  { hik: '나이[가] 19 [이상이고] 회원[이라면]:', python: 'if age >= 19 and member:', topic: '조건', link: '/docs/language-reference/sentences/' },
+  { hik: '남은횟수[가] 0[보다 큰 동안]:', python: 'while remaining > 0:', topic: '조건 반복', link: '/docs/language-reference/sentences/' },
+  { hik: '[반복] 정수 i = 1[부터] 10[까지]:', python: 'for i in range(1, 11):', topic: '범위 반복', link: '/docs/language-reference/for-range/' },
+  { hik: '[각각] 문자 이름 명단[에서]:', python: 'for name in roster:', topic: '원소 반복', link: '/docs/language-reference/foreach/' },
   { hik: '[함수] 제곱(정수 x) -> 정수:', python: 'def square(x: int) -> int:', topic: '함수', link: '/docs/language-reference/functions/' },
   { hik: '[클래스] 고양이 < 동물:', python: 'class Cat(Animal):', topic: '클래스와 상속', link: '/docs/language-reference/classes/' },
   { hik: '[시도]: … [실패] 오류:', python: 'try: … except Exception as e:', topic: '예외 처리', link: '/docs/language-reference/exception-handling/' },
@@ -37,7 +38,7 @@ const mistakes = [
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,8 +46,7 @@ const mistakes = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="canonical" href={`${site}/`} />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#2b44ff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b44ff" />
+    <meta name="theme-color" content="#0b0b0c" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content={title} />
@@ -63,12 +63,12 @@ const mistakes = [
     <!-- ===== /LEGACY SHARE-LINK FORWARDING ===== -->
   </head>
   <body>
-    <div class="field">
+    <div class="top">
       <header class="nav wrap">
         <a class="brand" href="/">
-          <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
-            <rect width="64" height="64" rx="18" fill="#fff" />
-            <g fill="none" stroke="#2b44ff" stroke-width="7" stroke-linecap="round">
+          <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+            <rect width="64" height="64" rx="18" fill="#c4e46e" />
+            <g fill="none" stroke="#0b0b0c" stroke-width="7" stroke-linecap="round">
               <path d="M26 13.5h12M15.5 25h33" />
               <circle cx="32" cy="42" r="9" />
             </g>
@@ -80,16 +80,17 @@ const mistakes = [
           <a href="/docs/tutorials/basics-variables/">튜토리얼</a>
           <a href="/docs/">문서</a>
           <a href={repository} rel="noopener">GitHub</a>
+          <a href={`${repository}/blob/main/README_EN.md`} rel="noopener" lang="en" hreflang="en">English</a>
         </nav>
       </header>
 
       <div class="hero wrap">
         <div class="headline">
-          <h1>한글로 쓰는 <span>프로그래밍 언어</span></h1>
+          <h1><b>한글로</b> 쓰는 <span>프로그래밍 언어</span></h1>
           <div>
             <p class="lead">
-              홍익은 키워드도, 내장 함수도, 오류 메시지도 한국어인 프로그래밍 언어입니다. 설치하지 않고 브라우저에서 바로
-              실행해 볼 수 있습니다.
+              홍익은 <strong>명단에 "홍길동"을 추가한다</strong>처럼 함수를 조사로 부르는 프로그래밍 언어입니다. 키워드도 오류
+              메시지도 한국어입니다. 설치하지 않고 브라우저에서 바로 실행해 볼 수 있습니다.
             </p>
             <div class="actions">
               <a class="button primary" href="/playground/">플레이그라운드 열기</a>
@@ -104,7 +105,7 @@ const mistakes = [
     <main class="wrap">
       <section class="phrases">
         <h2>소리 내어 읽으면 뜻이 통하는 코드</h2>
-        <p class="section-lead">조건은 “만약 … 라면”, 반복은 “… 부터 … 까지”로 씁니다. 같은 뜻의 파이썬과 나란히 두었습니다.</p>
+        <p class="section-lead">조건과 반복을 문장으로 쓰고, 조사를 붙여 함수를 부릅니다. <a href="/docs/language-reference/sentences/">문장으로 코딩하기 →</a></p>
         <ul>
           {
             phrases.map((phrase) => (
@@ -146,7 +147,7 @@ const mistakes = [
           <p class="section-lead">C++26 컴파일러와 CMake 3.28 이상이 있으면 빌드할 수 있습니다. 파일 실행, REPL, VSCode 확장이 함께 들어 있습니다.</p>
           <p><a href="/docs/getting-started/installation/">설치와 빌드 안내</a></p>
         </div>
-        <pre class="commands" data-theme="dark"><code>git clone {repository}.git
+        <pre class="commands"><code>git clone {repository}.git
 cd hong-ik
 cmake -B build && cmake --build build
 ./build/HongIk 인사.hik</code></pre>
