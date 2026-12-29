@@ -79,6 +79,27 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 첫 출력은 정렬한 사본 `[72, 85, 91]`, 다음은 원본 `[85, 72, 91]`입니다. `하고`와 `한 뒤`는 같은 블록의 다음 호출을 실행합니다. `한 결과`는 그 자리에서 함수를 한 번 호출한 반환값입니다. 중첩할 때는 안쪽 호출을 괄호로 묶으세요.
 
+`삭제한다`, `분리한 결과`, `뒤집은 결과`처럼 다른 내장 함수도 활용합니다. 조건에 맞는 값만 모을 때는 `고른 결과`를 씁니다. 자세한 규칙은 [고차 함수](/docs/language-reference/higher-order-functions/#걸러내기-filter)에 있습니다.
+
+## 되풀이하고 돌려주기
+
+<InlinePlayground client:load>
+
+```hik
+함수 합격자(배열 점수들) -> 배열:
+    점수들에서 60 이상인 것만 고른 결과를 돌려준다
+
+합격자([55, 72, 91])의 정수 점수마다:
+    점수를 출력한다
+
+3번 반복:
+    "축하합니다!"를 출력한다
+```
+
+</InlinePlayground>
+
+72, 91이 나온 다음 `축하합니다!`가 세 번 나옵니다. `돌려준다`는 `리턴`과 같습니다. 반복의 다른 꼴은 [부터 … 까지](/docs/language-reference/for-range/)와 [각각](/docs/language-reference/foreach/)에서 볼 수 있습니다.
+
 ## 함수 이름을 문장 끝에 두기
 
 ```hik

@@ -75,6 +75,24 @@ const snippetCompletions: {
     ].join("\n"),
   },
   {
+    label: "번 반복",
+    detail: "횟수 반복문 템플릿",
+    documentation: "정한 횟수만큼 반복합니다.\n\n3번 반복:\n    \"안녕\"을 출력한다",
+    insertText: ["${1:3}번 반복:", "\t${2:// 본문}"].join("\n"),
+  },
+  {
+    label: "의 … 마다 (forEach)",
+    detail: "원소마다 반복하는 문장 템플릿",
+    documentation: "배열의 원소마다 반복합니다.\n\n명단의 문자 이름마다:\n    이름을 출력한다",
+    insertText: ["${1:명단}의 ${2:문자} ${3:이름}마다:", "\t${4:// 본문}"].join("\n"),
+  },
+  {
+    label: "것만 고른 결과 (filter)",
+    detail: "조건에 맞는 원소 고르기",
+    documentation: "조건에 맞는 원소만 담은 배열을 만듭니다.\n\n점수에서 60 이상인 것만 고른 결과",
+    insertText: "${1:점수}에서 ${2:60 이상인} 것만 고른 결과",
+  },
+  {
     label: "클래스 정의",
     detail: "클래스 선언 템플릿",
     documentation: "새로운 클래스를 정의합니다.\n\n클래스 이름:\n    속성\n    생성(매개변수):\n        ...",

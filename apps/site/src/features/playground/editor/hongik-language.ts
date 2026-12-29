@@ -1,7 +1,7 @@
 import type { editor, languages } from "monaco-editor";
 import { darkPalette, lightPalette, type CodePalette } from "~/lib/code-palette";
 import { OPENS_BLOCK } from "~/lib/opens-block";
-import { BUILTIN_FUNCTIONS } from "./hongik-builtins";
+import { BUILTIN_FUNCTIONS, CONJUGATED_BUILTINS } from "./hongik-builtins";
 import { wordsIn } from "./hongik-keywords";
 
 export const HONGIK_LANGUAGE_ID = "hongik";
@@ -43,8 +43,9 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
 
   builtinFunctions: BUILTIN_FUNCTIONS.map((builtin) => builtin.label),
 
-  // 활용할 수 있는 내장 함수는 셋뿐이다: 출력한다, 추가하고, 정렬한 결과
-  conjugatedBuiltins: ["출력", "추가", "정렬"].flatMap((stem) => [`${stem}한다`, `${stem}하고`, `${stem}한`]),
+  conjugatedBuiltins: CONJUGATED_BUILTINS,
+
+  controlVerbs: ["돌려준다", "생산한다", "중단한다", "계속한다"],
 
   operators: [
     "=", ">", "<", "!", "~",
@@ -78,6 +79,7 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
       [/[가-힣a-zA-Z_][가-힣a-zA-Z0-9_]*/, {
         cases: {
           "@controlKeywords": "keyword.control",
+          "@controlVerbs": "keyword.control",
           "@typeKeywords": "keyword.type",
           "@declarationKeywords": "keyword.declaration",
           "@selfKeywords": "keyword.self",
