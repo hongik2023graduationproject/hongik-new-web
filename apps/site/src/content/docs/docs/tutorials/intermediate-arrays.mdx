@@ -57,14 +57,14 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ## for-range 반복문
 
-`반복 … 부터 … 까지`는 수를 1씩 세며 되풀이합니다. 지금 센 수는 `i`에 담깁니다. `까지`만 쓰면 끝 값 앞에서 멈춥니다. `까지 포함`을 쓰면 끝 값까지 셉니다.
+`반복 … 부터 … 까지`는 수를 1씩 세며 되풀이합니다. 지금 센 수는 `i`에 담깁니다. `까지`는 끝 값까지 셉니다. `전까지`는 끝 값 앞에서 멈춥니다.
 
-`1 부터 5 까지`는 1, 2, 3, 4를 셉니다. `1 부터 5 까지 포함`은 5도 셉니다:
+`1 부터 5 까지`는 1, 2, 3, 4, 5를 셉니다. `1 부터 5 전까지`는 5를 뺍니다:
 
 <InlinePlayground client:load>
 
 ```hik
-반복 정수 i = 1 부터 5 까지 포함:
+반복 정수 i = 1 부터 5 까지:
     "{i} x {i} = {i * i}"를 출력
 ```
 
@@ -149,7 +149,7 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 
 ```hik
 정수 합 = 0
-반복 정수 수 = 1 부터 10 까지 포함:
+반복 정수 수 = 1 부터 10 까지:
     만약 수 % 2 == 0 라면:
         합 += 수
 합을 출력    // 30
