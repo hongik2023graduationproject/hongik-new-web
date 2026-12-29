@@ -89,15 +89,25 @@ describe("tabs slice", () => {
     expect(state.tabs.map((tab) => tab.code)).toEqual(["공유"]);
   });
 
-  it("opens shared code in an untouched tab that still holds the previous default code", () => {
-    const previousDefault = `// 홍익 플레이그라운드에 오신 것을 환영합니다!
+  it.each([
+    `// 홍익 플레이그라운드에 오신 것을 환영합니다!
 // 예제를 선택하거나 직접 코드를 작성해보세요.
 
 함수 인사(문자 이름) -> 문자:
     리턴 "안녕하세요, " + 이름 + "님!"
 
 출력(인사("세계"))
-`;
+`,
+    `// 고쳐서 실행해 보세요
+배열 명단 = ["세종", "장영실"]
+명단에 "홍길동"을 추가
+
+각각 문자 이름 명단에서:
+    "{이름}님, 반갑습니다"를 출력
+
+"모두 {명단의 길이}명입니다"를 출력
+`,
+  ])("opens shared code in an untouched tab that still holds a previous default code", (previousDefault) => {
     const saved: TabsState = { tabs: [{ id: "a", name: "메인", code: previousDefault }], activeTabId: "a" };
     expect(tabs(saved, openSharedCode("공유"))).toEqual({
       tabs: [{ id: "a", name: "메인", code: "공유" }],
