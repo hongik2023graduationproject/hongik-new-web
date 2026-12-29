@@ -14,26 +14,37 @@ export interface TabsState {
 
 const DEFAULT_CODE = `// 고쳐서 실행해 보세요
 배열 명단 = ["세종", "장영실"]
+명단에 "홍길동"을 추가한다
+
+각각 문자 이름 명단에서:
+    "{이름}님, 반갑습니다"를 출력한다
+
+"모두 {명단의 길이}명입니다"를 출력한다
+`;
+
+/** 전에 기본 코드였던 글. 브라우저에 저장된 채로 다시 오는 방문자가 있다. */
+const PREVIOUS_DEFAULT_CODES = [
+  `// 고쳐서 실행해 보세요
+배열 명단 = ["세종", "장영실"]
 명단에 "홍길동"을 추가
 
 각각 문자 이름 명단에서:
     "{이름}님, 반갑습니다"를 출력
 
 "모두 {명단의 길이}명입니다"를 출력
-`;
-
-/** 전에 기본 코드였던 글. 브라우저에 저장된 채로 다시 오는 방문자가 있다. */
-const PREVIOUS_DEFAULT_CODE = `// 홍익 플레이그라운드에 오신 것을 환영합니다!
+`,
+  `// 홍익 플레이그라운드에 오신 것을 환영합니다!
 // 예제를 선택하거나 직접 코드를 작성해보세요.
 
 함수 인사(문자 이름) -> 문자:
     리턴 "안녕하세요, " + 이름 + "님!"
 
 출력(인사("세계"))
-`;
+`,
+];
 
 function isUntouched(code: string): boolean {
-  return code === DEFAULT_CODE || code === PREVIOUS_DEFAULT_CODE || code.trim() === "";
+  return code === DEFAULT_CODE || PREVIOUS_DEFAULT_CODES.includes(code) || code.trim() === "";
 }
 
 function withLineFeeds(code: string): string {

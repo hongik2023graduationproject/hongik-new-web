@@ -43,6 +43,9 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
 
   builtinFunctions: BUILTIN_FUNCTIONS.map((builtin) => builtin.label),
 
+  // 활용할 수 있는 내장 함수는 셋뿐이다: 출력한다, 추가하고, 정렬한 결과
+  conjugatedBuiltins: ["출력", "추가", "정렬"].flatMap((stem) => [`${stem}한다`, `${stem}하고`, `${stem}한`]),
+
   operators: [
     "=", ">", "<", "!", "~",
     "==", "!=", "<=", ">=",
@@ -78,6 +81,7 @@ export const hongikTokensProvider: languages.IMonarchLanguage = {
           "@selfKeywords": "keyword.self",
           "@constantLiterals": "constant.language",
           "@builtinFunctions": "support.function",
+          "@conjugatedBuiltins": "support.function",
           "@default": "identifier",
         },
       }],
