@@ -4,6 +4,12 @@ import { clauseIndentation } from "./clause-indentation";
 const NESTED = ["만약 가 라면:", "    만약 나 라면:", "        출력(1)"];
 
 describe("clauseIndentation", () => {
+  it("aligns else with a predicate without 만약", () => {
+    for (const head of ["체력이 0보다 크다면:", "명단에 이름이 있다면:", "점수가 80 이상이라면:"]) {
+      expect(clauseIndentation([`    ${head}`, "        출력(1)"], "        아니면:")).toBe("    ");
+    }
+  });
+
   it("moves a clause out to the nearest open statement it belongs to", () => {
     expect(clauseIndentation(NESTED, "        아니면:")).toBe("    ");
     expect(clauseIndentation([...NESTED, "    아니면:", "        출력(2)"], "        아니면:")).toBe("");

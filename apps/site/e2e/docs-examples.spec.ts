@@ -592,3 +592,14 @@ test.describe('플레이그라운드에서 열기 링크', () => {
         expect(different).toEqual([]);
     });
 });
+
+test('문장 예제에서 체력과 명단을 바꾸고 정렬한 사본과 원본을 확인한다', async ({ page }) => {
+    await page.goto('/docs/language-reference/sentences/');
+    const battle = example(page, 0);
+    expect((await runAndReadOutput(battle)).text).toContain('4회 후 체력: -2');
+    const roster = example(page, 1);
+    expect((await runAndReadOutput(roster)).text).toContain('영희님, 다시 오셨네요!');
+    await replaceCode(roster, '배열 명단 = ["영희"]\n명단에 "민수"가 없다면:\n    "새 회원"을 출력한다');
+    expect((await runAndReadOutput(roster)).text).toContain('새 회원');
+    expect((await runAndReadOutput(example(page, 2))).text).toContain('[72, 85, 91]\n[85, 72, 91]');
+});
