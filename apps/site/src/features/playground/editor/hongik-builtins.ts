@@ -143,6 +143,12 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
   },
 
   {
+    label: "파일존재",
+    detail: "파일 존재 여부",
+    documentation: '파일이 있으면 참을 반환합니다. 웹에서는 메모리 파일만 확인합니다.\n\n예시: 파일존재("메모.txt")',
+    insertText: '파일존재(${1:"경로"})',
+  },
+  {
     label: "파일읽기",
     detail: "파일 읽기",
     documentation: '파일의 내용을 읽어 반환합니다.\n\n예시: 파일읽기("data.txt")',
