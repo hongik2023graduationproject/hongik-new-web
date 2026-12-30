@@ -145,6 +145,22 @@ export const examples: Example[] = [
 `,
   },
   {
+    id: "score-check",
+    name: "점수 검사하기",
+    description: "타입과 범위를 함께 확인하는 비교문",
+    category: "제어흐름",
+    code: `점수는 85이다
+
+비교 점수:
+    경우 정수 만약 0 <= 점수 그리고 점수 <= 100:
+        "유효한 점수입니다"를 출력한다
+    경우 정수:
+        "0 이상 100 이하로 입력하세요"를 출력한다
+    기본:
+        "정수로 입력하세요"를 출력한다
+`,
+  },
+  {
     id: "countdown",
     name: "조건 나누기",
     description: "만약, 그리고, 비교",
