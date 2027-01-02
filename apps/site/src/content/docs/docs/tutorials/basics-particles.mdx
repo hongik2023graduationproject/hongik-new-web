@@ -12,10 +12,10 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 지금까지는 `출력(이름)`처럼 괄호로 함수를 불렀습니다. 값 뒤에 조사를 붙이고 함수 이름으로 문장을 끝내도 됩니다. 두 줄은 같은 일을 합니다:
 
 ```hik
-문자 이름 = "홍길동"
+문자 이름은 "홍길동"이다
 
-출력(이름)      // 홍길동
-이름을 출력     // 홍길동
+이름을 출력한다      // 홍길동
+이름을 출력한다     // 홍길동
 ```
 
 값의 받침에 맞춰 `을`이나 `를`을 붙입니다:
@@ -23,11 +23,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-문자 이름 = "홍길동"
-정수 나이 = 25
+문자 이름은 "홍길동"이다
+정수 나이는 25이다
 
-이름을 출력    // 홍길동
-나이를 출력    // 25
+이름을 출력한다    // 홍길동
+나이를 출력한다    // 25
 ```
 
 </InlinePlayground>
@@ -39,11 +39,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-배열 명단 = ["세종", "장영실"]
-명단을 출력
+배열 명단은 ["세종", "장영실"]이다
+명단을 출력한다
 
-명단에 "홍길동"을 추가
-명단을 출력
+명단에 "홍길동"을 추가한다
+명단을 출력한다
 ```
 
 </InlinePlayground>
@@ -51,10 +51,10 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 조사가 자리를 정하므로 순서를 바꿔도 결과가 같습니다:
 
 ```hik
-배열 명단 = ["세종"]
+배열 명단은 ["세종"]이다
 
-"장영실"을 명단에 추가
-명단을 출력    // [세종, 장영실]
+명단에 "장영실"을 추가한다
+명단을 출력한다    // [세종, 장영실]
 ```
 
 ## 의
@@ -68,10 +68,10 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-배열 명단 = ["세종", "장영실"]
+배열 명단은 ["세종", "장영실"]이다
 
-"모두 {명단의 길이}명"을 출력
-"첫 이름은 {명단[0]의 길이}글자"를 출력
+"모두 {명단의 길이}명"을 출력한다
+"첫 이름은 {명단[0]의 길이}글자"를 출력한다
 ```
 
 </InlinePlayground>
@@ -83,11 +83,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 괄호로만 부르는 함수도 있습니다. `최대(3, 5)`는 두 수 가운데 큰 수를 구합니다. 배열에서 값을 지우는 `삭제`도 괄호로 부르고, 지울 자리의 번호를 적습니다:
 
 ```hik
-출력(최대(3, 5))    // 5
+[3, 5]의 최대를 출력한다    // 5
 
-배열 명단 = ["세종", "장영실", "홍길동"]
-삭제(명단, 0)
-명단을 출력         // [장영실, 홍길동]
+배열 명단은 ["세종", "장영실", "홍길동"]이다
+명단[0]을 삭제한다
+명단을 출력한다         // [장영실, 홍길동]
 ```
 
 ## 연습 문제
@@ -95,22 +95,22 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 괄호로 쓴 세 줄을 조사로 바꿔 보세요. **플레이그라운드에서 열기**를 누르면 이 코드를 고칠 수 있습니다:
 
 ```hik
-배열 장보기 = ["우유"]
+배열 장보기는 ["우유"]이다
 
-추가(장보기, "달걀")
-출력(장보기)
-출력(길이(장보기))
+장보기에 "달걀"을 추가한다
+장보기를 출력한다
+장보기의 길이를 출력한다
 ```
 
 <details>
 <summary>답 보기</summary>
 
 ```hik
-배열 장보기 = ["우유"]
+배열 장보기는 ["우유"]이다
 
-장보기에 "달걀"을 추가
-장보기를 출력           // [우유, 달걀]
-장보기의 길이를 출력    // 2
+장보기에 "달걀"을 추가한다
+장보기를 출력한다           // [우유, 달걀]
+장보기의 길이를 출력한다    // 2
 ```
 
 </details>

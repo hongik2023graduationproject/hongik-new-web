@@ -14,10 +14,10 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 `라면` 뒤에는 콜론(`:`)을 찍습니다. 다음 줄은 빈칸 네 개를 띄우고 씁니다. 이렇게 네 칸 들여 쓴 줄이 `만약`에 딸린 코드입니다:
 
 ```hik
-정수 나이 = 20
+정수 나이는 20이다
 
-만약 나이 >= 18 라면:
-    출력("성인입니다")
+나이가 18 이상이면:
+    "성인입니다"를 출력한다
 ```
 
 ## if-else
@@ -25,12 +25,12 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 `아니면` 아래에는 조건이 거짓일 때 실행할 코드를 적습니다:
 
 ```hik
-정수 점수 = 75
+정수 점수는 75이다
 
-만약 점수 >= 60 라면:
-    출력("합격")
+점수가 60 이상이면:
+    "합격"을 출력한다
 아니면:
-    출력("불합격")
+    "불합격"을 출력한다
 ```
 
 ## else-if 체이닝
@@ -40,18 +40,18 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-정수 점수 = 85
+정수 점수는 85이다
 
-만약 점수 >= 90 라면:
-    출력("A")
-아니면 만약 점수 >= 80 라면:
-    출력("B")
-아니면 만약 점수 >= 70 라면:
-    출력("C")
-아니면 만약 점수 >= 60 라면:
-    출력("D")
+점수가 90 이상이면:
+    "A"를 출력한다
+아니면 점수가 80 이상이면:
+    "B"를 출력한다
+아니면 점수가 70 이상이면:
+    "C"를 출력한다
+아니면 점수가 60 이상이면:
+    "D"를 출력한다
 아니면:
-    출력("F")
+    "F"를 출력한다
 ```
 
 </InlinePlayground>
@@ -61,20 +61,20 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 논리 연산자로 여러 조건을 잇습니다. `&&`는 둘 다 참일 때, `||`는 하나라도 참일 때 참입니다:
 
 ```hik
-정수 나이 = 25
-논리 학생 = 참
+정수 나이는 25이다
+논리 학생은 참이다
 
-만약 나이 >= 18 && 학생 라면:
-    출력("성인 학생입니다")
+나이가 18 이상이고 학생이면:
+    "성인 학생입니다"를 출력한다
 ```
 
 ```hik
-정수 온도 = 35
+정수 온도는 35이다
 
-만약 온도 < 0 || 온도 > 40 라면:
-    출력("극한 온도입니다")
+온도가 0보다 작거나 온도가 40보다 크면:
+    "극한 온도입니다"를 출력한다
 아니면:
-    출력("정상 범위입니다")
+    "정상 범위입니다"를 출력한다
 ```
 
 ## 비교문 (match)
@@ -84,17 +84,17 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-정수 요일 = 3
+정수 요일은 3이다
 
 비교 요일:
     경우 1:
-        출력("월요일")
+        "월요일"을 출력한다
     경우 2:
-        출력("화요일")
+        "화요일"을 출력한다
     경우 3:
-        출력("수요일")
+        "수요일"을 출력한다
     기본:
-        출력("기타")
+        "기타"를 출력한다
 ```
 
 </InlinePlayground>
@@ -109,13 +109,13 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <summary>답 보기</summary>
 
 ```hik
-문자 비밀번호 = "1234"
-문자 입력값 = 입력("비밀번호: ")
+문자 비밀번호는 "1234"이다
+문자 입력값은 "비밀번호: "로 입력받은 결과이다
 
-만약 입력값 == 비밀번호 라면:
-    출력("로그인 성공!")
+입력값이 비밀번호면:
+    "로그인 성공!"을 출력한다
 아니면:
-    출력("비밀번호가 틀렸습니다")
+    "비밀번호가 틀렸습니다"를 출력한다
 ```
 
 </details>

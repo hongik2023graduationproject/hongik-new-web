@@ -12,10 +12,10 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 함수는 코드를 묶어 이름을 붙인 것입니다. `함수 인사():` 아래에 네 칸 들여 쓴 코드가 함수의 내용입니다. 이 코드는 `인사()`라고 부를 때 실행됩니다:
 
 ```hik
-함수 인사():
-    출력("안녕하세요!")
+함수 인사하다:
+    "안녕하세요!"를 출력한다
 
-인사()    // 안녕하세요!
+인사한다    // 안녕하세요!
 ```
 
 ## 매개변수
@@ -23,11 +23,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 함수가 받을 값의 타입과 이름을 괄호 안에 적습니다. 이것을 매개변수라고 합니다. 함수를 부를 때 넘기는 값은 인자라고 합니다. `인사("홍길동")`으로 부르면 `이름`에 `"홍길동"`이 담깁니다:
 
 ```hik
-함수 인사(문자 이름):
-    출력("안녕하세요, " + 이름 + "님!")
+함수 (문자 이름)에게 인사하다:
+    "안녕하세요, " + 이름 + "님!"을 출력한다
 
-인사("홍길동")    // 안녕하세요, 홍길동님!
-인사("이영희")    // 안녕하세요, 이영희님!
+"홍길동"에게 인사한다    // 안녕하세요, 홍길동님!
+"이영희"에게 인사한다    // 안녕하세요, 이영희님!
 ```
 
 ## 반환값
@@ -37,11 +37,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-함수 더하기(정수 a, 정수 b) -> 정수:
-    리턴 a + b
+함수 (정수 a)와 (정수 b)를 더하다 -> 정수:
+    a + b를 돌려준다
 
-정수 결과 = 더하기(3, 7)
-출력(결과)    // 10
+정수 결과는 3과 7을 더한 결과이다
+결과를 출력한다    // 10
 ```
 
 </InlinePlayground>
@@ -51,11 +51,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 매개변수에 기본값을 적어 둘 수 있습니다. 부를 때 인자를 빼면 기본값을 씁니다:
 
 ```hik
-함수 인사(문자 이름, 문자 접미사 = "님") -> 문자:
-    리턴 이름 + 접미사
+함수 (문자 이름)을 (문자 접미사 = "님")로 부르다 -> 문자 활용:
+    이름 + 접미사를 돌려준다
 
-출력(인사("홍길동"))         // 홍길동님
-출력(인사("홍길동", "씨"))   // 홍길동씨
+"홍길동"을 부른 결과를 출력한다         // 홍길동님
+"홍길동"을 "씨"로 부른 결과를 출력한다   // 홍길동씨
 ```
 
 ## 조사로 부르는 함수
@@ -65,11 +65,11 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-함수 보내기(문자 내용 을, 문자 사람 에게):
-    출력("{사람}에게: {내용}")
+함수 (문자 내용)을 (문자 사람)에게 보내다 활용:
+    "{사람}에게: {내용}"을 출력한다
 
-"안녕"을 "철수"에게 보내기
-"영희"에게 "생일 축하해"를 보내기
+"안녕"을 "철수"에게 보낸다
+"생일 축하해"를 "영희"에게 보낸다
 ```
 
 </InlinePlayground>
@@ -83,12 +83,12 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 <InlinePlayground client:load>
 
 ```hik
-함수 팩토리얼(정수 n) -> 정수:
-    만약 n <= 1 라면:
-        리턴 1
-    리턴 n * 팩토리얼(n - 1)
+함수 (정수 n)의 팩토리얼 -> 정수:
+    n이 1 이하면:
+        1을 돌려준다
+    n * (n - 1)의 팩토리얼을 돌려준다
 
-출력(팩토리얼(5))    // 120
+5의 팩토리얼을 출력한다    // 120
 ```
 
 </InlinePlayground>
@@ -98,21 +98,21 @@ import InlinePlayground from '~/features/docs-examples/InlinePlayground.vue';
 BMI는 몸무게(kg)를 키(m)의 제곱으로 나눈 수입니다:
 
 ```hik
-함수 BMI계산(실수 체중, 실수 키) -> 실수:
-    리턴 체중 / (키 * 키)
+함수 (실수 체중)과 (실수 키)로 계산하다 -> 실수:
+    체중 / (키 * 키)를 돌려준다
 
-함수 BMI판정(실수 bmi) -> 문자:
-    만약 bmi < 18.5 라면:
-        리턴 "저체중"
-    아니면 만약 bmi < 25.0 라면:
-        리턴 "정상"
-    아니면 만약 bmi < 30.0 라면:
-        리턴 "과체중"
-    리턴 "비만"
+함수 (실수 bmi)의 BMI판정 -> 문자:
+    bmi가 18.5보다 작으면:
+        "저체중"을 돌려준다
+    아니면 bmi가 25.0보다 작으면:
+        "정상"을 돌려준다
+    아니면 bmi가 30.0보다 작으면:
+        "과체중"을 돌려준다
+    "비만"을 돌려준다
 
-실수 bmi = BMI계산(70.0, 1.75)
-출력("BMI: {bmi}")
-출력("판정: " + BMI판정(bmi))
+실수 bmi는 70.0과 1.75로 계산한 결과이다
+"BMI: {bmi}"를 출력한다
+"판정: " + bmi의 BMI판정을 출력한다
 ```
 
 출력:
