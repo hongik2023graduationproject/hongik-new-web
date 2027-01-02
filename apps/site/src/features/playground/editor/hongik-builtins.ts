@@ -170,8 +170,8 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
   {
     label: "제곱근",
     detail: "제곱근",
-    documentation: "숫자의 제곱근을 반환합니다.\n\n예시: 제곱근(16) → 4.0",
-    insertText: "제곱근(${1:숫자})",
+    documentation: "실수의 제곱근을 반환합니다.\n\n예시: 제곱근(16.0) → 4.0",
+    insertText: "제곱근(${1:실수})",
   },
   {
     label: "합계",
@@ -247,19 +247,19 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
     label: "로그",
     detail: "상용로그 (log10)",
     documentation: "상용로그(밑 10)를 반환합니다.\n\n예시: 로그(100.0) → 2.0",
-    insertText: "로그(${1:숫자})",
+    insertText: "로그(${1:실수})",
   },
   {
     label: "자연로그",
     detail: "자연로그 (ln)",
     documentation: "자연로그(밑 e)를 반환합니다.\n\n예시: 자연로그(1.0) → 0.0",
-    insertText: "자연로그(${1:숫자})",
+    insertText: "자연로그(${1:실수})",
   },
 
   {
     label: "거듭제곱",
     detail: "거듭제곱 (pow)",
-    documentation: "밑의 지수 거듭제곱을 반환합니다.\n\n예시: 거듭제곱(2, 10) → 1024",
+    documentation: "밑의 지수 거듭제곱을 반환합니다.\n\n예시: 거듭제곱(2.0, 10.0) → 1024.0",
     insertText: "거듭제곱(${1:밑}, ${2:지수})",
   },
   {
@@ -371,6 +371,7 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinFunction[] = [
 export const CONJUGATED_BUILTINS: readonly string[] = [
   ...["출력", "추가", "정렬", "매핑", "분리", "치환", "삭제", "설정", "반올림", "올림", "내림", "정수변환", "실수변환", "문자변환"]
     .flatMap((stem) => [`${stem}한다`, `${stem}하고`, `${stem}한`]),
+  "합산한다", "합산하고", "합산한",
   "걸러낸다", "걸러내고", "걸러낸",
   "뒤집는다", "뒤집고", "뒤집은",
   "합친다", "합치고", "합친",
